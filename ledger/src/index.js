@@ -20,7 +20,7 @@ const router = createRouter(ROUTES);
 
 function readCommons() {
   fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers();
-  words('common'); words('accounts'); words('agreements'); words('results');
+  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download');
 }
 
 // A browser always sends Origin on a form POST; a POST without it, or from another

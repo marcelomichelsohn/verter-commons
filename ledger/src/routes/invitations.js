@@ -2,7 +2,7 @@
 // the link, fills in their name, and gets an account let in by that provider. This is
 // the only way an account becomes a client or a marketplace person.
 import { words } from '../commons.js';
-import { MADE_UP_LABEL } from '../guards/index.js';
+import { personNameText } from '../guards/index.js';
 import { html, say, name } from '../pages/html.js';
 import { page } from '../pages/layout.js';
 import { field, form, hidden, readForm } from '../pages/form.js';
@@ -19,8 +19,6 @@ const t = words('accounts');
 const ROLE_OF = { client: 'client', marketplace: 'market' };
 const INVITED_KEY = { client: 'invited_as_client', marketplace: 'invited_to_marketplace' };
 
-// A made-up inviter keeps the label in a plain-text email too.
-const plainName = (person) => (person.made_up === 1 ? `${person.first_name} (${MADE_UP_LABEL})` : person.first_name);
 
 // ---------- invite ----------
 
@@ -64,7 +62,8 @@ async function invite(ctx) {
   await ctx.db.prepare('INSERT INTO invitation (token_hash, email, kind, invited_by) VALUES (?, ?, ?, ?)')
     .bind(await sha256Hex(token), email, v.kind, ctx.person.id).run();
   const link = `${ctx.url.origin}/invitation?token=${encodeURIComponent(token)}`;
-  const inviter = plainName(ctx.person);
+  // A made-up inviter keeps the label in a plain-text email too.
+  const inviter = personNameText(ctx.person);
   const problem = await sendLinkOrProblem(ctx, t('invite_title'), {
     to: email,
     link,

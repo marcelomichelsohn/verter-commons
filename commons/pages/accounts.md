@@ -48,6 +48,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `me_let_in_by`: You were invited by {name}.
 - `me_signed_up_alone`: You signed up on your own, without an invitation.
 - `me_admin`: You are this ledger's admin.
+- `me_admin_link`: Go to the admin's page
 - `me_agreements_link`: Your agreements
 - `me_become_provider_text`: A client can also be a provider and write agreements with clients of their own.
 - `me_become_provider_button`: Become a provider

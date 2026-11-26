@@ -18,6 +18,7 @@ import {
   termsInputs, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion,
 } from '../agreements/terms-form.js';
 import { agreementPage, kindsFor, UNIT_KINDS } from '../agreements/page.js';
+import { downloadLink } from '../pages/download-link.js';
 
 const t = words('agreements');
 const party = (handler) => forParty(handler, notFound);
@@ -46,7 +47,7 @@ async function list(ctx) {
   const rows = { provider: [], client: [] };
   for (const { id } of results) {
     const opened = await openForParty(ctx, id);
-    const state = stateOf(opened, await versionsOf(ctx.db, opened));
+    const state = stateOf(opened, await versionsOf(ctx.db, opened), ctx.env);
     rows[opened.role].push(html`<li>${say(t, 'list_line', { name: name(opened.other), state: t(`state_${state}`) })}
       <a href="/agreements/${id}">${say(t, 'list_open')}</a></li>`);
   }
@@ -55,7 +56,8 @@ async function list(ctx) {
   return page(ctx, {
     title: t('list_title'),
     body: html`${ctx.person.is_provider === 1 ? html`<p><a href="/agreements/new">${say(t, 'list_write_link')}</a></p>` : ''}
-      ${group('provider')}${group('client')}`,
+      ${group('provider')}${group('client')}
+      ${downloadLink()}`,
   });
 }
 
@@ -133,7 +135,7 @@ async function write(ctx) {
   if (values[outside.key]) {
     signedOutsideOn = parseDate(values[outside.key]);
     if (!signedOutsideOn) errors.push(t('error_date', { label: outside.label }));
-    else if (signedOutsideOn > today()) errors.push(t('error_outside_future'));
+    else if (signedOutsideOn > today(ctx.env)) errors.push(t('error_outside_future'));
     if (!original) errors.push(t('error_original_missing'));
   } else if (original) {
     errors.push(t('error_original_without_date'));
@@ -188,7 +190,7 @@ async function sign(ctx, opened) {
       // The day it was signed: the day of the second signature, or, for an agreement
       // signed outside the system, the day it was signed there.
       await ctx.db.prepare('UPDATE agreement SET signed_on = coalesce(signed_outside_on, ?) WHERE id = ? AND signed_on IS NULL')
-        .bind(today(), opened.agreement.id).run();
+        .bind(today(ctx.env), opened.agreement.id).run();
     }
   }
   return redirect(`/agreements/${opened.agreement.id}`);

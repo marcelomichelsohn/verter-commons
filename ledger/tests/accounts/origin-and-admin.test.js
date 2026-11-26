@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setup, browser, captureLog, tokenOf, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
 import { person } from '../helpers/fixtures.js';
+import { words } from '../../src/commons.js';
+import { escapeHtml } from '../../src/guards/made-up-label.js';
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
@@ -13,7 +15,7 @@ describe('a POST from another site is refused', () => {
   it('with another Origin', async () => {
     const res = await browser(env).post('/sign-up', form, { origin: 'https://other.example.test' });
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain('This form did not come from a page of this site');
+    expect(await res.text()).toContain(escapeHtml(words('common')('cross_site_text')));
     expect(await personByEmail(form.email)).toBeNull();
     expect(log.lines()).toHaveLength(0);
   });

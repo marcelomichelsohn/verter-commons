@@ -8,7 +8,9 @@ import * as terms from './terms.js';
 import * as invitations from './invitations.js';
 import * as agreements from './agreements.js';
 import * as results from './results.js';
+import * as admin from './admin.js';
+import * as download from './download.js';
 
-export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results };
+export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download };
 
 export const ROUTES = Object.values(ROUTE_MODULES).flatMap((m) => m.routes);

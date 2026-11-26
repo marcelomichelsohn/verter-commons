@@ -3,7 +3,7 @@
 // the original downloads for the two people only; and the rules listed are the ones
 // that came into force after the outside date.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, captureLog, signUpAndIn, browser, ADMIN_EMAIL } from '../helpers/worker.js';
+import { setup, captureLog, signUpAndIn, browser, ADMIN_EMAIL, shown } from '../helpers/worker.js';
 import {
   providerAndClient, formWithOriginal, idFrom, sign, section,
 } from '../helpers/agreements.js';
@@ -58,10 +58,11 @@ describe('signed outside the system', () => {
 
     html = await (await p.client.get(`/agreements/${id}`)).text();
     const inForce = section(html, 'in-force');
-    expect(inForce).toContain(`Recorded here by Plimby on ${formatDate(today())}.`);
-    expect(inForce).toContain(`Confirmed here by Vostra on ${formatDate(today())}.`);
+    const date = formatDate(today(env), env);
+    expect(inForce).toContain(shown(t, 'recorded_by', { name: 'Plimby', date }));
+    expect(inForce).toContain(shown(t, 'confirmed_by', { name: 'Vostra', date }));
     // The page never shows a signature that wasn't made in the system.
-    expect(html).not.toContain('Signed by');
+    for (const n of ['Plimby', 'Vostra']) expect(html).not.toContain(shown(t, 'signed_by', { name: n, date }));
     expect(html).not.toContain(`<h3>${t('signatures_title')}</h3>`);
   });
 

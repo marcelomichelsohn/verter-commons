@@ -27,3 +27,5 @@ fallthrough = false
 
 [vars]
 LEDGER_CURRENCY = "BRL"
+# A ledger is local: "today" and every day or moment its pages show are in this zone.
+LEDGER_TIMEZONE = "America/Sao_Paulo"

@@ -270,11 +270,11 @@ export function showValue(f, value, env) {
   switch (f.kind) {
     case 'money': return formatMoney(value, env);
     case 'percent': return t('percent_value', { percent: value });
-    case 'date': return formatDate(value);
+    case 'date': return formatDate(value, env);
     case 'installments': {
       const list = typeof value === 'string' ? JSON.parse(value) : value;
       return html`<ul>${list.map((i) => html`<li>${say(t, 'installment_value', {
-        amount: formatMoney(i.amount, env), date: formatDate(i.due),
+        amount: formatMoney(i.amount, env), date: formatDate(i.due, env),
       })}</li>`)}</ul>`;
     }
     default: return String(value);

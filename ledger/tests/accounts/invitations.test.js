@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { setup, browser, captureLog, pathOf, tokenOf, signUpAndIn } from '../helpers/worker.js';
+import { setup, browser, captureLog, pathOf, tokenOf, signUpAndIn, shown } from '../helpers/worker.js';
+import { words } from '../../src/commons.js';
+import { formatDate, today } from '../../src/pages/format.js';
+
+const t = words('accounts');
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
@@ -29,14 +33,14 @@ describe('invitations', () => {
     const provider = await signUpAndIn(env, log, { email: PROVIDER });
     const sent = await provider.post('/invite', { email: CLIENT, kind: 'client' });
     expect(sent.status).toBe(200);
-    expect(await sent.text()).toContain(`The invitation to ${CLIENT} is on its way.`);
+    expect(await sent.text()).toContain(shown(t, 'invite_sent', { email: CLIENT }));
     const link = log.linkFor(CLIENT);
     expect(link).toMatch(/\/invitation\?token=/);
 
     const client = browser(env);
     const landing = await client.get(pathOf(link));
     expect(landing.status).toBe(200);
-    expect(await landing.text()).toContain('Plimby invited you to record agreements with them, as their client.');
+    expect(await landing.text()).toContain(shown(t, 'invitation_text', { name: 'Plimby', kind: t('invited_as_client') }));
 
     const joined = await client.post('/invitation', { token: tokenOf(link), first_name: 'Vostra', last_name: 'Grumblewick' });
     expect(joined.status).toBe(303);
@@ -48,11 +52,14 @@ describe('invitations', () => {
 
     await client.post('/terms');
     const me = await (await client.get('/me')).text();
-    expect(me).toContain('You were invited by Plimby.');
-    expect(me).toContain('Your roles here: client.');
+    expect(me).toContain(shown(t, 'me_let_in_by', { name: 'Plimby' }));
+    expect(me).toContain(shown(t, 'me_roles', { roles: t('role_client') }));
 
-    // The provider's page lists the invitation as accepted.
-    expect(await (await provider.get('/me')).text()).toMatch(new RegExp(`${CLIENT}, as your client, sent on \\d+ \\w{3} \\d{4}: accepted on`));
+    // The provider's page lists the invitation as accepted (sent and accepted today).
+    const date = formatDate(today(env), env);
+    expect(await (await provider.get('/me')).text()).toContain(shown(t, 'invitation_line', {
+      email: CLIENT, kind: t('kind_client'), date, status: t('invitation_accepted', { date }),
+    }));
 
     // The same link can't make a second account.
     const again = await browser(env).post('/invitation', { token: tokenOf(link), first_name: 'Orla', last_name: 'Wexcombe' });
@@ -70,7 +77,7 @@ describe('invitations', () => {
   it('a waiting invitation shows as not accepted, and only providers invite', async () => {
     const provider = await signUpAndIn(env, log, { email: PROVIDER });
     await provider.post('/invite', { email: CLIENT, kind: 'client' });
-    expect(await (await provider.get('/me')).text()).toContain('not accepted yet');
+    expect(await (await provider.get('/me')).text()).toContain(shown(t, 'invitation_waiting'));
 
     const link = log.linkFor(CLIENT);
     const client = browser(env);

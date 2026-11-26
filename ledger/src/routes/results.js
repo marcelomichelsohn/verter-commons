@@ -19,7 +19,7 @@ async function sendReport(ctx, opened) {
 
   const period = parseMonth(values.period);
   if (!period) return refuse('error_month');
-  if (period > today().slice(0, 7)) return refuse('error_month_future');
+  if (period > today(ctx.env).slice(0, 7)) return refuse('error_month_future');
 
   const figures = {};
   for (const k of REPORT_FIGURES) {

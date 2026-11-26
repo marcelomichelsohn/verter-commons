@@ -1,7 +1,7 @@
 // Entries: who entered each one is shown, units never go below zero, a 'sale' can't be
 // entered by hand, and nothing is entered before a version is in force.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, captureLog } from '../helpers/worker.js';
+import { setup, captureLog, shown } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, writeAgreement, section } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
@@ -26,8 +26,13 @@ describe('entries', () => {
     expect((await entry(p.client, { kind: 'money installment', amount: '560.00', on_date: '2026-12-05' })).status).toBe(303);
     expect((await entry(p.provider, { kind: 'unit used', units: '2', on_date: '2026-12-09' })).status).toBe(303);
     const html = section(await (await p.provider.get(`/agreements/${id}`)).text(), 'entries');
-    expect(html).toContain(`5 Dec 2026: money installment, R$ 560.00. Entered by Vostra on ${formatDate(today())}.`);
-    expect(html).toContain(`9 Dec 2026: units used by the provider, 2. Entered by Plimby on ${formatDate(today())}.`);
+    const entered = formatDate(today(env), env);
+    expect(html).toContain(shown(t, 'entry_line_amount', {
+      date: '5 Dec 2026', kind: t('kind_money_installment'), amount: 'R$ 560.00', name: 'Vostra', entered,
+    }));
+    expect(html).toContain(shown(t, 'entry_line_units', {
+      date: '9 Dec 2026', kind: t('kind_unit_used'), units: 2, name: 'Plimby', entered,
+    }));
   });
 
   it('units used or given can\'t exceed the units left', async () => {
@@ -37,7 +42,9 @@ describe('entries', () => {
     expect((await entry(p.provider, { kind: 'unit given', units: '3', on_date: '2026-12-10' })).status).toBe(303);
     expect((await entry(p.provider, { kind: 'unit used', units: '1', on_date: '2026-12-11' })).status).toBe(400);
     const left = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
-    expect(left).toContain('a jar of moonberry jam: 5 units agreed. 2 used by the provider, 3 given away, 0 sold, 0 left.');
+    expect(left).toContain(shown(t, 'paid_goods', {
+      unit: 'a jar of moonberry jam', agreed: 5, used: 2, given: 3, sold: 0, left: 0,
+    }));
   });
 
   it('a sale can\'t be entered by hand', async () => {

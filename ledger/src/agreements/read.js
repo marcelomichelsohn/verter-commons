@@ -1,6 +1,7 @@
-// The one door to an agreement's records for its pages. openForParty goes through
-// openAgreement (src/guards/), which lets in only the two people; everything else here
-// takes what openForParty returned, so no record is read before that check has run.
+// The one door to an agreement's records for its pages. openForParty and openForAdmin go
+// through openAgreement (src/guards/), which lets in the two people, and the admin only
+// after writing an opening; everything else here takes what one of them returned, so no
+// record is read before that check has run.
 import { openAgreement, listOpenings, GuardError } from '../guards/index.js';
 import { findById } from '../accounts/people.js';
 import { today } from '../pages/format.js';
@@ -35,6 +36,32 @@ export async function openForParty(ctx, idText = ctx.params.id) {
     role,
     me: role === 'provider' ? provider : client,
     other: role === 'provider' ? client : provider,
+  };
+}
+
+// For the admin, who is not one of the two people: openAgreement writes the opening
+// before it returns anything. Same shape as openForParty, with role, me and other null,
+// plus the opening's id. null for an agreement that doesn't exist.
+export async function openForAdmin(ctx, idText) {
+  const id = agreementId(String(idText ?? ''));
+  if (id === null || !ctx.person) return null;
+  let opened;
+  try {
+    opened = await openAgreement(ctx.db, { personId: ctx.person.id, agreementId: id, whoKind: 'admin' });
+  } catch (e) {
+    if (e instanceof GuardError && e.rule === OPENINGS_RULE) return null;
+    throw e;
+  }
+  const { agreement, version, openingId } = opened;
+  return {
+    agreement,
+    inForce: version,
+    provider: await findById(ctx.db, agreement.provider_id),
+    client: await findById(ctx.db, agreement.client_id),
+    role: null,
+    me: null,
+    other: null,
+    openingId,
   };
 }
 
@@ -77,11 +104,11 @@ export const openingsOf = (db, opened, person) =>
 
 // 'withdrawn' | 'waiting' | 'waiting_outside' | 'change_waiting' | 'ended' | 'in_force'.
 // An agreement ends on its end date; the ledger has no other record of an ending.
-export function stateOf(opened, versions) {
+export function stateOf(opened, versions, env) {
   if (versions.length === 0) return 'withdrawn';
   if (!opened.inForce) return opened.agreement.signed_outside_on ? 'waiting_outside' : 'waiting';
   if (waitingVersion(opened, versions)) return 'change_waiting';
-  if (opened.inForce.end_date && opened.inForce.end_date < today()) return 'ended';
+  if (opened.inForce.end_date && opened.inForce.end_date < today(env)) return 'ended';
   return 'in_force';
 }
 

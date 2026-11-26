@@ -12,6 +12,8 @@ import commonPagesMd from '../../commons/pages/common.md';
 import accountsPagesMd from '../../commons/pages/accounts.md';
 import agreementsPagesMd from '../../commons/pages/agreements.md';
 import resultsPagesMd from '../../commons/pages/results.md';
+import adminPagesMd from '../../commons/pages/admin.md';
+import downloadPagesMd from '../../commons/pages/download.md';
 import alphaWarningMd from '../../commons/alpha-warning.md';
 import termsOfServiceMd from '../../commons/terms-of-service.md';
 import introMd from '../../commons/homepage/intro.md';
@@ -231,6 +233,8 @@ export const PAGE_FILES = {
   'accounts.md': accountsPagesMd,
   'agreements.md': agreementsPagesMd,
   'results.md': resultsPagesMd,
+  'admin.md': adminPagesMd,
+  'download.md': downloadPagesMd,
 };
 
 // The homepage drawers, in the order of their file names; a test compares this list

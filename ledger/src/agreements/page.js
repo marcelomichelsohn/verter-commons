@@ -1,11 +1,11 @@
-// The agreement's page: what both people see, built only from what openForParty
-// returned and the records read through it.
+// The agreement's page: what both people see, built only from what openForParty (or,
+// read-only, openForAdmin) returned and the records read through it.
 import { words, rules } from '../commons.js';
 import { html, raw, say, name } from '../pages/html.js';
 import { markdown } from '../pages/markdown.js';
 import { page } from '../pages/layout.js';
 import { field, form, hidden } from '../pages/form.js';
-import { formatMoney, formatDate } from '../pages/format.js';
+import { formatMoney, formatDate, formatMoment } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
 import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
 import {
@@ -35,15 +35,15 @@ export function kindsFor(version) {
 
 function entryLine(e, people, env) {
   const vars = {
-    date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at),
+    date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at, env),
   };
   return UNIT_KINDS.has(e.kind)
     ? say(t, 'entry_line_units', { ...vars, units: e.units })
     : say(t, 'entry_line_amount', { ...vars, amount: formatMoney(e.amount, env) });
 }
 
-function entriesSection(opened, entries, people, env, values) {
-  const version = opened.inForce;
+function entriesSection(opened, entries, people, env, values, readOnly) {
+  const version = readOnly ? null : opened.inForce;
   return html`<section id="entries">
     <h2>${t('entries_title')}</h2>
     ${entries.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${entries.map((e) => html`<li>${entryLine(e, people, env)}</li>`)}</ul>`}
@@ -90,23 +90,23 @@ function paidSection(opened, entries, reports, env) {
 // original signatures: they say the provider recorded it here and the client confirmed it.
 const isOutsideRecord = (opened, version) => Boolean(opened.agreement.signed_outside_on) && version.version === 1;
 
-function signatureLines(opened, version) {
+function signatureLines(opened, version, env) {
   const outside = isOutsideRecord(opened, version);
   return [opened.provider, opened.client].map((p) => {
     const sig = version.signatures.find((s) => s.person_id === p.id);
     const isProvider = p.id === opened.provider.id;
     if (sig) {
       const key = outside ? (isProvider ? 'recorded_by' : 'confirmed_by') : 'signed_by';
-      return html`<li>${say(t, key, { name: name(p), date: formatDate(sig.signed_at) })}</li>`;
+      return html`<li>${say(t, key, { name: name(p), date: formatDate(sig.signed_at, env) })}</li>`;
     }
     const key = outside ? (isProvider ? 'not_recorded_yet' : 'not_confirmed_yet') : 'not_signed_yet';
     return html`<li>${say(t, key, { name: name(p) })}</li>`;
   });
 }
 
-function signaturesBlock(opened, version) {
+function signaturesBlock(opened, version, env) {
   const title = isOutsideRecord(opened, version) ? 'confirmations_title' : 'signatures_title';
-  return html`<h3>${t(title)}</h3><ul>${signatureLines(opened, version)}</ul>`;
+  return html`<h3>${t(title)}</h3><ul>${signatureLines(opened, version, env)}</ul>`;
 }
 
 function signButton(opened, version) {
@@ -123,8 +123,8 @@ function withdrawButton(opened, version) {
   })}`;
 }
 
-const writtenLine = (version, people) => say(t, 'version_written', {
-  number: version.version, name: name(people[version.written_by]), date: formatDate(version.written_at),
+const writtenLine = (version, people, env) => say(t, 'version_written', {
+  number: version.version, name: name(people[version.written_by]), date: formatDate(version.written_at, env),
 });
 
 function historyStatus(opened, version, waiting) {
@@ -148,7 +148,7 @@ function rulesSection(opened) {
   </section>`;
 }
 
-function openingsSection(openings) {
+function openingsSection(openings, env) {
   return html`<section id="openings">
     <h2>${t('openings_title')}</h2>
     <p>${say(t, 'openings_intro')}</p>
@@ -156,7 +156,7 @@ function openingsSection(openings) {
       const who = o.who_first_name == null ? t('opening_visitor_not_signed_in')
         : name({ first_name: o.who_first_name, made_up: o.who_made_up });
       const key = o.who_kind === 'admin' ? 'opening_admin' : 'opening_visitor';
-      return html`<li>${say(t, key, { name: who, date: formatDate(o.opened_at) })}</li>`;
+      return html`<li>${say(t, key, { name: who, ...formatMoment(o.opened_at, env) })}</li>`;
     })}</ul>`}
   </section>`;
 }
@@ -166,33 +166,40 @@ function openingsSection(openings) {
 //   error         a refusal to show at the top
 //   entryValues   what was typed in the entry form, to show again
 //   reportValues  what was typed in the report form, to show again
-export async function agreementPage(ctx, opened, { error = null, entryValues = {}, reportValues = {}, status = 200 } = {}) {
+//   readOnly      the same content with no form, button or link to the original, for
+//                 the admin; the openings are left out, since only the two people list them
+//   notice        a line shown first (the admin's: this opening was recorded)
+//   title         the page's title, if not the agreement page's own
+export async function agreementPage(ctx, opened, {
+  error = null, entryValues = {}, reportValues = {}, status = 200, readOnly = false, notice = null, title = t('page_title'),
+} = {}) {
   const { db, env } = ctx;
   const versions = await versionsOf(db, opened);
   const waiting = waitingVersion(opened, versions);
   const entries = await entriesOf(db, opened);
   const reports = await reportsOf(db, opened);
-  const openings = await openingsOf(db, opened, ctx.person);
+  const openings = readOnly ? null : await openingsOf(db, opened, ctx.person);
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const inForce = opened.inForce ? versions.find((v) => v.id === opened.inForce.id) : null;
   const id = opened.agreement.id;
 
   return page(ctx, {
-    title: t('page_title'),
+    title,
     status,
-    body: html`<p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
+    body: html`${notice ? html`<p class="notice" role="note">${notice}</p>` : ''}
+      <p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
       ${opened.agreement.signed_outside_on ? html`<p>${say(t, 'outside_note', { date: formatDate(opened.agreement.signed_outside_on) })}
-        <a href="/agreements/${id}/original">${say(t, 'outside_download')}</a></p>` : ''}
+        ${readOnly ? '' : html`<a href="/agreements/${id}/original">${say(t, 'outside_download')}</a>`}</p>` : ''}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
       ${paidSection(opened, entries, reports, env)}
 
       <section id="in-force">
         <h2>${t('in_force_title')}</h2>
-        ${inForce ? html`<p>${writtenLine(inForce, people)}</p>
-          ${signaturesBlock(opened, inForce)}
+        ${inForce ? html`<p>${writtenLine(inForce, people, env)}</p>
+          ${signaturesBlock(opened, inForce, env)}
           ${showTerms(inForce, env)}
-          ${!waiting ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`
+          ${!waiting && !readOnly ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`
           : html`<p>${say(t, 'none_in_force')}</p>`}
       </section>
 
@@ -200,22 +207,22 @@ export async function agreementPage(ctx, opened, { error = null, entryValues = {
 
       ${waiting ? html`<section id="waiting">
         <h2>${t('waiting_title')}</h2>
-        <p>${writtenLine(waiting, people)}</p>
+        <p>${writtenLine(waiting, people, env)}</p>
         ${inForce ? html`<p>${say(t, 'waiting_intro')}</p>${showDiff(JSON.parse(waiting.diff), env)}` : showTerms(waiting, env)}
-        ${signaturesBlock(opened, waiting)}
-        ${signButton(opened, waiting)}
-        ${withdrawButton(opened, waiting)}
+        ${signaturesBlock(opened, waiting, env)}
+        ${readOnly ? '' : signButton(opened, waiting)}
+        ${readOnly ? '' : withdrawButton(opened, waiting)}
       </section>` : ''}
 
       <section id="history">
         <h2>${t('history_title')}</h2>
         <ul>${versions.map((v) => html`<li>${say(t, 'history_line', {
-          number: v.version, name: name(people[v.written_by]), date: formatDate(v.written_at), status: historyStatus(opened, v, waiting),
+          number: v.version, name: name(people[v.written_by]), date: formatDate(v.written_at, env), status: historyStatus(opened, v, waiting),
         })}${v.diff ? showDiff(JSON.parse(v.diff), env) : ''}</li>`)}</ul>
       </section>
 
-      ${entriesSection(opened, entries, people, env, entryValues)}
-      ${reportsSection(ctx, opened, { reports, entries, people, values: reportValues })}
-      ${openingsSection(openings)}`,
+      ${entriesSection(opened, entries, people, env, entryValues, readOnly)}
+      ${reportsSection(ctx, opened, { reports, entries, people, values: reportValues, readOnly })}
+      ${readOnly ? '' : openingsSection(openings, env)}`,
   });
 }

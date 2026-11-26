@@ -14,7 +14,7 @@ function termsPage(ctx) {
   const alpha = alphaWarning();
   const p = ctx.person;
   let accept = '';
-  if (p && p.terms_accepted_at) accept = html`<p>${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at) })}</p>`;
+  if (p && p.terms_accepted_at) accept = html`<p>${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at, ctx.env) })}</p>`;
   else if (p) accept = form({ action: '/terms', button: t('terms_button') });
   return page(ctx, {
     title: t('terms_title'),

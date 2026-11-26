@@ -2,6 +2,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setup, browser, captureLog, tokenOf } from '../helpers/worker.js';
 import { sendMail, RESEND_URL } from '../../src/mail.js';
+import { words } from '../../src/commons.js';
+import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { SIGN_IN_MINUTES } from '../../src/accounts/links.js';
+
+const t = words('accounts');
 
 const MAIL = { RESEND_API_KEY: 'not-a-real-key', MAIL_FROM: 'Ledger <ledger@example.test>' };
 
@@ -43,9 +48,9 @@ describe('sending a link by email through Resend', () => {
     const res = await b.post('/sign-up', { first_name: 'Plimby', last_name: 'Ploffington', email: 'plimby@example.test' });
     expect(res.status).toBe(303);
     const body = JSON.parse(calls[0].init.body);
-    expect(body.subject).toBe('Your sign-in link for Verter Commons');
+    expect(body.subject).toBe(t('sign_in_email_subject'));
     const link = body.text.match(/http:\/\/localhost:8787\/sign-in\/link\?token=\S+/)[0];
-    expect(body.text).toContain('It works once, and only for 15 minutes.');
+    expect(body.text).toContain(t('sign_in_email_limit', { minutes: SIGN_IN_MINUTES }));
     expect(log.lines()).toHaveLength(0);
     // And the link works.
     expect((await b.post('/sign-in/link', { token: tokenOf(link) })).status).toBe(303);
@@ -55,7 +60,7 @@ describe('sending a link by email through Resend', () => {
     stubFetch();
     const res = await browser(env).post('/sign-up', { first_name: 'Plimby', last_name: 'Ploffington', email: 'plimby@example.test' });
     expect(res.status).toBe(503);
-    expect(await res.text()).toContain('Email is not set up in this system yet');
+    expect(await res.text()).toContain(escapeHtml(t('mail_not_set_up')));
     expect(calls).toHaveLength(0);
     expect(await db.prepare('SELECT * FROM person').first()).toBeNull();
     expect(await db.prepare('SELECT * FROM sign_in_token').first()).toBeNull();
@@ -65,6 +70,6 @@ describe('sending a link by email through Resend', () => {
     stubFetch(422);
     const res = await browser({ ...env, ...MAIL }).post('/sign-up', { first_name: 'Plimby', last_name: 'Ploffington', email: 'plimby@example.test' });
     expect(res.status).toBe(503);
-    expect(await res.text()).toContain('The email could not be sent.');
+    expect(await res.text()).toContain(escapeHtml(t('mail_failed')));
   });
 });

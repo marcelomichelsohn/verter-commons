@@ -19,6 +19,7 @@ const isParty = (a, personId) => personId != null && (a.provider_id === personId
 // opening row is written; if the write fails, nothing is returned.
 //   personId  the reader (null for a visitor who is not signed in)
 //   whoKind   'admin' or 'look-inside visitor' when the reader is not one of the two
+// Returns { agreement, version }, plus openingId when an opening was written.
 export async function openAgreement(db, { personId = null, agreementId, whoKind = null }) {
   const agreement = await agreementRow(db, agreementId);
   if (whoKind !== 'look-inside visitor' && isParty(agreement, personId)) {
@@ -35,7 +36,7 @@ export async function openAgreement(db, { personId = null, agreementId, whoKind 
   const res = await db.prepare('INSERT INTO opening (agreement_id, who_id, who_kind) VALUES (?, ?, ?)')
     .bind(agreementId, personId, whoKind).run();
   if (!res.success || res.meta?.changes !== 1) throw new GuardError(RULE, 'the opening was not recorded');
-  return { agreement, version: await versionInForce(db, agreementId) };
+  return { agreement, version: await versionInForce(db, agreementId), openingId: res.meta.last_row_id };
 }
 
 // The two people see every opening of their agreement.

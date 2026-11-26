@@ -21,12 +21,13 @@ function shareLine(version, s, env) {
   if (!s.above) return say(t, 'report_nothing_due_baseline', vars);
   if (s.share === 0) return say(t, 'report_nothing_due_done', vars);
   return say(t, 'report_share', {
-    ...vars, percent: version.share_percent, share: formatMoney(s.share, env), due: formatDate(s.due),
+    ...vars, percent: version.share_percent, share: formatMoney(s.share, env), due: formatDate(s.due, env),
   });
 }
 
-//   people  { [id]: person } for the two people
-export function reportsSection(ctx, opened, { reports, entries, people, values = {} }) {
+//   people    { [id]: person } for the two people
+//   readOnly  the reports without the form (the admin's view)
+export function reportsSection(ctx, opened, { reports, entries, people, values = {}, readOnly = false }) {
   const version = opened.inForce;
   if (!version || !hasRevenueShare(version)) return '';
   const env = ctx.env;
@@ -41,9 +42,9 @@ export function reportsSection(ctx, opened, { reports, entries, people, values =
         taxes: formatMoney(r.taxes, env), net_profit: formatMoney(r.net_profit, env),
       })}</p>
       <p>${shareLine(version, shares.get(r.period), env)}</p>
-      <p><small>${say(t, 'report_sent_by', { name: name(people[r.uploaded_by]), date: formatDate(r.uploaded_at) })}</small></p>
+      <p><small>${say(t, 'report_sent_by', { name: name(people[r.uploaded_by]), date: formatDate(r.uploaded_at, env) })}</small></p>
     </article>`)}
-    <h3>${t('report_form_title')}</h3>
+    ${readOnly ? '' : html`<h3>${t('report_form_title')}</h3>
     <p>${say(t, 'report_intro')}</p>
     ${form({
       action: `/agreements/${opened.agreement.id}/reports`,
@@ -54,6 +55,6 @@ export function reportsSection(ctx, opened, { reports, entries, people, values =
           name: k, label: t(`${k}_label`), value: values[k], help: k === 'net_profit' ? t('net_profit_help') : null,
         })),
       ],
-    })}
+    })}`}
   </section>`;
 }

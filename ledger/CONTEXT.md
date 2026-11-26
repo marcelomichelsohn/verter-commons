@@ -4,7 +4,7 @@
 The code that runs one ledger: a Cloudflare Worker with its database (D1), file storage (R2) and a scheduled check. Pages read their words from ../commons/ and their look from ../style/.
 
 ## Where the data lives
-Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2 (the binding `FILES`; on your own computer, wrangler keeps a local copy). The repo holds the shapes (schema/), never the records. Backup: admin/runbooks/restore.md. Each person can download their own agreements from their page.
+Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2 (the binding `FILES`; on your own computer, wrangler keeps a local copy). The repo holds the shapes (schema/), never the records. Backup: admin/runbooks/restore.md. Each person can download their own agreements from their page (`/me/agreements.json`: one JSON file with only the agreements they are one of the two people in).
 
 ## Commands
 | Action | Command |
@@ -20,15 +20,16 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 ## How the code is laid out
 - `src/index.js`: the Worker. Every request: refuse live keys, refuse a POST from another site, find who is signed in, send them to /terms until they accept, then run the route.
 - `src/routes/`: one module per area, each exporting its `routes`; all of them are registered in `src/routes/index.js`.
-- `src/pages/`: the page frame (with the alpha warning's short line), HTML escaping, forms, markdown, money and dates.
+- `src/pages/`: the page frame (with the alpha warning's short line), HTML escaping, forms, markdown, money and dates. `format.js` also holds the ledger's clock: `today(env)`, and dates and moments shown in `LEDGER_TIMEZONE` (stored moments stay UTC).
 - `src/accounts/`: people, sign-in links, sessions and tokens (only hashes are stored).
-- `src/agreements/`: what the agreement pages share. `read.js` is the one door to an agreement's records (through `openAgreement`; anyone but the two people gets the not-found page); `terms-form.js` builds the form from ../commons/rules/each-agreement-decides.md and checks the hard lines; `page.js` and `reports.js` draw the agreement's page.
+- `src/agreements/`: what the agreement pages share. `read.js` is the one door to an agreement's records (through `openAgreement`; anyone but the two people gets the not-found page); `openForAdmin` lets the admin in only after `openAgreement` has written the opening; `terms-form.js` builds the form from ../commons/rules/each-agreement-decides.md and checks the hard lines; `page.js` and `reports.js` draw the agreement's page, and its read-only mode (no form, no button, no original) for the admin.
 - `src/guards/`: the checks for the rules; pages call these and never work around them.
 - `src/money/`: the money arithmetic, in integer cents (`paid-and-owed.js`: the block at the top of an agreement's page and each month's share).
 - `src/commons.js`: reads every file in ../commons/ the pages use; a missing word throws.
 - `src/mail.js`: sends email through Resend.
 - `schema/`: the database, one file per change.
-- `tests/`: `never/` for what never happens, `accounts/`, `agreements/`, `results/` and `pages/` through the Worker, `money/`.
+- `src/routes/admin.js`: the admin's page (every agreement without anything from inside it) and opening one, by POST only. `src/routes/download.js`: the download of your own agreements.
+- `tests/`: `never/` for what never happens, `accounts/`, `agreements/`, `results/`, `admin/`, `download/` and `pages/` through the Worker, `money/`. Tests take the words they expect from `words('<area>')`, never typed in, so rewording a line in commons/pages/ doesn't break them.
 
 ## What must have tests
 - Each item of ../commons/rules/never-happens.md (tests/never/), with a deliberately broken .wrong case that must fail.
@@ -36,6 +37,9 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 - Every change to an agreement needs both signatures and produces a diff.
 - The agreement form's checks of the hard lines, signing, changing, entries, the original of an agreement signed outside the system, and the monthly share (tests/agreements/, tests/results/).
 - Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes (tests/agreements/outsiders.test.js), with a .wrong case.
+- The admin's page (tests/admin/): only the admin reaches it; the list shows nothing from inside an agreement; a GET opens nothing; each POST writes one opening before the details, both people see it, and the original is never offered; a .wrong case for a read path that skips the opening.
+- The download (tests/download/): only your own agreements, no last name, no email, and no opening written.
+- The signing day is the ledger's local day (tests/agreements/signing-day.test.js).
 
 ## What does NOT need tests
 Page layout; the words (they come from commons/); the look; emails' wording.
@@ -43,7 +47,7 @@ Page layout; the words (they come from commons/); the look; emails' wording.
 ## Secrets
 Stripe test keys, the Resend key and the endpoint used to watch the test blockchain are Worker secrets, typed by the admin into Cloudflare. A live Stripe key is refused at startup (tests/never/).
 
-By name: `RESEND_API_KEY` (the Resend key) and `MAIL_FROM` (the address emails come from); without both, the pages say email is not set up. `ADMIN_EMAIL` is the admin's email, whose account gets the admin flag. On your own computer, `.dev.vars` holds `LOCAL_PRINT_SIGNIN_LINK` and `ADMIN_EMAIL` (see `.dev.vars.example`); it is never committed.
+By name: `RESEND_API_KEY` (the Resend key) and `MAIL_FROM` (the address emails come from); without both, the pages say email is not set up. `ADMIN_EMAIL` is the admin's email, whose account gets the admin flag. Not secret, in `wrangler.toml` `[vars]`: `LEDGER_CURRENCY` and `LEDGER_TIMEZONE` (an IANA zone like `America/Sao_Paulo`; "today" and every date and moment on a page are in it, and without it the Worker refuses to work out a day). On your own computer, `.dev.vars` holds `LOCAL_PRINT_SIGNIN_LINK` and `ADMIN_EMAIL` (see `.dev.vars.example`); it is never committed.
 
 ## Do NOT
 - Write a sentence the public reads in code: put it in commons/.

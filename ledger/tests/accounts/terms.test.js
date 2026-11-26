@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setup, browser, captureLog, tokenOf } from '../helpers/worker.js';
-import { termsOfService } from '../../src/commons.js';
+import { termsOfService, words } from '../../src/commons.js';
+import { escapeHtml } from '../../src/guards/made-up-label.js';
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
@@ -38,7 +39,7 @@ describe('terms first, through the pages', () => {
 
     const me = await b.get('/me');
     expect(me.status).toBe(200);
-    expect(await me.text()).toContain('Signed in as Plimby.');
+    expect(await me.text()).toContain(escapeHtml(words('accounts')('me_hello', { name: 'Plimby' })));
   });
 
   it('anyone can read the terms without the button', async () => {

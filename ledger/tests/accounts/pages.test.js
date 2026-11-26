@@ -27,6 +27,7 @@ describe('every page carries the alpha warning\'s short line', () => {
       for (const path of paths) {
         const res = await b.get(path);
         if (res.status === 303) continue; // a redirect has no page
+        if (res.headers.get('content-disposition')?.startsWith('attachment')) continue; // a file to save, not a page
         expect(res.headers.get('content-type'), path).toContain('text/html');
         expect(await res.text(), path).toContain(alphaShortHtml());
         pages += 1;

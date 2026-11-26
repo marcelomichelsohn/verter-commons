@@ -13,6 +13,7 @@ import {
   SIGN_IN_MINUTES, howLinksGo, deliverLink, issueSignInLink, signInLinkIsValid, useSignInLink,
 } from '../accounts/links.js';
 import { MailError } from '../mail.js';
+import { downloadLink } from '../pages/download-link.js';
 
 const t = words('accounts');
 
@@ -177,8 +178,8 @@ async function me(ctx) {
       ${results.length === 0 ? html`<p>${say(t, 'me_invitations_none')}</p>` : html`<ul>${results.map((i) => html`<li>${say(t, 'invitation_line', {
         email: i.email,
         kind: t(`kind_${i.kind}`),
-        date: formatDate(i.created_at),
-        status: i.accepted_at ? t('invitation_accepted', { date: formatDate(i.accepted_at) }) : t('invitation_waiting'),
+        date: formatDate(i.created_at, ctx.env),
+        status: i.accepted_at ? t('invitation_accepted', { date: formatDate(i.accepted_at, ctx.env) }) : t('invitation_waiting'),
       })}</li>`)}</ul>`}`;
   }
 
@@ -187,8 +188,9 @@ async function me(ctx) {
     body: html`<p>${say(t, 'me_hello', { name: name(p) })}</p>
       ${roles ? html`<p>${say(t, 'me_roles', { roles })}</p>` : ''}
       <p>${inviter ? say(t, 'me_let_in_by', { name: name(inviter) }) : say(t, 'me_signed_up_alone')}</p>
-      ${p.is_admin === 1 ? html`<p>${say(t, 'me_admin')}</p>` : ''}
+      ${p.is_admin === 1 ? html`<p>${say(t, 'me_admin')} <a href="/admin">${say(t, 'me_admin_link')}</a></p>` : ''}
       <p><a href="/agreements">${say(t, 'me_agreements_link')}</a></p>
+      ${downloadLink()}
       ${p.is_provider === 1 ? '' : html`<p>${say(t, 'me_become_provider_text')}</p>
         ${form({ action: '/me/provider', button: t('me_become_provider_button') })}`}
       ${invitations}

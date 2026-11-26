@@ -2,7 +2,7 @@
 // both sign, the client proposes a change, and the change comes into force only when
 // both sign it.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, captureLog, alphaShortHtml } from '../helpers/worker.js';
+import { setup, captureLog, alphaShortHtml, shown } from '../helpers/worker.js';
 import {
   providerAndClient, writeAgreement, sign, termsForm, section,
 } from '../helpers/agreements.js';
@@ -10,6 +10,7 @@ import { words, fields } from '../../src/commons.js';
 import { today, formatDate } from '../../src/pages/format.js';
 
 const t = words('agreements');
+const label = (key) => fields().find((f) => f.key === key).label;
 
 describe('an agreement from writing to a change in force', () => {
   let env, dispose, log, p, id;
@@ -51,10 +52,10 @@ describe('an agreement from writing to a change in force', () => {
     await sign(p.client, id);
     html = await (await p.provider.get(`/agreements/${id}`)).text();
     expect(section(html, 'in-force')).toContain('A booking page and a price list.');
-    expect(section(html, 'in-force')).toContain('Signed by Vostra on');
+    expect(section(html, 'in-force')).toContain(shown(t, 'signed_by', { name: 'Vostra', date: formatDate(today(env), env) }));
     const row = await env.DB.prepare('SELECT signed_on FROM agreement WHERE id = ?').bind(id).first();
-    expect(row.signed_on).toBe(today());
-    expect(section(html, 'rules')).toContain(formatDate(today()));
+    expect(row.signed_on).toBe(today(env));
+    expect(section(html, 'rules')).toContain(formatDate(today(env)));
     expect(await (await p.provider.get('/agreements')).text()).toContain(t('state_in_force'));
   });
 
@@ -71,9 +72,10 @@ describe('an agreement from writing to a change in force', () => {
     expect(res.status).toBe(303);
     const html = await (await p.provider.get(`/agreements/${id}`)).text();
     const waiting = section(html, 'waiting');
-    expect(waiting).toContain('Goods or services: how many units: from 66 to 72');
-    expect(waiting).toContain('from 15 to 20');
-    expect(section(html, 'in-force')).toContain('Version 1, written by Plimby');
+    expect(waiting).toContain(shown(t, 'change_line', { label: label('goods_units'), from: 66, to: 72 }));
+    expect(waiting).toContain(shown(t, 'change_line', { label: label('share_pay_day'), from: 15, to: 20 }));
+    const day = formatDate(today(env), env);
+    expect(section(html, 'in-force')).toContain(shown(t, 'version_written', { number: 1, name: 'Plimby', date: day }));
     expect(await (await p.provider.get('/agreements')).text()).toContain(t('state_change_waiting'));
     const v2 = await env.DB.prepare('SELECT diff FROM agreement_version WHERE agreement_id = ? AND version = 2').bind(id).first();
     expect(JSON.parse(v2.diff)).toEqual({ goods_units: { from: 66, to: 72 }, share_pay_day: { from: 15, to: 20 } });
@@ -82,16 +84,15 @@ describe('an agreement from writing to a change in force', () => {
   it('only after both sign is the new version in force, and the history shows both', async () => {
     await sign(p.client, id);
     let html = await (await p.provider.get(`/agreements/${id}`)).text();
-    expect(section(html, 'in-force')).toContain('Version 1,');
+    const day = formatDate(today(env), env);
+    expect(section(html, 'in-force')).toContain(shown(t, 'version_written', { number: 1, name: 'Plimby', date: day }));
     await sign(p.provider, id);
     html = await (await p.provider.get(`/agreements/${id}`)).text();
-    expect(section(html, 'in-force')).toContain('Version 2, written by Vostra');
+    expect(section(html, 'in-force')).toContain(shown(t, 'version_written', { number: 2, name: 'Vostra', date: day }));
     expect(section(html, 'waiting')).toBe('');
     const history = section(html, 'history');
-    expect(history).toContain(`Version 1, written by Plimby`);
-    expect(history).toContain(t('history_replaced'));
-    expect(history).toContain(`Version 2, written by Vostra`);
-    expect(history).toContain(t('history_in_force'));
+    expect(history).toContain(shown(t, 'history_line', { number: 1, name: 'Plimby', date: day, status: t('history_replaced') }));
+    expect(history).toContain(shown(t, 'history_line', { number: 2, name: 'Vostra', date: day, status: t('history_in_force') }));
   });
 });
 

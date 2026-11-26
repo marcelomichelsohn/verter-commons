@@ -17,6 +17,12 @@ export function personName(person) {
   return person.made_up === 1 || person.made_up === true ? `${name} ${LABEL_HTML}` : name;
 }
 
+// The same for plain text (the download of your agreements): "Plimby (made up)".
+export function personNameText(person) {
+  const name = String(person.first_name);
+  return person.made_up === 1 || person.made_up === true ? `${name} (${MADE_UP_LABEL})` : name;
+}
+
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Throws if the HTML shows any of these made-up names without the label right after it.

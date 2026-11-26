@@ -1,13 +1,18 @@
 // The month's report and the share it comes to, through the pages. Both people's pages
 // show the same numbers. Made-up amounts.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, captureLog } from '../helpers/worker.js';
+import { setup, captureLog, shown } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, section } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
 import { formatDate, today } from '../../src/pages/format.js';
 
 const r = words('results');
+const a = words('agreements');
+// The share line for a month with a share due, worked out by hand.
+const shareLine = (vars) => shown(r, 'report_share', {
+  counted_on: 'revenue', baseline: 'R$ 11,300.00', percent: 20, ...vars,
+});
 
 const sendReport = (b, id, period, revenue, netProfit = '1,000.00') => b.post(`/agreements/${id}/reports`, {
   period, revenue, costs: '2,000.00', taxes: '500.00', net_profit: netProfit,
@@ -31,8 +36,8 @@ describe('monthly reports and the share', () => {
     expect((await sendReport(p.client, id, '2026-10', '13,300.00')).status).toBe(303);
     const html = await reportsOf(p.provider, id);
     // (13,300.00 - 11,300.00) x 20% = 400.00, due on the 15th of November.
-    expect(html).toContain('20% of what is above it comes to R$ 400.00, due by 15 Nov 2026.');
-    expect(html).toContain(`Sent by Vostra on ${formatDate(today())}.`);
+    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Nov 2026' }));
+    expect(html).toContain(shown(r, 'report_sent_by', { name: 'Vostra', date: formatDate(today(env), env) }));
   });
 
   it('a month at or below the baseline shows that nothing is due', async () => {
@@ -48,9 +53,10 @@ describe('monthly reports and the share', () => {
     const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM report WHERE agreement_id = ? AND period = '2026-10'").bind(id).first()).n;
     expect(n).toBe(1);
     const html = await reportsOf(p.client, id);
-    expect(html).toContain('comes to R$ 200.00, due by 15 Nov 2026.');
-    expect(html).toContain('Sent by Plimby on');
-    expect(html).not.toContain('Sent by Vostra');
+    expect(html).toContain(shareLine({ figure: 'R$ 12,300.00', share: 'R$ 200.00', due: '15 Nov 2026' }));
+    const date = formatDate(today(env), env);
+    expect(html).toContain(shown(r, 'report_sent_by', { name: 'Plimby', date }));
+    expect(html).not.toContain(shown(r, 'report_sent_by', { name: 'Vostra', date }));
   });
 
   it('both people\'s pages show the same numbers', async () => {
@@ -85,8 +91,8 @@ describe('across months', () => {
     await sendReport(p.client, id, '2026-10', '13,300.00');
     const html = await reportsOf(p.provider, id);
     // 400.00, then the 70.00 left of the cap, then nothing.
-    expect(html).toContain('comes to R$ 400.00, due by 15 Sep 2026.');
-    expect(html).toContain('comes to R$ 70.00, due by 15 Oct 2026.');
+    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Sep 2026' }));
+    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 70.00', due: '15 Oct 2026' }));
     expect(html).toContain(escapeHtml(r('report_nothing_due_done', {
       counted_on: 'revenue', figure: 'R$ 13,300.00', baseline: 'R$ 11,300.00',
     })));
@@ -98,14 +104,16 @@ describe('across months', () => {
     await sendReport(p.client, id, '2026-10', '13,300.00');
     const html = await reportsOf(p.provider, id);
     expect(html.match(/comes to R\$/g)).toHaveLength(1);
-    expect(await paidOf(p.client, id)).toContain('1 of 1 months above the baseline counted, 0 left.');
+    expect(await paidOf(p.client, id)).toContain(shown(a, 'paid_share_months', { paid: 'R$ 0.00', counted: 1, months: 1, left: 0 }));
   });
 
   it('net profit as the basis', async () => {
     const id = await agreementInForce(p, { share_counted_on: 'net profit' });
     await sendReport(p.client, id, '2026-10', '99,000.00', '12,400.00');
     // (12,400.00 - 11,300.00) x 20% = 220.00.
-    expect(await reportsOf(p.client, id)).toContain('worked out on the net profit of R$ 12,400.00, above the baseline of R$ 11,300.00: 20% of what is above it comes to R$ 220.00');
+    expect(await reportsOf(p.client, id)).toContain(shareLine({
+      counted_on: 'net profit', figure: 'R$ 12,400.00', share: 'R$ 220.00', due: '15 Nov 2026',
+    }));
   });
 });
 
@@ -120,12 +128,14 @@ describe('the paid-and-owed block, against figures worked out by hand', () => {
     await enter(p.provider, { kind: 'unit given', units: '2', on_date: '2026-12-02' });
     await enter(p.client, { kind: 'fee', amount: '69.00', on_date: '2026-12-31' });
     const html = await paidOf(p.provider, id);
-    expect(html).toContain('The part paid in money: R$ 860.00 paid of R$ 1,680.00, R$ 820.00 left.');
-    expect(html).toContain('R$ 560.00, due on 5 Dec 2026: covered by the entries');
-    expect(html).toContain('R$ 560.00, due on 5 Jan 2027: not covered yet');
-    expect(html).toContain('The revenue share: R$ 470.00 paid, R$ 4,730.00 left of R$ 5,200.00.');
-    expect(html).toContain('a jar of moonberry jam: 66 units agreed. 3 used by the provider, 2 given away, 0 sold, 61 left.');
-    expect(html).toContain('Monthly fees entered: R$ 69.00.');
+    expect(html).toContain(shown(a, 'paid_money', { paid: 'R$ 860.00', part: 'R$ 1,680.00', left: 'R$ 820.00' }));
+    expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Dec 2026', status: a('installment_covered') }));
+    expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Jan 2027', status: a('installment_open') }));
+    expect(html).toContain(shown(a, 'paid_share_cap', { paid: 'R$ 470.00', left: 'R$ 4,730.00', cap: 'R$ 5,200.00' }));
+    expect(html).toContain(shown(a, 'paid_goods', {
+      unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 0, left: 61,
+    }));
+    expect(html).toContain(shown(a, 'paid_fees', { paid: 'R$ 69.00' }));
     expect(await paidOf(p.client, id)).toBe(html);
   });
 });

@@ -10,18 +10,18 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `list_line`: With {name}: {state}.
 - `list_open`: Open it
 - `list_write_link`: Write an agreement
-- `state_waiting`: waiting for a signature
+- `state_waiting`: waiting for signatures
 - `state_waiting_outside`: signed outside the system, waiting to be confirmed here
 - `state_in_force`: in force
-- `state_change_waiting`: in force, with a change waiting for a signature
+- `state_change_waiting`: in force, with a change waiting for signatures
 - `state_ended`: ended
-- `state_withdrawn`: withdrawn before both of you signed it
+- `state_withdrawn`: withdrawn before both signed it
 
 ## Write an agreement
 - `write_title`: Write an agreement
-- `write_intro`: You write the agreement, and your client reads it and signs. Nothing in it is in force until both of you sign.
-- `write_only_providers`: Only a provider writes an agreement. You can become a provider from your page.
-- `write_no_clients`: You haven't let in any clients yet. Invite your client first, and write the agreement once they join.
+- `write_intro`: You write the agreement, your client reads it, and both of you sign it. Nothing in it is in force until you both have.
+- `write_only_providers`: Only a provider can write an agreement. You can become a provider from your page.
+- `write_no_clients`: None of your clients has joined yet. Invite your client first, and write the agreement once they join.
 - `write_invite_link`: Invite a client
 - `write_button`: Save the agreement
 - `client_label`: The client
@@ -33,7 +33,7 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `installment_due_label`: Date
 - `installments_help`: Paid all at once: one line, with the whole amount and its date. In installments: one line for each. Leave the lines you don't need empty.
 - `original_label`: The original, as it was signed (one file)
-- `original_help`: Needed when the agreement was signed outside the system, and up to {size} MB. Only you and your client can download it.
+- `original_help`: Needed when the agreement was signed outside the system. Up to {size} MB. Only you and your client can download it.
 - `errors_intro`: The agreement was not saved:
 
 ## What the form refuses
@@ -59,26 +59,26 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `error_outside_future`: The day the agreement was signed outside the system can't be after today.
 - `error_original_missing`: An agreement signed outside the system needs its original attached.
 - `error_original_without_date`: You attached an original. Also give the day it was signed outside the system.
-- `error_original_too_big`: The original can be up to {size} MB.
+- `error_original_too_big`: The original is over {size} MB. Attach a smaller file.
 
 ## The agreement's page
 - `page_title`: Agreement
 - `page_between`: {provider} is the provider and {client} is the client.
 - `outside_note`: This agreement was signed outside the system on {date}, and its original is attached.
 - `outside_download`: Download the original
-- `withdrawn_note`: The first version of this agreement was withdrawn before both of you signed it, so nothing in it is in force.
+- `withdrawn_note`: The first version of this agreement was withdrawn before the provider and the client both signed it, so nothing in it is in force.
 - `paid_title`: Paid so far and still owed
 - `paid_not_in_force`: These numbers are worked out once a version is in force.
-- `paid_money`: The part paid in money: {paid} paid of {part}, {left} left.
+- `paid_money`: The part paid in money: {paid} of {part} paid, {left} left.
 - `paid_installment`: {amount}, due on {date}: {status}
 - `installment_covered`: covered by the entries
 - `installment_open`: not covered yet
-- `paid_share_cap`: The revenue share: {paid} paid, {left} left of {cap}.
-- `paid_share_months`: The revenue share: {paid} paid. {counted} of {months} months above the baseline counted, {left} left.
-- `paid_goods`: {unit}: {agreed} units agreed. {used} used by the provider, {given} given away, {sold} sold, {left} left.
+- `paid_share_cap`: The revenue share: {paid} of {cap} paid, {left} left.
+- `paid_share_months`: The revenue share: {paid} paid. Months above the baseline: {counted} of {months} counted, {left} left.
+- `paid_goods`: {unit}: agreed {agreed}, used by the provider {used}, given away {given}, sold {sold}, left {left}.
 - `paid_fees`: Monthly fees entered: {paid}.
 - `in_force_title`: The version in force
-- `none_in_force`: No version is in force yet. A version is in force once both of you sign it.
+- `none_in_force`: No version is in force yet. A version is in force once the provider and the client both sign it.
 - `version_written`: Version {number}, written by {name} on {date}.
 - `signatures_title`: Signatures
 - `confirmations_title`: Recorded and confirmed here
@@ -92,11 +92,11 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `record_button`: Record it here
 - `confirm_button`: Confirm it here
 - `rules_after_title`: Rules that came into force after this agreement was signed
-- `rules_after_intro`: This agreement was signed on {date}, before these rules came into force.
+- `rules_after_intro`: This agreement was signed on {date}, before these rules came into force. It is kept as it was signed.
 - `rules_after_none`: This agreement was signed on {date}, and no rule has come into force since.
 - `rule_line`: {text} In force since {date}.
 - `waiting_title`: A version waiting for signatures
-- `waiting_intro`: Until both of you sign it, the version in force stays as it is. What this version changes:
+- `waiting_intro`: Until the provider and the client both sign it, the version in force stays as it is. What this version changes:
 - `change_line`: {label}: from {from} to {to}
 - `withdraw_note`: You wrote this version, so you can withdraw it while it is not in force.
 - `withdraw_button`: Withdraw this version
@@ -108,15 +108,15 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `openings_title`: Who looked inside
 - `openings_intro`: When someone outside this agreement opens it, the system records who and when, and that record can't be deleted.
 - `openings_none`: No one outside this agreement has opened it.
-- `opening_admin`: {name}, as the admin, on {date}
-- `opening_visitor`: {name}, looking inside as a visitor, on {date}
-- `opening_visitor_not_signed_in`: A visitor who wasn't signed in
+- `opening_admin`: {name}, as the admin, on {date} at {time}
+- `opening_visitor`: {name}, through the look-inside view, on {date} at {time}
+- `opening_visitor_not_signed_in`: Someone who wasn't signed in
 - `value_empty`: empty
 - `percent_value`: {percent}%
 - `installment_value`: {amount} on {date}
 
 ## Signing, changing and withdrawing
-- `sign_refused_not_waiting`: This version is not waiting for signatures any more.
+- `sign_refused_not_waiting`: This version is not waiting for signatures anymore. Go back to the agreement to see where it stands.
 - `sign_refused_already`: You already signed this version.
 - `change_link`: Propose a change
 - `change_title`: Propose a change
@@ -134,7 +134,7 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
 - `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
 - `entry_form_title`: Add an entry
-- `entry_intro`: Either of you can write in a payment made outside the ledger, or units used or given away, and the record shows who wrote it. An entry can't be changed or deleted, so check it before you add it.
+- `entry_intro`: Either of you can add a payment made outside the ledger, or units used or given away. Each entry shows who added it. An entry can't be changed or deleted, so check it before you add it.
 - `entry_kind_label`: What happened
 - `entry_amount_label`: Amount
 - `entry_amount_help`: For a payment.
@@ -153,4 +153,4 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `error_entry_date`: Choose the day it happened.
 - `error_entry_amount`: A payment needs an amount above zero, like 1,500.00.
 - `error_entry_units`: Units used or given away need a whole number above zero.
-- `error_entry_units_left`: {left} units are left, so {units} can't be entered.
+- `error_entry_units_left`: Only {left} left. Enter {left} or fewer.
