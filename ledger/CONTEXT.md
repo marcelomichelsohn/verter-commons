@@ -1,10 +1,10 @@
 # ledger/: the live system
 
 ## What this is
-The code that runs one ledger: a Cloudflare Worker with its database (D1), file storage (R2) and a scheduled check. Pages read their words from ../commons/ and their look from ../style/.
+The code that runs one ledger: a Cloudflare Worker with its database (D1) and file storage (R2). Pages read their words from ../commons/ and their look from ../style/.
 
 ## Where the data lives
-Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2 (the binding `FILES`; on your own computer, wrangler keeps a local copy). The repo holds the shapes (schema/), never the records. Backup: admin/runbooks/restore.md. Each person can download their own agreements from their page (`/me/agreements.json`: one JSON file with only the agreements they are one of the two people in).
+Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2 (the binding `FILES`; on your own computer, wrangler keeps a local copy). The repo holds the shapes (schema/), never the records. Each person can download their own agreements from their page (`/me/agreements.json`: one JSON file with only the agreements they are one of the two people in).
 
 ## Commands
 | Action | Command |

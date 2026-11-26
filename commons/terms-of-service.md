@@ -18,6 +18,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 
 ## Who sees what
 - The two people in an agreement see everything in it.
+- The admin sees a list of every agreement: the two first names, the day it was signed, and whether it is in force. Nothing else, unless the admin opens it.
 - The admin can open an agreement they are not part of. The system records who opened it and when, and shows that to both of you.
 - One limit: whoever maintains the system can also read the stored data directly, and you aren't shown that it happened.
 - The public homepage shows first names, connections and totals. It never shows a last name, an amount from a single agreement, or a specific good or service. When a total is made of only a few agreements, someone can still work out the amounts behind it.

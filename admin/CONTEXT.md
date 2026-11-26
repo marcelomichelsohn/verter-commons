@@ -5,12 +5,14 @@ The jobs of the admin, the person who keeps a ledger running, written so someone
 
 | Task | Go to | What only you decide |
 |---|---|---|
-| Run your own ledger, from a fresh clone | set-up/ | you type every key and password yourself |
-| Open (look inside) an agreement you're not part of | open-an-agreement/ | you decide to look; the system records it first and shows the two people that you did |
-| Remove an abusive impression | remove-an-impression/ | you judge it abusive; the removal shows ("removed by the admin on <date>") |
-| Publish what running it costs | publish-costs/ | you check the numbers against the bills |
-| Change a rule | change-a-rule/ | per commons/rules/defaults.md and commons/rules/not-decided.md |
-| Undo a bad deploy · restore the data · a payment that doesn't show | runbooks/ | each runbook says where to stop |
+| Run your own ledger, from a fresh clone | set-up/ ⏳ | you type every key and password yourself |
+| Open (look inside) an agreement you're not part of | open-an-agreement/ ⏳ | you decide to look; the system records it first and shows the two people that you did |
+| Remove an abusive impression | remove-an-impression/ ⏳ | you judge it abusive; the removal shows ("removed by the admin on <date>") |
+| Publish what running it costs | publish-costs/ ⏳ | you check the numbers against the bills |
+| Change a rule | change-a-rule/ ⏳ | per commons/rules/defaults.md and commons/rules/not-decided.md |
+| Undo a bad deploy · restore the data · a payment that doesn't show | runbooks/ ⏳ | each runbook says where to stop |
+
+> ⏳ = not written yet: it is created when the work first needs it.
 
 Each task folder has one CONTEXT.md: what to load, what not to load, the steps, the one check. Each runbook that touches the database names the tables and columns it reads; none of those columns holds an agreement's details.
 
