@@ -21,8 +21,9 @@ export async function providerAndClient(env, log, { providerFirst = 'Plimby', cl
   return { provider, client, providerId, clientId, providerEmail, clientEmail };
 }
 
-// A complete terms form: money in installments, a revenue share up to an amount, and
-// goods in units. Override any line; '' empties it.
+// A complete terms form: money in installments; what is left (6,720.00) with about 23.5%
+// added comes to 8,302.00, paid in 66 jars at 47.00 (3,102.00) and a revenue share of
+// 5,200.00. Override any line; '' empties it.
 export function termsForm(changes = {}) {
   return {
     what_provider_does: 'A booking page and a price list.',
@@ -33,21 +34,18 @@ export function termsForm(changes = {}) {
     money_installments_amount_1: '560.00', money_installments_due_1: '2027-01-05',
     money_installments_amount_2: '560.00', money_installments_due_2: '2027-02-05',
     late_money_rule: 'Pay later plus 1% a month, or move it into revenue share.',
-    added_percent: '',
+    not_in_money_total: '8,302.00',
+    pays_goods: 'on',
+    pays_share: 'on',
     share_percent: '20',
     share_counted_on: 'revenue',
     baseline: '11,300.00',
-    share_cap: '5,200.00',
-    share_months: '',
     share_pay_day: '15',
     goods_unit: 'a jar of moonberry jam',
     goods_units: '66',
     goods_unit_price: '47.00',
+    report_by: 'the client',
     report_day: '10',
-    monthly_fee: '69.00',
-    fee_covers: 'Hosting and the domain.',
-    fee_from: '2026-12-01',
-    fee_until: '2027-07-01',
     goal: '',
     end_date: '2027-07-01',
     ends_earlier_if: '',
@@ -106,11 +104,11 @@ export function formWithOriginal(clientId, changes = {}, original = { bytes: 'ma
 // An agreement with something behind every route: signed outside the system with its
 // original, in force, a change waiting, an entry and a report. Returns its id.
 export async function agreementWithEverything(parties) {
-  const res = await parties.provider.post('/agreements', formWithOriginal(parties.clientId, { signed_outside_on: '2026-11-14' }));
+  const res = await parties.provider.post('/agreements', formWithOriginal(parties.clientId, { signed_outside_on: '2026-10-14' }));
   const id = idFrom(res);
   await sign(parties.provider, id);
   await sign(parties.client, id);
-  await parties.client.post(`/agreements/${id}/entries`, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
+  await parties.client.post(`/agreements/${id}/payments`, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
   await parties.client.post(`/agreements/${id}/reports`, { period: '2026-10', revenue: '13,300.00', costs: '4,100.00', taxes: '900.00', net_profit: '8,300.00' });
   await parties.provider.post(`/agreements/${id}/change`, termsForm({ goods_units: '70' }));
   return id;

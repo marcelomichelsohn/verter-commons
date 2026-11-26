@@ -1,6 +1,7 @@
 // The admin's page: only the admin reaches it; the list shows nothing from inside an
 // agreement; opening one is a POST that writes exactly one opening before the details
-// are shown; both people then see that opening; the admin never gets the original.
+// are shown; the admin's page lists the openings (the two people aren't shown them); the
+// admin never gets the original.
 // Names and amounts are made up.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import {
@@ -42,7 +43,7 @@ describe('the list', () => {
     const html = await res.text();
     expect(html).toContain(shown(t, 'opening_note'));
     expect(html).toContain(shown(t, 'list_line', {
-      provider: 'Plimby', client: 'Vostra', in_force: t('in_force_yes'), signed: t('signed_on', { date: '14 Nov 2026' }),
+      provider: 'Plimby', client: 'Vostra', in_force: t('in_force_yes'), signed: t('signed_on', { date: '14 Oct 2026' }),
     }));
     expect(html).toContain(`action="${openPath(id)}"`);
   });
@@ -52,7 +53,7 @@ describe('the list', () => {
     // Every line of the seeded agreement's terms that could be recognized on a page
     // (the choice of what the share counts on is a single common word, so it is left out).
     const values = Object.entries(termsForm({ goods_units: '70' }))
-      .filter(([k, v]) => k !== 'share_counted_on' && v.length >= 4)
+      .filter(([k, v]) => !['share_counted_on', 'report_by', 'pays_goods', 'pays_share'].includes(k) && v.length >= 4)
       .map(([, v]) => v);
     for (const v of [...values, '13,300.00', '8,300.00', 'R$', 'original.pdf']) {
       expect(html, v).not.toContain(escapeHtml(v));
@@ -130,12 +131,17 @@ describe('opening an agreement', () => {
     expect((await openings()).length).toBe(before + 2);
   });
 
-  it('both people see the admin\'s opening, with the admin\'s name and the moment', async () => {
+  it('the two people aren\'t shown the opening; the admin\'s page lists it, with who and when', async () => {
     const row = (await openings()).at(-1);
-    const line = shown(a, 'opening_admin', { name: 'Teglin', ...formatMoment(row.opened_at, env) });
     for (const b of [parties.provider, parties.client]) {
-      expect(section(await (await b.get(`/agreements/${id}`)).text(), 'openings')).toContain(line);
+      const html = await (await b.get(`/agreements/${id}`)).text();
+      expect(html).not.toContain('Teglin');
+      expect(section(html, 'openings')).toBe('');
     }
+    const list = await (await adminB.get('/admin')).text();
+    expect(list).toContain(shown(t, 'opening_line', {
+      provider: 'Plimby', client: 'Vostra', who: 'Teglin', ...formatMoment(row.opened_at, env),
+    }));
   });
 
   it('the admin never gets the original', async () => {

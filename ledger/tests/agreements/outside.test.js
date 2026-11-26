@@ -100,8 +100,8 @@ describe('signed outside the system', () => {
   it('a later change is signed, not confirmed', async () => {
     await p.client.post(`/agreements/${id}/change`, (await import('../helpers/agreements.js')).termsForm({ goods_units: '70' }));
     await sign(p.client, id);
-    const html = section(await (await p.provider.get(`/agreements/${id}`)).text(), 'waiting');
-    expect(html).toContain('Signed by Vostra');
-    expect(html).toContain(t('sign_button'));
+    const page = await (await p.provider.get(`/agreements/${id}`)).text();
+    expect(section(page, 'waiting')).toContain('Signed by Vostra');
+    expect(section(page, 'next')).toContain(t('sign_button'));
   });
 });

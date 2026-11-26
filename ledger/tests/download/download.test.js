@@ -62,12 +62,16 @@ describe('the download of your agreements', () => {
     expect(versions).toHaveLength(2);
     expect(versions[0][k('key_terms')][label('price')]).toBe('8,400.00');
     expect(versions[0][k('key_signatures')]).toHaveLength(2);
-    expect(versions[1][k('key_changes')]).toEqual({ [label('goods_units')]: { [k('key_from')]: 66, [k('key_to')]: 70 } });
+    // 70 jars instead of 66 leave less for the revenue share: 8,302.00 - 3,290.00.
+    expect(versions[1][k('key_changes')]).toEqual({
+      [label('goods_units')]: { [k('key_from')]: 66, [k('key_to')]: 70 },
+      [label('share_cap')]: { [k('key_from')]: '5,200.00', [k('key_to')]: '5,012.00' },
+    });
     expect(mine[k('key_entries')][0][k('key_amount')]).toBe('560.00');
     expect(mine[k('key_reports')][0][k('key_revenue')]).toBe('13,300.00');
-    expect(mine[k('key_openings')]).toEqual([expect.objectContaining({
-      [k('key_opened_as')]: k('opened_as_admin'), [k('key_opened_by')]: 'Teglin',
-    })]);
+    expect(mine[k('key_entries')][0][k('key_status')]).toBe(k('status_counts'));
+    // The two people aren't shown openings, so the file has none.
+    expect(JSON.stringify(mine)).not.toContain('Teglin');
   });
 
   it('has no last name, no email and nothing of an agreement you are not in', async () => {

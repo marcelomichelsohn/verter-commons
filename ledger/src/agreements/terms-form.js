@@ -1,9 +1,11 @@
-// The agreement's terms as a form: built from the fields of
-// commons/rules/each-agreement-decides.md (through fields()), grouped under the file's
-// headings in the file's order, prefilled from commons/rules/defaults.md, and read back
-// into a version row with the hard lines checked (commons/rules/hard-lines.md).
+// The agreement's terms as a form that follows the order an agreement is made in
+// (commons/rules/each-agreement-decides.md): the price, the part paid in money, what is
+// left with a percentage added, and how that total is paid, in goods or services, in
+// revenue share, or both. Each amount comes from the one before. The form shows the
+// numbers as they are typed (a small script); readTerms works them out again on the
+// server and refuses what doesn't add up, script or not.
 import { versionFields, defaults, defaultSince, words } from '../commons.js';
-import { html, say } from '../pages/html.js';
+import { html, raw, say } from '../pages/html.js';
 import { field } from '../pages/form.js';
 import {
   formatAmount, formatMoney, formatDate, parseMoney, parseDate,
@@ -14,7 +16,7 @@ const t = words('agreements');
 
 // Blank installment lines shown below the ones already filled.
 const SPARE_INSTALLMENT_LINES = 3;
-const MIN_INSTALLMENT_LINES = 12;
+const MIN_INSTALLMENT_LINES = 6;
 
 // The version fields grouped by heading, in the file's order: [{ title, fields }].
 export function sections(list = versionFields()) {
@@ -28,13 +30,20 @@ export function sections(list = versionFields()) {
 
 const byKey = () => new Map(versionFields().map((f) => [f.key, f]));
 const labelOf = (key) => byKey().get(key).label;
+export const anchorOf = (key) => `f-${key.replace(/_/g, '-')}`;
+
+// Form-only inputs (not columns): which parts the client pays with, and the percentage
+// added typed instead of the total.
+const PAYS_GOODS = 'pays_goods';
+const PAYS_SHARE = 'pays_share';
+const ADDED_PERCENT = 'added_percent';
 
 // ---------- an agreement signed before a rule existed ----------
 // An agreement is kept as it was signed. For one signed outside the system on a day, a
-// requirement that comes from a field dated later than that day doesn't apply (the field
-// is optional for it, and so is its hard-line check), and a default dated later isn't
-// filled in. The dates are the files' own "in force since". An agreement signed in the
-// system is signed today, so every rule applies to it.
+// requirement that comes from a field dated later than that day doesn't apply, and a
+// default dated later isn't filled in. A field marked "before" a date exists only for
+// agreements signed before that day. An agreement signed in the system is signed today,
+// so every rule applies to it.
 //   signedOutsideOn  'YYYY-MM-DD' or null
 // Returns { required: Set of keys no longer required, defaults: Set of keys not filled in }.
 export function laterThan(signedOutsideOn) {
@@ -48,6 +57,9 @@ export function laterThan(signedOutsideOn) {
   }
   return { required, defaults: noDefault };
 }
+
+// Whether a field marked "before" a date exists for this agreement.
+const existsFor = (f, signedOutsideOn) => !f.before || (signedOutsideOn != null && signedOutsideOn < f.before);
 
 // ---------- values as the form shows them (strings) ----------
 
@@ -69,6 +81,9 @@ export function formValuesFromVersion(row) {
       });
     } else values[f.key] = String(v);
   }
+  if (row.added_percent != null) values[ADDED_PERCENT] = String(row.added_percent);
+  if (row.goods_units != null) values[PAYS_GOODS] = 'on';
+  if (row.share_percent != null && row.baseline != null) values[PAYS_SHARE] = 'on';
   return values;
 }
 
@@ -81,64 +96,6 @@ export function defaultFormValues() {
     values[key] = String(value);
   }
   return values;
-}
-
-// ---------- the form ----------
-
-function helpFor(f) {
-  const parts = [];
-  if (f.help) parts.push(f.help);
-  if (f.example) parts.push(t('field_example', { example: f.example }));
-  const d = defaults()[f.key];
-  if (d && typeof d === 'object') parts.push(t('default_percent_of', { percent: d.percent, field: labelOf(d.of) }));
-  return parts.join(' ');
-}
-
-// exempt: the keys an older agreement doesn't need (laterThan().required).
-const isOptional = (f, exempt) => f.optional || exempt.has(f.key);
-
-function labelFor(f, exempt) {
-  return isOptional(f, exempt) ? t('optional_label', { label: f.label }) : f.label;
-}
-
-function installmentsInput(f, values, exempt) {
-  const filled = Object.keys(values).filter((k) => k.startsWith(`${f.key}_amount_`)).length;
-  const lines = Math.max(MIN_INSTALLMENT_LINES, filled + SPARE_INSTALLMENT_LINES);
-  const rows = [];
-  for (let i = 0; i < lines; i += 1) {
-    const [a, d] = installmentInputs(f.key, i);
-    rows.push(html`<li>
-      <label>${t('installment_amount_label')} <input type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal"></label>
-      <label>${t('installment_due_label')} <input type="date" name="${d}" value="${values[d] ?? ''}"></label></li>`);
-  }
-  return html`<fieldset><legend>${labelFor(f, exempt)}</legend>
-    <small>${helpFor(f)} ${t('installments_help')}</small>
-    <ol>${rows}</ol></fieldset>`;
-}
-
-function input(f, values, exempt) {
-  const common = {
-    name: f.key, label: labelFor(f, exempt), value: values[f.key] ?? '', help: helpFor(f), required: !isOptional(f, exempt),
-  };
-  switch (f.kind) {
-    case 'installments': return installmentsInput(f, values, exempt);
-    case 'text': return field({ ...common, type: 'textarea' });
-    case 'date': return field({ ...common, type: 'date' });
-    case 'choice': return field({
-      ...common, type: 'radio', required: false, options: f.choices.map((c) => ({ value: c, label: c })),
-    });
-    // The money part may be left empty for its default, so the browser doesn't insist.
-    case 'money': return field({ ...common, required: common.required && !(typeof defaults()[f.key] === 'object') });
-    default: return field(common);
-  }
-}
-
-// The fieldsets of the terms, one per heading. exempt: the keys an older agreement
-// doesn't need, shown as optional.
-export function termsInputs(values, { exempt = new Set() } = {}) {
-  return sections().map((s) => html`<fieldset><legend>${s.title}</legend>
-    ${s.fields.map((f) => html`<p>${input(f, values, exempt)}</p>`)}
-  </fieldset>`);
 }
 
 // ---------- reading the form back ----------
@@ -203,96 +160,351 @@ function readInstallments(f, form) {
   return { value: list.length ? list : null };
 }
 
-const SHARE_KEYS = ['share_percent', 'share_counted_on', 'baseline', 'share_cap', 'share_months', 'share_pay_day'];
-const GOODS_KEYS = ['goods_unit', 'goods_units', 'goods_unit_price'];
+const SHARE_KEYS = ['share_percent', 'share_counted_on', 'baseline', 'share_pay_day', 'report_by', 'report_day'];
+const GOODS_KEYS = ['goods_unit', 'goods_unit_price', 'goods_units'];
+const isOn = (v) => v === 'on' || v === 'yes' || v === '1';
 
-// Whether the person filled in a revenue share. The percentage and what it is
-// calculated on come prefilled from the defaults, so they alone don't make one: a
-// share is there when a line without a default is filled, or the percentage was
-// changed from its default.
-function wantsRevenueShare(row) {
-  const d = defaults();
-  if (['baseline', 'share_cap', 'share_months', 'share_pay_day'].some((k) => row[k] != null)) return true;
-  return row.share_percent != null && row.share_percent !== d.share_percent;
+// The amounts of an agreement, worked out from what was typed. Every page and the
+// script show these same numbers.
+//   rest      price minus the part paid in money
+//   total     the total not paid in money (rest plus the percentage added)
+//   goods     what the units are worth
+//   share     what the revenue share pays in total (total minus goods)
+export function amountsOf(row) {
+  const rest = row.price != null && row.money_part != null ? row.price - row.money_part : null;
+  const goods = row.goods_units != null && row.goods_unit_price != null ? row.goods_units * row.goods_unit_price : 0;
+  const total = row.not_in_money_total;
+  const share = total != null ? total - goods : null;
+  return { rest, total, goods, share };
 }
+
+// The percentage added, worked out from the total, to two decimals (for the page).
+const addedPercentOf = (rest, total) => (rest > 0 ? Math.round(((total - rest) * 10000) / rest) / 100 : null);
 
 // The posted form -> { row, errors }. row holds one value per version field, ready to
 // store: integer cents, numbers, 'YYYY-MM-DD', installments as an array, null for empty.
+// errors: [{ key, message }], key being the field to send the person to.
 //   signedOutsideOn  for an agreement signed outside the system: the rules dated after
 //                    that day don't apply to it (see laterThan)
-export function readTerms(form, { signedOutsideOn = null } = {}) {
+//   today            'YYYY-MM-DD'; with it, a new agreement's end date can't be in the past
+export function readTerms(form, { signedOutsideOn = null, today = null } = {}) {
   const later = laterThan(signedOutsideOn);
-  // Whether the requirement that comes from this field applies to this agreement.
   const applies = (key) => !later.required.has(key);
-  const missingLabels = (row, keys) => keys.filter((k) => applies(k) && row[k] == null).map(labelOf).join(', ');
   const row = {};
   const errors = [];
+  const refuse = (key, message) => errors.push({ key, message });
   const unreadable = new Set();
   for (const f of versionFields()) {
     const r = f.kind === 'installments' ? readInstallments(f, form) : readOne(f, form[f.key]);
-    if (r.error) { errors.push(r.error); unreadable.add(f.key); }
+    if (r.error) { refuse(f.key, r.error); unreadable.add(f.key); }
     row[f.key] = r.error ? null : r.value;
+    if (!existsFor(f, signedOutsideOn) || f.workedOut) row[f.key] = null;
   }
+  const missing = (key) => applies(key) && row[key] == null && !unreadable.has(key);
+  const need = (key, message = t('error_required', { label: labelOf(key) })) => {
+    if (missing(key)) refuse(key, message);
+  };
 
   // The money part's default is a percent of the price.
-  const d = defaults();
-  for (const [key, value] of Object.entries(d)) {
+  for (const [key, value] of Object.entries(defaults())) {
     if (typeof value === 'object' && row[key] == null && !unreadable.has(key) && row[value.of] != null && !later.defaults.has(key)) {
       row[key] = percentOf(row[value.of], value.percent);
     }
   }
 
-  // Required fields: every field the file doesn't mark optional.
+  // The lines every agreement has.
   for (const f of versionFields()) {
-    if (f.optional || !applies(f.key) || row[f.key] != null || unreadable.has(f.key)) continue;
-    errors.push(f.kind === 'installments' ? t('error_installments_missing') : t('error_required', { label: f.label }));
+    if (f.optional || f.when || f.workedOut || f.before || f.kind === 'installments') continue;
+    need(f.key);
   }
+  if (row.price === 0) refuse('price', t('error_price_zero'));
 
-  // Some part of the price is always money (hard-lines.md; the rule is the money part's,
-  // so it carries that field's date), never more than the price.
-  if (applies('money_part') && row.money_part != null && row.money_part <= 0) errors.push(t('error_money_part_zero'));
-  if (row.money_part != null && row.price != null && row.money_part > row.price) errors.push(t('error_money_part_over_price'));
+  // Some part of the price is always money (hard-lines.md), never more than the price.
+  if (applies('money_part') && row.money_part != null && row.money_part <= 0) refuse('money_part', t('error_money_part_zero'));
+  if (row.money_part != null && row.price != null && row.money_part > row.price) refuse('money_part', t('error_money_part_over_price'));
 
-  // The installments add up to the money part.
+  // When the money is paid: needed whenever there is money to pay; the lines add up to it.
+  if (row.money_part > 0 && !row.money_installments && !unreadable.has('money_installments')) {
+    refuse('money_installments', t('error_installments_missing'));
+  }
   if (row.money_installments && row.money_part != null) {
     const sum = row.money_installments.reduce((total, i) => total + i.amount, 0);
     if (sum !== row.money_part) {
-      errors.push(t('error_installments_sum', { sum: formatAmount(sum), part: formatAmount(row.money_part) }));
+      refuse('money_installments', t('error_installments_sum', { sum: formatAmount(sum), part: formatAmount(row.money_part) }));
     }
   }
 
-  // A revenue share comes with all of its lines, and runs up to an amount or for a
-  // set time, never both.
-  if (wantsRevenueShare(row)) {
-    const missing = missingLabels(row, ['share_percent', 'share_counted_on', 'baseline', 'share_pay_day', 'report_day']);
-    if (missing) errors.push(t('error_share_missing', { missing }));
-    if (applies('share_percent') && row.share_percent === 0) errors.push(t('error_share_percent_zero'));
-    if (row.share_cap != null && row.share_months != null) errors.push(t('error_share_both'));
-    else if (applies('share_cap') && applies('share_months') && row.share_cap == null && row.share_months == null) {
-      errors.push(t('error_share_cap_or_months'));
+  // What is left, with the percentage added: the total, typed or worked out from the percentage.
+  // An agreement signed before the money part was a rule can have none: all of the price is left.
+  const moneyPart = row.money_part ?? (applies('money_part') ? null : 0);
+  const rest = row.price != null && moneyPart != null && row.price >= moneyPart ? row.price - moneyPart : null;
+  const paysGoods = isOn(form[PAYS_GOODS]);
+  const paysShare = isOn(form[PAYS_SHARE]);
+  if (rest === null || rest === 0) {
+    for (const k of ['not_in_money_total', ...GOODS_KEYS, 'share_cap', ...SHARE_KEYS]) row[k] = null;
+    row.added_percent = null;
+    return finish(row, errors, { signedOutsideOn, today });
+  }
+
+  if (row.not_in_money_total == null && !unreadable.has('not_in_money_total')) {
+    const typed = (form[ADDED_PERCENT] ?? '').trim().replace(/%$/, '');
+    if (typed !== '') {
+      const p = PERCENT.test(typed) ? Number(typed) : NaN;
+      if (Number.isFinite(p)) row.not_in_money_total = rest + Math.round((rest * p) / 100);
+      else refuse('not_in_money_total', t('error_added_percent'));
     }
+  }
+  if (row.not_in_money_total == null && !unreadable.has('not_in_money_total') && errors.every((e) => e.key !== 'not_in_money_total')) {
+    refuse('not_in_money_total', t('error_total_missing'));
+  }
+  const total = row.not_in_money_total;
+  if (total != null && total < rest) refuse('not_in_money_total', t('error_total_below_rest', { rest: formatAmount(rest) }));
+  row.added_percent = total != null && total >= rest ? addedPercentOf(rest, total) : null;
+
+  // How the total is paid: goods or services, revenue share, or both.
+  if (!paysGoods && !paysShare) refuse(PAYS_GOODS, t('error_pays_none'));
+
+  if (paysGoods) {
+    for (const k of GOODS_KEYS) need(k, t('error_goods_missing', { label: labelOf(k) }));
+    if (applies('goods_unit_price') && row.goods_unit_price === 0) refuse('goods_unit_price', t('error_unit_price_zero'));
+  } else {
+    for (const k of GOODS_KEYS) row[k] = null;
+  }
+
+  const { goods } = amountsOf(row);
+  if (total != null && goods > total) {
+    const fit = row.goods_unit_price > 0 ? Math.floor(total / row.goods_unit_price) : 0;
+    refuse('goods_units', t('error_goods_over_total', {
+      units: row.goods_units, worth: formatAmount(goods), total: formatAmount(total), fit,
+    }));
+  }
+  const shareTotal = total != null && goods <= total ? total - goods : null;
+
+  if (paysShare) {
+    for (const k of SHARE_KEYS) need(k, t('error_share_line_missing', { label: labelOf(k) }));
+    if (applies('share_percent') && row.share_percent === 0) refuse('share_percent', t('error_share_percent_zero'));
+    if (shareTotal === 0) refuse(PAYS_SHARE, t('error_share_nothing_left'));
+    row.share_cap = shareTotal;
   } else {
     for (const k of SHARE_KEYS) row[k] = null;
+    row.share_cap = null;
+    if (shareTotal > 0) {
+      const more = row.goods_unit_price > 0 ? Math.floor(shareTotal / row.goods_unit_price) : 0;
+      refuse(PAYS_SHARE, more > 0
+        ? t('error_left_whole_units', { left: formatAmount(shareTotal), more })
+        : t('error_left_not_whole_unit', { left: formatAmount(shareTotal) }));
+    }
   }
-
-  // Goods or services: the unit, how many and the unit price come together.
-  if (GOODS_KEYS.some((k) => row[k] != null)) {
-    const missing = missingLabels(row, GOODS_KEYS);
-    if (missing) errors.push(t('error_goods_together', { missing }));
-    if (applies('goods_unit_price') && row.goods_unit_price === 0) errors.push(t('error_unit_price_zero'));
-  }
-
-  return { row, errors: [...new Set(errors)] };
+  return finish(row, errors, { signedOutsideOn, today });
 }
 
-// A version row as the database stores it (installments as JSON text).
+function finish(row, errors, { signedOutsideOn, today }) {
+  if (today && !signedOutsideOn && row.end_date && row.end_date < today) refuse(errors, 'end_date', t('error_end_past'));
+  // One message per field and reason, in the order of the form.
+  const order = [...versionFields().map((f) => f.key)];
+  order.splice(order.indexOf('not_in_money_total') + 1, 0, PAYS_GOODS);
+  order.splice(order.indexOf('share_cap') + 1, 0, PAYS_SHARE);
+  const seen = new Set();
+  const unique = errors.filter((e) => {
+    const id = `${e.key}|${e.message}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  unique.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  return { row, errors: unique };
+}
+
+function refuse(errors, key, message) { errors.push({ key, message }); }
+
+// A version row as the database stores it (installments as JSON text), with the
+// percentage added worked out from the total.
 export function rowForStorage(row) {
   const out = {};
   for (const f of versionFields()) {
     const v = row[f.key];
     out[f.key] = f.kind === 'installments' && v != null ? JSON.stringify(v) : v;
   }
+  out.added_percent = row.added_percent ?? null;
   return out;
+}
+
+// ---------- the form ----------
+
+function helpFor(f) {
+  const parts = [];
+  if (f.help) parts.push(f.help);
+  if (f.example) parts.push(t('field_example', { example: f.example }));
+  const d = defaults()[f.key];
+  if (d && typeof d === 'object') parts.push(t('default_percent_of', { percent: d.percent, field: labelOf(d.of) }));
+  return parts.join(' ');
+}
+
+const kindInput = { money: 'decimal', percent: 'decimal', number: 'numeric', 'day of the month': 'numeric' };
+
+function installmentsInput(f, values, error) {
+  const filled = Object.keys(values).filter((k) => k.startsWith(`${f.key}_amount_`)).length;
+  const lines = Math.max(MIN_INSTALLMENT_LINES, filled + SPARE_INSTALLMENT_LINES);
+  const rows = [];
+  for (let i = 0; i < lines; i += 1) {
+    const [a, d] = installmentInputs(f.key, i);
+    rows.push(html`<li>
+      <label>${t('installment_amount_label')} <input type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal" data-installment></label>
+      <label>${t('installment_due_label')} <input type="date" name="${d}" value="${values[d] ?? ''}"></label></li>`);
+  }
+  return html`<fieldset id="${anchorOf(f.key)}" tabindex="-1"${error ? html` aria-invalid="true"` : ''}><legend>${f.label}</legend>
+    <small>${helpFor(f)} ${t('installments_help')}</small>
+    <ol>${rows}</ol>
+    <p class="worked-out" data-out="installments-left"></p>
+    ${error ? html`<strong class="error">${error}</strong>` : ''}</fieldset>`;
+}
+
+function input(f, values, { exempt, errorOf }) {
+  const optional = f.optional || exempt.has(f.key);
+  const common = {
+    name: f.key,
+    id: anchorOf(f.key),
+    label: optional ? t('optional_label', { label: f.label }) : f.label,
+    value: values[f.key] ?? '',
+    help: helpFor(f),
+    // The browser doesn't insist: lines that depend on a part are checked on the server.
+    required: false,
+    error: errorOf(f.key),
+    inputmode: kindInput[f.kind] ?? null,
+  };
+  switch (f.kind) {
+    case 'installments': return installmentsInput(f, values, errorOf(f.key));
+    case 'text': return field({ ...common, type: 'textarea' });
+    case 'date': return field({ ...common, type: 'date' });
+    case 'choice': return field({
+      ...common, type: 'radio', options: f.choices.map((c) => ({ value: c, label: c })),
+    });
+    default: return field(common);
+  }
+}
+
+const checkbox = (name, label, values, error) => html`<p><label id="${anchorOf(name)}" tabindex="-1"><input type="checkbox" name="${name}"${isOn(values[name]) ? html` checked` : ''}> ${label}</label>
+  ${error ? html`<br><strong class="error">${error}</strong>` : ''}</p>`;
+
+// The fieldsets of the terms, in the order of each-agreement-decides.md, with the
+// worked-out lines between them.
+//   values           what the form shows
+//   exempt           the keys an older agreement doesn't need (laterThan().required)
+//   signedOutsideOn  which "before" fields exist
+//   errors           [{ key, message }] from readTerms, shown next to each field
+export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null, errors = [] } = {}) {
+  const errorOf = (key) => {
+    const list = errors.filter((e) => e.key === key).map((e) => e.message);
+    return list.length ? list.join(' ') : null;
+  };
+  const opts = { exempt, errorOf };
+  return sections().map((s) => {
+    const shown = s.fields.filter((f) => !f.workedOut && existsFor(f, signedOutsideOn));
+    const part = s.fields.find((f) => f.when)?.when ?? null;
+    const first = s.fields[0].key;
+    let before = '';
+    let after = '';
+    if (first === 'not_in_money_total') {
+      before = html`<p class="worked-out" data-out="rest">${say(t, 'form_rest_needs_price')}</p>`;
+      after = html`<p>${field({
+        name: ADDED_PERCENT, id: anchorOf(ADDED_PERCENT), label: t('added_percent_label'), value: values[ADDED_PERCENT] ?? '',
+        help: t('added_percent_help'), required: false, inputmode: 'decimal',
+      })}</p><p class="worked-out" data-out="total"></p>`;
+    }
+    if (first === 'goods_unit') {
+      before = html`<p>${say(t, 'form_pays_intro')}</p>
+        ${checkbox(PAYS_GOODS, t('pays_goods_label'), values, errorOf(PAYS_GOODS))}
+        ${checkbox(PAYS_SHARE, t('pays_share_label'), values, errorOf(PAYS_SHARE))}
+        <div data-part="goods">`;
+      after = html`</div><p class="worked-out" data-out="split"></p>`;
+    }
+    if (first === 'monthly_fee') before = html`<p>${say(t, shown.length ? 'form_running_costs_fee' : 'form_running_costs')}</p>`;
+    if (shown.length === 0 && !before) return '';
+    const wrap = first === 'goods_unit' || first === 'not_in_money_total' ? 'rest' : part;
+    return html`<fieldset${wrap ? html` data-part="${wrap}"` : ''}><legend>${s.title}</legend>
+      ${before}
+      ${shown.map((f) => html`<p>${input(f, values, opts)}</p>`)}
+      ${after}
+    </fieldset>`;
+  });
+}
+
+// The script that works the numbers out as they are typed. It only shows; the server
+// decides. Without it the form works the same and the numbers show after saving.
+export function termsScript() {
+  // The words keep their {placeholders}; the script fills them in.
+  const keep = (key, names) => t(key, Object.fromEntries(names.map((n) => [n, `{${n}}`])));
+  const w = {
+    needPrice: t('form_rest_needs_price'),
+    rest: keep('form_rest', ['rest']),
+    restNone: t('form_rest_none'),
+    total: keep('form_total', ['total']),
+    totalBelow: t('form_total_below'),
+    left: keep('form_installments_left', ['left']),
+    leftDone: t('form_installments_done'),
+    split: keep('form_split', ['units', 'worth', 'share']),
+    splitGoods: keep('form_split_goods', ['units', 'worth', 'left']),
+    splitShare: keep('form_split_share', ['share']),
+    over: keep('form_goods_over', ['units', 'worth', 'total', 'fit']),
+  };
+  return raw(`<script>
+(() => {
+  const W = ${JSON.stringify(w).replace(/</g, '\\u003c')};
+  const f = document.currentScript.closest('form') || document.querySelector('form[data-terms]');
+  if (!f) return;
+  const v = (n) => (f.elements[n] ? f.elements[n].value.trim() : '');
+  const cents = (s) => { s = s.replace(/[^0-9.,-]/g, '').replace(/,/g, ''); if (s === '') return null; const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) : null; };
+  const money = (c) => (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fill = (s, o) => s.replace(/\\{(\\w+)\\}/g, (_, k) => o[k]);
+  const out = (k, s) => { const e = f.querySelector('[data-out="' + k + '"]'); if (e) e.textContent = s; };
+  const part = (k, on) => f.querySelectorAll('[data-part="' + k + '"]').forEach((e) => { e.hidden = !on; });
+  const checked = (n) => f.elements[n] && f.elements[n].checked;
+  let lastAdded = null;
+  f.addEventListener('input', (e) => { if (e.target.name === 'added_percent') lastAdded = 'pct'; if (e.target.name === 'not_in_money_total') lastAdded = 'total'; });
+  function run() {
+    const price = cents(v('price'));
+    let moneyPart = cents(v('money_part'));
+    if (moneyPart === null && price !== null) moneyPart = Math.round(price * 0.2);
+    let placed = 0;
+    f.querySelectorAll('[data-installment]').forEach((i) => { const c = cents(i.value); if (c) placed += c; });
+    out('installments-left', moneyPart === null ? '' : (placed === moneyPart ? W.leftDone : fill(W.left, { left: money(moneyPart - placed) })));
+    const rest = price !== null && moneyPart !== null ? price - moneyPart : null;
+    part('rest', rest === null || rest > 0);
+    out('rest', rest === null ? W.needPrice : (rest <= 0 ? W.restNone : fill(W.rest, { rest: money(rest) })));
+    let total = cents(v('not_in_money_total'));
+    const pct = v('added_percent').replace('%', '');
+    if (rest > 0 && pct !== '' && (lastAdded === 'pct' || total === null)) {
+      total = rest + Math.round(rest * Number(pct) / 100);
+      if (lastAdded === 'pct' && f.elements.not_in_money_total) f.elements.not_in_money_total.value = money(total);
+    } else if (rest > 0 && total !== null && lastAdded === 'total' && f.elements.added_percent) {
+      f.elements.added_percent.value = String(Math.round((total - rest) * 10000 / rest) / 100);
+    }
+    out('total', rest > 0 && total !== null ? (total < rest ? W.totalBelow : fill(W.total, { total: money(total) })) : '');
+    const g = checked('pays_goods');
+    const s = checked('pays_share');
+    part('goods', g);
+    part('share', s);
+    const unitPrice = cents(v('goods_unit_price'));
+    const units = /^\\d+$/.test(v('goods_units')) ? Number(v('goods_units')) : null;
+    const goods = g && unitPrice && units !== null ? units * unitPrice : 0;
+    let split = '';
+    if (rest > 0 && total !== null && total >= rest) {
+      if (goods > total) split = fill(W.over, { units, worth: money(goods), total: money(total), fit: Math.floor(total / unitPrice) });
+      else if (g && s) split = fill(W.split, { units: units ?? 0, worth: money(goods), share: money(total - goods) });
+      else if (g) split = fill(W.splitGoods, { units: units ?? 0, worth: money(goods), left: money(total - goods) });
+      else if (s) split = fill(W.splitShare, { share: money(total) });
+    }
+    out('split', split);
+  }
+  f.addEventListener('input', run);
+  f.addEventListener('change', run);
+  run();
+  const bad = f.querySelector('[aria-invalid="true"]');
+  const list = document.querySelector('[data-errors]');
+  if (list) list.focus();
+  else if (bad) bad.focus();
+})();
+</script>`);
 }
 
 // ---------- showing a stored value ----------
@@ -314,20 +526,51 @@ export function showValue(f, value, env) {
   }
 }
 
-// The terms of one version, field by field, under the file's headings.
+// What the client pays, in one place, worked out from a version.
+export function summaryOf(row, env) {
+  const m = (c) => formatMoney(c, env);
+  const { rest, total, goods } = amountsOf(row);
+  const lines = [];
+  if (row.money_part > 0) lines.push(say(t, 'summary_money', { amount: m(row.money_part) }));
+  if (row.goods_units != null) {
+    lines.push(say(t, 'summary_goods', {
+      units: row.goods_units, unit: row.goods_unit, price: m(row.goods_unit_price), worth: m(goods),
+    }));
+  }
+  if (row.share_cap != null && row.share_percent != null) {
+    lines.push(say(t, 'summary_share', {
+      total: m(row.share_cap), percent: row.share_percent, baseline: m(row.baseline ?? 0),
+    }));
+  }
+  if (row.share_months != null) lines.push(say(t, 'summary_share_months', { months: row.share_months, percent: row.share_percent }));
+  if (row.price != null) {
+    const all = (row.money_part ?? 0) + (total ?? 0);
+    lines.push(rest > 0 && total != null && total > rest
+      ? say(t, 'summary_total_added', { all: m(all), price: m(row.price), added: m(total - rest) })
+      : say(t, 'summary_total', { all: m(all) }));
+  }
+  return html`<ul>${lines.map((l) => html`<li>${l}</li>`)}</ul>`;
+}
+
+// The terms of one version, field by field, under the file's headings. Lines an
+// agreement doesn't have (empty and not required) are left out.
 export function showTerms(row, env) {
-  return sections().map((s) => html`<h3>${s.title}</h3><dl>
-    ${s.fields.map((f) => html`<dt>${f.label}</dt><dd>${showValue(f, row[f.key], env)}</dd>`)}
-  </dl>`);
+  return [html`<h3>${t('summary_title')}</h3>${summaryOf(row, env)}`, ...sections().map((s) => {
+    const shown = s.fields.filter((f) => row[f.key] != null && row[f.key] !== '');
+    if (shown.length === 0) return '';
+    return html`<h3>${s.title}</h3><dl>
+      ${shown.map((f) => html`<dt>${f.label}</dt><dd>${showValue(f, row[f.key], env)}</dd>`)}
+      ${s.fields[0].key === 'not_in_money_total' && row.added_percent != null ? html`<dt>${t('added_percent_label')}</dt><dd>${t('percent_value', { percent: row.added_percent })}</dd>` : ''}
+    </dl>`;
+  })];
 }
 
 // What a new version changes: { key: { from, to } } -> one line per field.
 export function showDiff(diff, env) {
   const fields = byKey();
-  return html`<ul>${Object.entries(diff).map(([key, { from, to }]) => {
-    const f = fields.get(key);
-    return html`<li>${say(t, 'change_line', {
-      label: f ? f.label : key, from: showValue(f ?? { kind: 'text' }, from, env), to: showValue(f ?? { kind: 'text' }, to, env),
-    })}</li>`;
-  })}</ul>`;
+  const label = (key) => (fields.get(key)?.label ?? (key === 'added_percent' ? t('added_percent_label') : key));
+  const kindOf = (key) => fields.get(key) ?? (key === 'added_percent' ? { kind: 'percent' } : { kind: 'text' });
+  return html`<ul>${Object.entries(diff).map(([key, { from, to }]) => html`<li>${say(t, 'change_line', {
+    label: label(key), from: showValue(kindOf(key), from, env), to: showValue(kindOf(key), to, env),
+  })}</li>`)}</ul>`;
 }

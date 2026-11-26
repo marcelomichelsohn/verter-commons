@@ -9,7 +9,7 @@ The single source of what Verter Commons allows, forbids and says. The pages rea
 | rules/principles.md | the compass (the question every agreement is tested against), why the commons exists, how a price is set, how value moves | the rules drawer |
 | rules/hard-lines.md | what no agreement crosses, including the three conditions that keep a ledger shared | the rules drawer; ledger tests |
 | rules/never-happens.md | what never happens, numbered | homepage drawer; tests/never/ |
-| rules/each-agreement-decides.md | one line per agreement field | the agreement form |
+| rules/each-agreement-decides.md | what each agreement sets, in the order an agreement is made (price, money part, what is left with a percentage added, how that total is paid); each line says when it is required | the agreement form, which follows that order and works the amounts out |
 | rules/defaults.md | apply unless an agreement says otherwise | the agreement form (prefilled) |
 | rules/not-decided.md | open on purpose | the rules drawer |
 | terms-of-service.md · alpha-warning.md | accepted before anything is used; the warning on every page | sign-up; every page |
@@ -20,7 +20,7 @@ The single source of what Verter Commons allows, forbids and says. The pages rea
 
 ## Rules for writing here
 - Every line that sets a rule ends with `in force since: yyyy-mm-dd`.
-- In rules/each-agreement-decides.md a field's line carries its key and kind in parentheses after the label, and in rules/defaults.md a line that fills a field carries the key and the value in parentheses before the date. The system reads those parts; the pages don't show them.
+- In rules/each-agreement-decides.md a field's line carries its key, its kind and when it applies in parentheses after the label (`optional`, `worked out`, `with a revenue share`, `with goods or services`, `when part of the price isn't paid in money`, or `before yyyy-mm-dd` for lines only agreements signed before that day have), and in rules/defaults.md a line that fills a field carries the key and the value in parentheses before the date. The system reads those parts; the pages don't show them.
 - The commons calls the reader "you" and never says "I". Use few, common words, and state the limit in the same sentence as the promise. More in voice.md.
 - Examples are made up.
 

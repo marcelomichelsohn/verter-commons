@@ -1,6 +1,6 @@
 # Words on the agreement pages
 
-Your agreements, writing one, its page, signing, changing it, and the entries. The agreement's own lines (their labels, help and examples) come from rules/each-agreement-decides.md, not from here. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
+Your agreements, writing one, its page, signing, changing it, and the payments and units. The agreement's own lines (their labels, help and examples) come from rules/each-agreement-decides.md, not from here. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
 
 ## Your agreements
 - `list_title`: Your agreements
@@ -34,7 +34,9 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `installments_help`: Paid all at once: one line, with the whole amount and its date. In installments: one line for each. Leave the lines you don't need empty.
 - `original_label`: The original, as it was signed (one file)
 - `original_help`: Needed when the agreement was signed outside the system. Up to {size} MB. Only you and your client can download it.
-- `errors_intro`: The agreement was not saved:
+- `outside_question`: Already signed somewhere else?
+- `outside_help`: Leave it empty if the two of you sign it here.
+- `errors_intro`: The agreement was not saved. Fix these, then save again:
 
 ## What the form refuses
 - `error_client`: Choose your client from the list.
@@ -50,16 +52,44 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `error_installments_missing`: Say when the money is paid: one line with the whole amount and its date, or one line for each installment.
 - `error_installment_line`: Each line of "When the money is paid" needs an amount above zero and a date.
 - `error_installments_sum`: The lines of "When the money is paid" add up to {sum}, and the part paid in money is {part}. They must be the same.
-- `error_share_missing`: A revenue share needs all of its lines. Missing: {missing}.
 - `error_share_percent_zero`: A revenue share must be more than 0%.
-- `error_share_cap_or_months`: A revenue share runs up to an amount or for a number of months. Fill in one of the two.
-- `error_share_both`: A revenue share runs up to an amount or for a number of months, not both. Leave one of the two empty.
-- `error_goods_together`: Goods or services need the unit, how many units and the price of a unit, all three. Missing: {missing}.
 - `error_unit_price_zero`: The price of a unit must be more than zero.
 - `error_outside_future`: The day the agreement was signed outside the system can't be after today.
 - `error_original_missing`: An agreement signed outside the system needs its original attached.
 - `error_original_without_date`: You attached an original. Also give the day it was signed outside the system.
 - `error_original_too_big`: The original is over {size} MB. Attach a smaller file.
+- `error_price_zero`: The price must be more than zero.
+- `error_added_percent`: Percentage added for waiting: write a number like 20, or 0.
+- `error_total_missing`: Write the percentage added or the total not paid in money. If nothing is added, write 0 as the percentage.
+- `error_total_below_rest`: The total not paid in money can't be less than what is left of the price, {rest}.
+- `error_pays_none`: Choose how the client pays what isn't paid in money: goods or services, revenue share, or both.
+- `error_goods_missing`: For goods or services, fill in {label}.
+- `error_goods_over_total`: {units} units are worth {worth}, more than the {total} not paid in money. At most {fit} units fit.
+- `error_share_line_missing`: For a revenue share, fill in {label}.
+- `error_share_nothing_left`: The goods or services already pay the whole total, so nothing is left for a revenue share. Uncheck the revenue share, or use fewer units.
+- `error_left_whole_units`: {left} is still left. Add up to {more} more units, or check the revenue share for it.
+- `error_left_not_whole_unit`: {left} isn't enough for a whole unit. Check the revenue share for it, or change a number.
+- `error_end_past`: The end date can't be before today.
+
+## What the form works out as you type
+- `form_rest_needs_price`: Fill in the price and the part paid in money, and what is left shows here.
+- `form_rest`: Left of the price after the part paid in money: {rest}.
+- `form_rest_none`: The whole price is paid in money, so the rest of the form doesn't apply.
+- `added_percent_label`: Percentage added for waiting
+- `added_percent_help`: For the risk the provider takes by waiting. Write the percentage here or the total above, and the other is worked out. Write 0 if nothing is added.
+- `form_total`: With the percentage added, the total not paid in money is {total}.
+- `form_total_below`: The total can't be less than what is left.
+- `form_installments_left`: Still to spread across the installments: {left}.
+- `form_installments_done`: The installments add up to the part paid in money.
+- `form_pays_intro`: How does the client pay the total not paid in money? Choose one or both.
+- `pays_goods_label`: In goods or services
+- `pays_share_label`: In revenue share
+- `form_split`: {units} units, worth {worth}, and {share} through the revenue share.
+- `form_split_goods`: {units} units, worth {worth}. Still left: {left}.
+- `form_split_share`: All {share} through the revenue share.
+- `form_goods_over`: {units} units are worth {worth}, more than the {total} not paid in money. At most {fit} units fit.
+- `form_running_costs`: The client pays directly for running what the provider builds (websites, AI plans, apps).
+- `form_running_costs_fee`: This agreement was signed before 23 November 2026, so it can have a monthly fee for running what the provider builds.
 
 ## The agreement's page
 - `page_title`: Agreement
@@ -105,53 +135,81 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `history_in_force`: in force
 - `history_waiting`: waiting for signatures
 - `history_replaced`: replaced by a later version
-- `openings_title`: Who looked inside
-- `openings_intro`: When someone outside this agreement opens it, the system records who and when, and that record can't be deleted.
-- `openings_none`: No one outside this agreement has opened it.
-- `opening_admin`: {name}, as the admin, on {date} at {time}
-- `opening_visitor`: {name}, through the look-inside view, on {date} at {time}
-- `opening_visitor_not_signed_in`: Someone who wasn't signed in
 - `value_empty`: empty
 - `percent_value`: {percent}%
 - `installment_value`: {amount} on {date}
+- `summary_title`: What the client pays
+- `summary_money`: {amount} in money.
+- `summary_goods`: {units} × {unit} at {price}: {worth} in goods or services.
+- `summary_share`: {total} in revenue share: {percent}% of what comes in above {baseline} a month, until that total is paid.
+- `summary_share_months`: Revenue share: {percent}% of what comes in above the baseline, for {months} months.
+- `summary_total`: In all: {all}.
+- `summary_total_added`: In all: {all}, which is the price of {price} plus {added} added for waiting.
+- `next_title`: What happens next
+- `next_provider_sign`: Read it once more, then sign it. Your client can sign once you have.
+- `next_client_wait_provider`: {provider} hasn't signed it yet. You can sign once they have.
+- `next_tell_client`: Tell {client} the agreement is ready to sign. The system doesn't send it for you. Send them this link:
+- `next_client_sign`: Read it and sign it. If you disagree with an item or don't understand it, contact {provider}, who will make the changes.
+- `next_you_sign_change`: A change is waiting for your signature. What it changes is below.
+- `next_waiting_for`: Waiting for {name} to sign.
+- `copy_link_button`: Copy the link
+- `link_copied`: Link copied
+- `payments_link`: Payments and units
+- `reports_link`: Monthly reports
+- `agreement_link`: Back to the agreement
 
 ## Signing, changing and withdrawing
 - `sign_refused_not_waiting`: This version is not waiting for signatures anymore. Go back to the agreement to see where it stands.
 - `sign_refused_already`: You already signed this version.
+- `sign_refused_provider_first`: On the first version, the provider signs before the client. You can sign once they have.
 - `change_link`: Propose a change
 - `change_title`: Propose a change
 - `change_intro`: This form starts from version {number}, the one in force. Change what you need. Nothing changes until both of you sign the new version.
+- `change_intro_waiting`: This form starts from the version waiting for signatures. Your version replaces it, and both of you sign the new one.
 - `change_button`: Propose this version
 - `back_to_agreement`: Back to the agreement
-- `change_needs_in_force`: A change can be proposed once a version is in force.
+- `change_needs_in_force`: This agreement has no version left to change. Write a new agreement instead.
 - `change_one_waiting`: A version is already waiting for signatures. It has to be signed or withdrawn before another one is proposed.
 - `error_no_change`: This version is the same as the one in force. Change at least one line.
 - `withdraw_refused`: Only the person who wrote a version can withdraw it, and only while it is not in force.
 
-## Entries
-- `entries_title`: Entries
+## Payments and units
 - `entries_none`: Nothing has been entered yet.
+- `payments_title`: Payments and units
+- `payments_intro`: The money between the two of you is paid directly: bank transfer, Pix or cash. Record each payment here, so both of you see the same balance. Units the provider used or gave away go here too. Sales in the marketplace show up here by themselves.
+- `entry_corrected`: Corrected by {name} on {date}.
+- `entry_removed`: Removed by {name} on {date}.
+- `entry_is_correction`: This line corrects an earlier one.
+- `correct_button`: Correct
+- `remove_button`: Remove
+- `correct_title`: Correct a line
+- `correct_intro`: The line stays in the history, crossed out, and the corrected one takes its place.
+- `correct_save_button`: Save the correction
+- `remove_note`: Removing a line keeps it in the history, crossed out.
 - `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
 - `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
-- `entry_form_title`: Add an entry
-- `entry_intro`: Either of you can add a payment made outside the ledger, or units used or given away. Each entry shows who added it. An entry can't be changed or deleted, so check it before you add it.
+- `entry_form_title`: Record a payment or units
 - `entry_kind_label`: What happened
 - `entry_amount_label`: Amount
-- `entry_amount_help`: For a payment.
+- `entry_amount_help`: For a payment: the amount paid.
 - `entry_units_label`: Units
-- `entry_units_help`: For units used or given away.
+- `entry_units_help`: For units used or given away: how many.
 - `entry_date_label`: The day it happened
-- `entry_button`: Add the entry
-- `kind_money_installment`: money installment
-- `kind_fee`: monthly fee
-- `kind_revenue_share_payment`: revenue share payment
-- `kind_unit_used`: units used by the provider
-- `kind_unit_given`: units given away by the provider
+- `entry_button`: Record it
+- `kind_money_installment`: the client paid part of the money
+- `kind_fee`: the client paid a monthly fee
+- `kind_revenue_share_payment`: the client paid revenue share
+- `kind_unit_used`: the provider used units
+- `kind_unit_given`: the provider gave units away
 - `kind_sale`: units sold in the marketplace
-- `entry_needs_in_force`: Entries can be added once a version is in force.
+- `entry_needs_in_force`: Payments and units can be recorded once a version is in force.
 - `error_entry_kind`: Choose what happened.
 - `error_entry_date`: Choose the day it happened.
 - `error_entry_date_future`: An entry records something that already happened, so its day can't be after today.
 - `error_entry_amount`: A payment needs an amount above zero, like 1,500.00.
 - `error_entry_units`: Units used or given away need a whole number above zero.
 - `error_entry_units_left`: Only {left} left. Enter {left} or fewer.
+- `error_entry_money_over`: That is more than what is left of the part paid in money, {left}.
+- `error_entry_share_over`: That is more than what is left of the revenue share, {left}.
+- `error_entry_date_before`: The date can't be before {date}, when the agreement was signed.
+- `error_entry_cant_correct`: This line can't be corrected: it was already corrected, or it is a marketplace sale.

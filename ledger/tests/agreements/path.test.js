@@ -24,9 +24,14 @@ describe('an agreement from writing to a change in force', () => {
   it('the form offers the clients the provider let in, with every line of the rules file', async () => {
     const html = await (await p.provider.get('/agreements/new')).text();
     expect(html).toContain(`value="${p.clientId}"`);
-    for (const f of fields()) expect(html, f.key).toContain(f.label.replace(/'/g, '&#39;'));
-    // Grouped under the file's headings, in the file's order.
-    const headings = [...new Set(fields().map((f) => f.section))];
+    // Every line, except the ones the form works out and the ones only older agreements have.
+    const asked = fields().filter((f) => !f.workedOut && !f.before);
+    for (const f of asked) expect(html, f.key).toContain(f.label.replace(/'/g, '&#39;'));
+    expect(html).not.toContain('name="share_cap"');
+    expect(html).not.toContain('name="monthly_fee"');
+    // Grouped under the file's headings, in the file's order (the last heading, for an
+    // agreement signed before, is asked first, with the original).
+    const headings = [...new Set(asked.filter((f) => f.key !== 'signed_outside_on').map((f) => f.section))];
     const positions = headings.map((h) => html.indexOf(`<legend>${h.replace(/'/g, '&#39;')}</legend>`));
     expect(positions.every((x) => x > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
@@ -78,7 +83,10 @@ describe('an agreement from writing to a change in force', () => {
     expect(section(html, 'in-force')).toContain(shown(t, 'version_written', { number: 1, name: 'Plimby', date: day }));
     expect(await (await p.provider.get('/agreements')).text()).toContain(t('state_change_waiting'));
     const v2 = await env.DB.prepare('SELECT diff FROM agreement_version WHERE agreement_id = ? AND version = 2').bind(id).first();
-    expect(JSON.parse(v2.diff)).toEqual({ goods_units: { from: 66, to: 72 }, share_pay_day: { from: 15, to: 20 } });
+    // 72 jars instead of 66 leave less for the revenue share: 8,302.00 - 3,384.00.
+    expect(JSON.parse(v2.diff)).toEqual({
+      goods_units: { from: 66, to: 72 }, share_cap: { from: 520000, to: 491800 }, share_pay_day: { from: 15, to: 20 },
+    });
   });
 
   it('only after both sign is the new version in force, and the history shows both', async () => {

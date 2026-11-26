@@ -23,7 +23,9 @@ const NO_MONEY = Object.fromEntries([0, 1, 2].flatMap((i) => [
 ]));
 // No money part, a revenue share up to an amount and goods in units (both in termsForm),
 // no pay day and no report day.
-const OLDER = { money_part: '', ...NO_MONEY, share_pay_day: '', report_day: '' };
+const OLDER = {
+  money_part: '', ...NO_MONEY, share_pay_day: '', report_day: '', report_by: '', not_in_money_total: '8,400.00',
+};
 
 let env, dispose, log, p;
 beforeAll(async () => {
@@ -45,7 +47,7 @@ async function refused(body, key, vars) {
 
 describe('the dates in the files', () => {
   it('put the money part, the pay day and the report day after the outside day used here', () => {
-    for (const key of ['money_part', 'money_installments', 'share_pay_day', 'report_day']) {
+    for (const key of ['money_part', 'money_installments', 'share_pay_day', 'report_day', 'report_by']) {
       expect(field(key).inForceSince > OUTSIDE_ON, key).toBe(true);
     }
   });
@@ -86,11 +88,14 @@ describe('signed outside the system before those rules', () => {
   });
 
   it('works out each month\'s share without a pay day, and shows no due day', async () => {
+    // A report is for a month that is over, from the month of signing on: move the
+    // signing a month back so October can be reported.
+    await env.DB.prepare("UPDATE agreement SET signed_on = '2026-10-14' WHERE id = ?").bind(id).run();
     const res = await p.client.post(`/agreements/${id}/reports`, {
       period: '2026-10', revenue: '13,300.00', costs: '2,000.00', taxes: '500.00', net_profit: '1,000.00',
     });
     expect(res.status).toBe(303);
-    const reports = section(await (await p.provider.get(`/agreements/${id}`)).text(), 'reports');
+    const reports = section(await (await p.provider.get(`/agreements/${id}/reports`)).text(), 'reports');
     // (13,300.00 - 11,300.00) x 20% = 400.00.
     expect(reports).toContain(shown(r, 'report_share_no_due_day', {
       counted_on: 'revenue', figure: 'R$ 13,300.00', baseline: 'R$ 11,300.00', percent: 20, share: 'R$ 400.00',
@@ -125,8 +130,9 @@ describe('the same agreement signed in the system, or outside after those rules'
       // An empty money part gets the default, and then needs its installments.
       await refused(body({ money_part: '', ...NO_MONEY }), 'error_installments_missing');
       await refused(body({ money_part: '0', ...NO_MONEY }), 'error_money_part_zero');
-      await refused(body({ share_pay_day: '' }), 'error_share_missing', { missing: field('share_pay_day').label });
-      await refused(body({ report_day: '' }), 'error_share_missing', { missing: field('report_day').label });
+      await refused(body({ share_pay_day: '' }), 'error_share_line_missing', { label: field('share_pay_day').label });
+      await refused(body({ report_day: '' }), 'error_share_line_missing', { label: field('report_day').label });
+      await refused(body({ report_by: '' }), 'error_share_line_missing', { label: field('report_by').label });
     });
   }
 });

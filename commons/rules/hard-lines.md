@@ -11,7 +11,7 @@ The three conditions of the commons.
 ## What people see
 - A provider sees the full numbers of their own clients only, never another provider's. A client sees only their own agreement. in force since: 2026-11-13
 - No one outside an agreement sees its money payments or its revenue share on any page, except the admin who opens the agreement (see the next line). Only the goods and services put up for sale are seen by others. in force since: 2026-11-13
-- The admin can open an agreement they are not part of. The system records who opened it and when, and shows that to the two people in it. in force since: 2026-11-24
+- The admin can open an agreement they are not part of. The system records who opened it and when. Emailing the two people each time this happens is planned, not built yet. in force since: 2026-11-26
 - What is put up for sale shows in the marketplace, to everyone there. Everyone who joins agrees up front that what they put up for sale shows there and can be sold to people they never made a deal with. Anyone who doesn't want that should not join. in force since: 2026-11-19
 - Anyone can sign up as a provider. Clients join when their provider invites them, and buyers join when a provider invites them. There is no limit on how many people a provider can invite. in force since: 2026-11-24
 - Everything bought in the marketplace is paid for with money, by card or in crypto, never through barter or a revenue share. That is how providers and clients turn the goods and services they hold into income for everyday bills. in force since: 2026-11-23
@@ -23,6 +23,7 @@ The three conditions of the commons.
 - The provider should be able to see the client's financial numbers: by building the client's financial system, by direct access, or through reports. in force since: 2026-11-13
 - The revenue share has a minimum monthly percentage. The client can pay more than the minimum in any month, never less. in force since: 2026-11-13
 - No agreement changes without both people signing, and every new version shows what changed from the one before. in force since: 2026-11-23
-- There is no deadline on the total owed in revenue share or in goods and services, so a slow month never puts the client under pressure: in a month at or below the baseline, no share is due. What is owed gets paid as the client's revenue grows, or is switched to another form of payment the two agree on. An agreement can also run the revenue share for a set time instead of up to an amount. in force since: 2026-11-13
+- There is no deadline on the total owed in revenue share or in goods and services, so a slow month never puts the client under pressure: in a month at or below the baseline, no share is due. What is owed gets paid as the client's revenue grows, or is switched to another form of payment the two agree on. in force since: 2026-11-13
+- The revenue share runs until the client has paid the revenue share's total, which is worked out from the price. An agreement signed before 26 November 2026 can run it for a set number of months instead. in force since: 2026-11-26
 - When a month's revenue is above the baseline, the share for that month is worked out and the client pays it by the date in the agreement. in force since: 2026-11-23
 - For goods and services, the number of units is fixed at the start and doesn't change if the price goes up. in force since: 2026-11-13

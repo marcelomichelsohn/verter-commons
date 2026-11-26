@@ -1,25 +1,30 @@
-// Results: the month's report on an agreement with a revenue share. Either of the two
-// sends it; sending the same month again replaces it. The share each month comes to is
-// shown on the agreement's page (src/agreements/reports.js).
+// Results: the month's report on an agreement with a revenue share, on its own page.
+// Only the person the agreement names sends it; a month sent again keeps the earlier
+// figures (report_earlier). The share each month comes to is shown with each report
+// (src/agreements/reports.js).
 import { words } from '../commons.js';
 import { notFound, redirect } from '../pages/layout.js';
 import { readForm } from '../pages/form.js';
-import { parseMoney, parseSignedMoney, parseMonth, today } from '../pages/format.js';
+import { parseMoney, parseSignedMoney, parseMonth, formatMonth, today } from '../pages/format.js';
 import { forParty } from '../agreements/read.js';
-import { agreementPage } from '../agreements/page.js';
-import { REPORT_FIGURES } from '../agreements/reports.js';
+import { reportsPage, canSendReport, REPORT_FIGURES } from '../agreements/reports.js';
 import { hasRevenueShare } from '../money/paid-and-owed.js';
 
 const t = words('results');
 
 async function sendReport(ctx, opened) {
   const values = await readForm(ctx.request);
-  const refuse = (key, vars, status = 400) => agreementPage(ctx, opened, { error: t(key, vars), reportValues: values, status });
+  const refuse = (key, vars, status = 400) => reportsPage(ctx, opened, { error: t(key, vars), values, status });
   if (!opened.inForce || !hasRevenueShare(opened.inForce)) return refuse('report_needs_share', {}, 409);
+  if (!canSendReport(opened)) return refuse('report_not_yours', { name: opened.other.first_name }, 403);
 
   const period = parseMonth(values.period);
   if (!period) return refuse('error_month');
-  if (period > today(ctx.env).slice(0, 7)) return refuse('error_month_future');
+  // A month's report comes once the month is over.
+  if (period >= today(ctx.env).slice(0, 7)) return refuse('error_month_future');
+  // Not for months before the agreement was signed.
+  const firstMonth = (opened.agreement.signed_on ?? '').slice(0, 7);
+  if (firstMonth && period < firstMonth) return refuse('error_month_before', { month: formatMonth(firstMonth) });
 
   const figures = {};
   for (const k of REPORT_FIGURES) {
@@ -28,17 +33,26 @@ async function sendReport(ctx, opened) {
     if (figures[k] === null) return refuse('error_amount', { label: t(`${k}_label`) });
   }
 
-  await ctx.db.prepare(
+  const id = opened.agreement.id;
+  const earlier = await ctx.db.prepare('SELECT * FROM report WHERE agreement_id = ? AND period = ?').bind(id, period).first();
+  const write = ctx.db.prepare(
     `INSERT INTO report (agreement_id, period, revenue, costs, taxes, net_profit, uploaded_by)
      VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (agreement_id, period) DO UPDATE SET
        revenue = excluded.revenue, costs = excluded.costs, taxes = excluded.taxes,
        net_profit = excluded.net_profit, uploaded_by = excluded.uploaded_by,
        uploaded_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-  ).bind(opened.agreement.id, period, figures.revenue, figures.costs, figures.taxes, figures.net_profit, ctx.person.id).run();
-  return redirect(`/agreements/${opened.agreement.id}#reports`);
+  ).bind(id, period, figures.revenue, figures.costs, figures.taxes, figures.net_profit, ctx.person.id);
+  // The earlier figures are kept first, in the same batch, so nothing is lost.
+  const keep = earlier ? [ctx.db.prepare(
+    `INSERT INTO report_earlier (report_id, revenue, costs, taxes, net_profit, uploaded_by, uploaded_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(earlier.id, earlier.revenue, earlier.costs, earlier.taxes, earlier.net_profit, earlier.uploaded_by, earlier.uploaded_at)] : [];
+  await ctx.db.batch([...keep, write]);
+  return redirect(`/agreements/${id}/reports#reports`);
 }
 
 export const routes = [
+  { method: 'GET', path: '/agreements/:id/reports', handler: forParty((ctx, opened) => reportsPage(ctx, opened), notFound) },
   { method: 'POST', path: '/agreements/:id/reports', handler: forParty(sendReport, notFound) },
 ];

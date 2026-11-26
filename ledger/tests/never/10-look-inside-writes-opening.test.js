@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { freshDb } from '../helpers/db.js';
 import { seedAgreement } from '../helpers/fixtures.js';
-import { openAgreement, listOpenings, assertReadLeavesOpening } from '../../src/guards/openings.js';
+import { openAgreement, assertReadLeavesOpening } from '../../src/guards/openings.js';
 
 describe('look inside: every visit writes an opening', () => {
   let db, dispose, a;
@@ -15,8 +15,8 @@ describe('look inside: every visit writes an opening', () => {
     const visitor = { agreementId: a.agreementId, whoKind: 'look-inside visitor' };
     await assertReadLeavesOpening(db, visitor, openAgreement);
     await assertReadLeavesOpening(db, visitor, openAgreement);
-    const list = await listOpenings(db, { personId: a.providerId, agreementId: a.agreementId });
-    expect(list.filter((o) => o.who_kind === 'look-inside visitor')).toHaveLength(2);
+    const { results } = await db.prepare("SELECT * FROM opening WHERE agreement_id = ? AND who_kind = 'look-inside visitor'").bind(a.agreementId).all();
+    expect(results).toHaveLength(2);
   });
 
   it('even one of the two people looking inside through the view leaves an opening', async () => {

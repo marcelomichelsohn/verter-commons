@@ -2,7 +2,7 @@
 // through openAgreement (src/guards/), which lets in the two people, and the admin only
 // after writing an opening; everything else here takes what one of them returned, so no
 // record is read before that check has run.
-import { openAgreement, listOpenings, GuardError } from '../guards/index.js';
+import { openAgreement, GuardError } from '../guards/index.js';
 import { findById } from '../accounts/people.js';
 import { today } from '../pages/format.js';
 
@@ -92,6 +92,25 @@ export async function entriesOf(db, opened) {
   return results;
 }
 
+// The entries that count: not replaced by a correction and not a removal. A correction
+// is an entry that points at the one it replaces (corrects_id); a removal is a correction
+// with removed = 1, and counts for nothing.
+export function liveEntries(entries) {
+  const replaced = new Set(entries.filter((e) => e.corrects_id != null).map((e) => e.corrects_id));
+  return entries.filter((e) => e.removed !== 1 && !replaced.has(e.id));
+}
+
+// The earlier figures of each report sent again: { [report_id]: [rows, oldest first] }.
+export async function earlierReportsOf(db, opened) {
+  const { results } = await db.prepare(
+    `SELECT e.* FROM report_earlier e JOIN report r ON r.id = e.report_id
+      WHERE r.agreement_id = ? ORDER BY e.replaced_at, e.id`,
+  ).bind(opened.agreement.id).all();
+  const out = {};
+  for (const row of results) (out[row.report_id] ??= []).push(row);
+  return out;
+}
+
 export async function reportsOf(db, opened) {
   const { results } = await db.prepare(
     'SELECT * FROM report WHERE agreement_id = ? ORDER BY period',
@@ -99,8 +118,6 @@ export async function reportsOf(db, opened) {
   return results;
 }
 
-export const openingsOf = (db, opened, person) =>
-  listOpenings(db, { personId: person.id, agreementId: opened.agreement.id });
 
 // 'withdrawn' | 'waiting' | 'waiting_outside' | 'change_waiting' | 'ended' | 'in_force'.
 // An agreement ends on its end date; the ledger has no other record of an ending.

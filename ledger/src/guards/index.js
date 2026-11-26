@@ -1,6 +1,6 @@
 // The checks the pages must call. Each one throws a GuardError when its rule would break.
 export { GuardError } from './guard-error.js';
-export { openAgreement, listOpenings, assertReadLeavesOpening } from './openings.js';
+export { openAgreement, listAllOpenings, assertReadLeavesOpening } from './openings.js';
 export { assertPublicSafe } from './public-page.js';
 export { paymentPlan, assertStraightToSeller, fivePercentOf } from './straight-to-seller.js';
 export { versionInForce, assertBothSigned } from './both-sign.js';

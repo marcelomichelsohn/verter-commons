@@ -35,8 +35,8 @@ describe('the agreement has something behind every route', () => {
   it('its two people see it', async () => {
     const html = await (await parties.client.get(`/agreements/${id}`)).text();
     expect(section(html, 'waiting')).toContain('from 66 to 70');
-    expect(section(html, 'entries')).toContain('560.00');
-    expect(section(html, 'reports')).toContain('13,300.00');
+    expect(section(await (await parties.client.get(`/agreements/${id}/payments`)).text(), 'entries')).toContain('560.00');
+    expect(section(await (await parties.client.get(`/agreements/${id}/reports`)).text(), 'reports')).toContain('13,300.00');
     expect((await parties.provider.get(`/agreements/${id}/original`)).status).toBe(200);
   });
 });

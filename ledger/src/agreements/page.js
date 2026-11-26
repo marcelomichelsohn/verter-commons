@@ -1,25 +1,28 @@
-// The agreement's page: what both people see, built only from what openForParty (or,
-// read-only, openForAdmin) returned and the records read through it.
+// The agreement's pages, for its two people (and, read-only, for the admin): the
+// agreement itself (where it stands, what happens next, the terms, the versions), and
+// its payments and units. The monthly reports are in reports.js. Built only from what
+// openForParty (or openForAdmin) returned and the records read through it.
 import { words, rules } from '../commons.js';
-import { html, say, name } from '../pages/html.js';
+import { html, raw, say, name } from '../pages/html.js';
 import { ruleText } from '../pages/rules.js';
 import { page } from '../pages/layout.js';
 import { field, form, hidden } from '../pages/form.js';
-import { formatMoney, formatDate, formatMoment } from '../pages/format.js';
+import { formatMoney, formatDate } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
 import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
 import {
-  versionsOf, waitingVersion, entriesOf, reportsOf, openingsOf,
+  versionsOf, waitingVersion, entriesOf, reportsOf, liveEntries,
 } from './read.js';
 import { showTerms, showDiff } from './terms-form.js';
-import { reportsSection } from './reports.js';
+import { reportsList } from './reports.js';
+import { earlierReportsOf } from './read.js';
 
 const t = words('agreements');
 
-// ---------- entries ----------
+// ---------- the kinds of entries ----------
 
-// The kinds a person enters by hand. A 'sale' entry is written only by the marketplace.
-export const HAND_KINDS = ['money installment', 'fee', 'revenue-share payment', 'unit used', 'unit given'];
+// The kinds a person records by hand. A 'sale' entry is written only by the marketplace.
+export const HAND_KINDS = ['money installment', 'revenue-share payment', 'unit used', 'unit given', 'fee'];
 export const UNIT_KINDS = new Set(['unit used', 'unit given', 'sale']);
 export const kindWord = (kind) => t(`kind_${kind.replace(/[ -]/g, '_')}`);
 
@@ -27,40 +30,20 @@ export const kindWord = (kind) => t(`kind_${kind.replace(/[ -]/g, '_')}`);
 export function kindsFor(version) {
   return HAND_KINDS.filter((k) => {
     if (k === 'fee') return version.monthly_fee != null;
+    if (k === 'money installment') return (version.money_part ?? 0) > 0;
     if (k === 'revenue-share payment') return hasRevenueShare(version);
     if (UNIT_KINDS.has(k)) return hasGoods(version);
     return true;
   });
 }
 
-function entryLine(e, people, env) {
-  const vars = {
-    date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at, env),
-  };
-  return UNIT_KINDS.has(e.kind)
-    ? say(t, 'entry_line_units', { ...vars, units: e.units })
-    : say(t, 'entry_line_amount', { ...vars, amount: formatMoney(e.amount, env) });
-}
-
-function entriesSection(opened, entries, people, env, values, readOnly) {
-  const version = readOnly ? null : opened.inForce;
-  return html`<section id="entries">
-    <h2>${t('entries_title')}</h2>
-    ${entries.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${entries.map((e) => html`<li>${entryLine(e, people, env)}</li>`)}</ul>`}
-    ${version ? html`<h3>${t('entry_form_title')}</h3><p>${say(t, 'entry_intro')}</p>${form({
-      action: `/agreements/${opened.agreement.id}/entries`,
-      button: t('entry_button'),
-      fields: [
-        field({
-          name: 'kind', type: 'radio', label: t('entry_kind_label'), value: values.kind,
-          options: kindsFor(version).map((k) => ({ value: k, label: kindWord(k) })),
-        }),
-        field({ name: 'amount', label: t('entry_amount_label'), value: values.amount, help: t('entry_amount_help'), required: false }),
-        field({ name: 'units', label: t('entry_units_label'), value: values.units, help: t('entry_units_help'), required: false }),
-        field({ name: 'on_date', type: 'date', label: t('entry_date_label'), value: values.on_date }),
-      ],
-    })}` : ''}
-  </section>`;
+// The links between the agreement's pages.
+export function pagesNav(opened, here) {
+  const id = opened.agreement.id;
+  const links = [['agreement', `/agreements/${id}`, 'agreement_link'], ['payments', `/agreements/${id}/payments`, 'payments_link']];
+  if (opened.inForce && hasRevenueShare(opened.inForce)) links.push(['reports', `/agreements/${id}/reports`, 'reports_link']);
+  return html`<nav aria-label="${t('page_title')}"><p>${links.filter(([k]) => k !== here)
+    .map(([, href, key], i) => html`${i ? ' · ' : ''}<a href="${href}">${say(t, key)}</a>`)}</p></nav>`;
 }
 
 // ---------- paid so far and still owed ----------
@@ -68,9 +51,9 @@ function entriesSection(opened, entries, people, env, values, readOnly) {
 // An agreement signed before the money part was a rule can have none.
 const noMoneyPart = (p) => p.money.part === 0 && p.money.installments.length === 0 && p.money.paid === 0;
 
-function paidSection(opened, entries, reports, env) {
+export function paidSection(opened, entries, reports, env) {
   if (!opened.inForce) return html`<section id="paid"><h2>${t('paid_title')}</h2><p>${say(t, 'paid_not_in_force')}</p></section>`;
-  const p = paidAndOwed({ version: opened.inForce, entries, reports });
+  const p = paidAndOwed({ version: opened.inForce, entries: liveEntries(entries), reports });
   const m = (c) => formatMoney(c, env);
   return html`<section id="paid">
     <h2>${t('paid_title')}</h2>
@@ -84,7 +67,7 @@ function paidSection(opened, entries, reports, env) {
       paid: m(p.share.paid), counted: p.share.counted, months: p.share.months, left: p.share.left,
     })}</p>` : ''}
     ${p.goods ? html`<p>${say(t, 'paid_goods', p.goods)}</p>` : ''}
-    <p>${say(t, 'paid_fees', { paid: m(p.fees.paid) })}</p>
+    ${opened.inForce.monthly_fee != null ? html`<p>${say(t, 'paid_fees', { paid: m(p.fees.paid) })}</p>` : ''}
   </section>`;
 }
 
@@ -113,8 +96,15 @@ function signaturesBlock(opened, version, env) {
   return html`<h3>${t(title)}</h3><ul>${signatureLines(opened, version, env)}</ul>`;
 }
 
+const hasSigned = (version, person) => version.signatures.some((s) => s.person_id === person.id);
+
+// The first version is signed by the provider first: the client signs what the
+// provider has already put their name to.
+export const mustWaitForProvider = (opened, version) => !opened.inForce && opened.role === 'client'
+  && !hasSigned(version, opened.provider);
+
 function signButton(opened, version) {
-  if (version.signatures.some((s) => s.person_id === opened.me.id)) return '';
+  if (hasSigned(version, opened.me) || mustWaitForProvider(opened, version)) return '';
   let key = 'sign_button';
   if (isOutsideRecord(opened, version)) key = opened.role === 'provider' ? 'record_button' : 'confirm_button';
   return form({ action: `/agreements/${opened.agreement.id}/sign`, button: t(key), fields: [hidden('version_id', version.id)] });
@@ -149,37 +139,55 @@ function rulesSection(opened) {
   </section>`;
 }
 
-function openingsSection(openings, env) {
-  return html`<section id="openings">
-    <h2>${t('openings_title')}</h2>
-    <p>${say(t, 'openings_intro')}</p>
-    ${openings.length === 0 ? html`<p>${say(t, 'openings_none')}</p>` : html`<ul>${openings.map((o) => {
-      const who = o.who_first_name == null ? t('opening_visitor_not_signed_in')
-        : name({ first_name: o.who_first_name, made_up: o.who_made_up });
-      const key = o.who_kind === 'admin' ? 'opening_admin' : 'opening_visitor';
-      return html`<li>${say(t, key, { name: who, ...formatMoment(o.opened_at, env) })}</li>`;
-    })}</ul>`}
-  </section>`;
+// ---------- what happens next ----------
+
+// The link to the agreement, to send to the other person, with a button that copies it.
+function linkToSend(ctx, opened) {
+  const url = `${new URL(ctx.request.url).origin}/agreements/${opened.agreement.id}`;
+  return html`<p><input type="text" readonly value="${url}" size="40" aria-label="${t('copy_link_button')}" data-link>
+    <button type="button" data-copy data-done="${t('link_copied')}">${t('copy_link_button')}</button></p>
+    ${raw(`<script>
+(() => { const b = document.querySelector('[data-copy]'); if (!b) return; const i = document.querySelector('[data-link]');
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); } b.textContent = b.dataset.done; }); })();
+</script>`)}`;
 }
 
-// ---------- the page ----------
+// The next step for the person looking, by where the agreement stands.
+function nextStep(ctx, opened, waiting) {
+  if (!waiting) return '';
+  const me = opened.me;
+  const other = opened.other;
+  const firstVersion = !opened.inForce;
+  let body;
+  if (!hasSigned(waiting, me)) {
+    if (mustWaitForProvider(opened, waiting)) body = html`<p>${say(t, 'next_client_wait_provider', { provider: name(opened.provider) })}</p>`;
+    else if (!firstVersion) body = html`<p>${say(t, 'next_you_sign_change')}</p>`;
+    else if (opened.role === 'provider') body = html`<p>${say(t, 'next_provider_sign')}</p>`;
+    else body = html`<p>${say(t, 'next_client_sign', { provider: name(opened.provider) })}</p>`;
+    body = html`${body}${signButton(opened, waiting)}`;
+  } else if (opened.role === 'provider' && firstVersion) {
+    body = html`<p>${say(t, 'next_tell_client', { client: name(opened.client) })}</p>${linkToSend(ctx, opened)}`;
+  } else {
+    body = html`<p>${say(t, 'next_waiting_for', { name: name(other) })}</p>${linkToSend(ctx, opened)}`;
+  }
+  return html`<section id="next"><h2>${t('next_title')}</h2>${body}
+    <p><a href="/agreements/${opened.agreement.id}/change">${say(t, 'change_link')}</a></p></section>`;
+}
+
+// ---------- the agreement's page ----------
 
 //   error         a refusal to show at the top
-//   entryValues   what was typed in the entry form, to show again
-//   reportValues  what was typed in the report form, to show again
-//   readOnly      the same content with no form, button or link to the original, for
-//                 the admin; the openings are left out, since only the two people list them
+//   readOnly      the same content with no form, button or link to the original, for the admin
 //   notice        a line shown first (the admin's: this opening was recorded)
 //   title         the page's title, if not the agreement page's own
 export async function agreementPage(ctx, opened, {
-  error = null, entryValues = {}, reportValues = {}, status = 200, readOnly = false, notice = null, title = t('page_title'),
+  error = null, status = 200, readOnly = false, notice = null, title = t('page_title'),
 } = {}) {
   const { db, env } = ctx;
   const versions = await versionsOf(db, opened);
   const waiting = waitingVersion(opened, versions);
   const entries = await entriesOf(db, opened);
   const reports = await reportsOf(db, opened);
-  const openings = readOnly ? null : await openingsOf(db, opened, ctx.person);
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const inForce = opened.inForce ? versions.find((v) => v.id === opened.inForce.id) : null;
   const id = opened.agreement.id;
@@ -194,6 +202,16 @@ export async function agreementPage(ctx, opened, {
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
       ${paidSection(opened, entries, reports, env)}
+      ${readOnly ? '' : nextStep(ctx, opened, waiting)}
+      ${readOnly ? '' : pagesNav(opened, 'agreement')}
+
+      ${waiting ? html`<section id="waiting">
+        <h2>${t('waiting_title')}</h2>
+        <p>${writtenLine(waiting, people, env)}</p>
+        ${inForce ? html`<p>${say(t, 'waiting_intro')}</p>${showDiff(JSON.parse(waiting.diff), env)}` : html`${waiting.diff ? showDiff(JSON.parse(waiting.diff), env) : ''}${showTerms(waiting, env)}`}
+        ${signaturesBlock(opened, waiting, env)}
+        ${readOnly ? '' : withdrawButton(opened, waiting)}
+      </section>` : ''}
 
       <section id="in-force">
         <h2>${t('in_force_title')}</h2>
@@ -206,24 +224,98 @@ export async function agreementPage(ctx, opened, {
 
       ${rulesSection(opened)}
 
-      ${waiting ? html`<section id="waiting">
-        <h2>${t('waiting_title')}</h2>
-        <p>${writtenLine(waiting, people, env)}</p>
-        ${inForce ? html`<p>${say(t, 'waiting_intro')}</p>${showDiff(JSON.parse(waiting.diff), env)}` : showTerms(waiting, env)}
-        ${signaturesBlock(opened, waiting, env)}
-        ${readOnly ? '' : signButton(opened, waiting)}
-        ${readOnly ? '' : withdrawButton(opened, waiting)}
-      </section>` : ''}
-
       <section id="history">
         <h2>${t('history_title')}</h2>
         <ul>${versions.map((v) => html`<li>${say(t, 'history_line', {
           number: v.version, name: name(people[v.written_by]), date: formatDate(v.written_at, env), status: historyStatus(opened, v, waiting),
         })}${v.diff ? showDiff(JSON.parse(v.diff), env) : ''}</li>`)}</ul>
       </section>
+      ${readOnly ? html`<section id="entries"><h2>${t('payments_title')}</h2>
+        ${entries.length ? html`<ul>${entryLines(opened, entries, people, env, false)}</ul>` : html`<p>${say(t, 'entries_none')}</p>`}</section>
+        ${inForce && hasRevenueShare(inForce) ? html`<section id="reports"><h2>${t('reports_link')}</h2>
+          ${reportsList(ctx, opened, { reports, entries, earlier: await earlierReportsOf(db, opened), people })}</section>` : ''}` : ''}`,
+  });
+}
 
-      ${entriesSection(opened, entries, people, env, entryValues, readOnly)}
-      ${reportsSection(ctx, opened, { reports, entries, people, values: reportValues, readOnly })}
-      ${readOnly ? '' : openingsSection(openings, env)}`,
+// ---------- payments and units ----------
+
+function entryText(e, people, env) {
+  const vars = {
+    date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at, env),
+  };
+  return UNIT_KINDS.has(e.kind)
+    ? say(t, 'entry_line_units', { ...vars, units: e.units })
+    : say(t, 'entry_line_amount', { ...vars, amount: formatMoney(e.amount, env) });
+}
+
+// Every line, oldest first; a replaced line is crossed out with who corrected it.
+function entryLines(opened, entries, people, env, canCorrect) {
+  const byCorrected = new Map(entries.filter((e) => e.corrects_id != null).map((e) => [e.corrects_id, e]));
+  const id = opened.agreement.id;
+  return entries.filter((e) => e.removed !== 1).map((e) => {
+    const by = byCorrected.get(e.id);
+    const text = entryText(e, people, env);
+    if (by) {
+      return html`<li><del>${text}</del> ${say(t, by.removed === 1 ? 'entry_removed' : 'entry_corrected', {
+        name: name(people[by.entered_by]), date: formatDate(by.entered_at, env),
+      })}</li>`;
+    }
+    const tools = canCorrect && e.kind !== 'sale' ? html` <a href="/agreements/${id}/payments?correct=${e.id}#correct">${say(t, 'correct_button')}</a>
+      ${form({ action: `/agreements/${id}/payments/${e.id}/remove`, button: t('remove_button') })}` : '';
+    return html`<li>${text}${e.corrects_id != null ? html` <small>${say(t, 'entry_is_correction')}</small>` : ''}${tools}</li>`;
+  });
+}
+
+function entryFields(version, values) {
+  return [
+    field({
+      name: 'kind', type: 'radio', label: t('entry_kind_label'), value: values.kind,
+      options: kindsFor(version).map((k) => ({ value: k, label: kindWord(k) })),
+    }),
+    field({ name: 'amount', label: t('entry_amount_label'), value: values.amount, help: t('entry_amount_help'), required: false, inputmode: 'decimal' }),
+    field({ name: 'units', label: t('entry_units_label'), value: values.units, help: t('entry_units_help'), required: false, inputmode: 'numeric' }),
+    field({ name: 'on_date', type: 'date', label: t('entry_date_label'), value: values.on_date }),
+  ];
+}
+
+//   values      what was typed, to show again
+//   correcting  the entry being corrected (its form is shown), or null
+export async function paymentsPage(ctx, opened, {
+  error = null, values = {}, correcting = null, status = 200,
+} = {}) {
+  const { db, env } = ctx;
+  const entries = await entriesOf(db, opened);
+  const reports = await reportsOf(db, opened);
+  const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
+  const version = opened.inForce;
+  const id = opened.agreement.id;
+  const lines = entryLines(opened, entries, people, env, Boolean(version));
+  const fromEntry = (e) => ({
+    kind: e.kind, amount: e.amount != null ? (e.amount / 100).toFixed(2) : '', units: e.units != null ? String(e.units) : '', on_date: e.on_date,
+  });
+  return page(ctx, {
+    title: t('payments_title'),
+    status,
+    body: html`<p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
+      ${pagesNav(opened, 'payments')}
+      ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
+      <p>${say(t, 'payments_intro')}</p>
+      ${paidSection(opened, entries, reports, env)}
+      <section id="entries">
+        ${lines.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${lines}</ul>`}
+        ${lines.length ? html`<p><small>${say(t, 'remove_note')}</small></p>` : ''}
+      </section>
+      ${version && correcting ? html`<section id="correct"><h2>${t('correct_title')}</h2>
+        <p>${entryText(correcting, people, env)}</p><p>${say(t, 'correct_intro')}</p>
+        ${form({
+          action: `/agreements/${id}/payments/${correcting.id}/correct`,
+          button: t('correct_save_button'),
+          fields: entryFields(version, Object.keys(values).length ? values : fromEntry(correcting)),
+        })}</section>` : ''}
+      ${version ? html`<section id="record"><h2>${t('entry_form_title')}</h2>${form({
+        action: `/agreements/${id}/payments`,
+        button: t('entry_button'),
+        fields: entryFields(version, correcting ? {} : values),
+      })}</section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}`,
   });
 }

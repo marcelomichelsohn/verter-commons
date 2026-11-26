@@ -1,5 +1,7 @@
-// Entries: who entered each one is shown, units never go below zero, a 'sale' can't be
-// entered by hand, and nothing is entered before a version is in force.
+// Payments and units, on their own page: who recorded each line is shown, units never go
+// below zero, payments never above what is left, a 'sale' can't be recorded by hand,
+// nothing is recorded before a version is in force or dated before it was signed, and a
+// correction keeps the line it replaces.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, writeAgreement, section } from '../helpers/agreements.js';
@@ -9,79 +11,113 @@ import { formatDate, today } from '../../src/pages/format.js';
 
 const t = words('agreements');
 
-let env, dispose, log, p, id;
+let env, dispose, log, p, id, day;
 beforeAll(async () => {
   ({ env, dispose } = await setup());
   log = captureLog();
   p = await providerAndClient(env, log);
   id = await agreementInForce(p, { goods_units: '5' });
+  day = today(env);
 });
 afterAll(async () => { log.stop(); await dispose(); });
 
-const entry = (b, form) => b.post(`/agreements/${id}/entries`, form);
+const entry = (b, form) => b.post(`/agreements/${id}/payments`, form);
 const entryCount = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM entry WHERE agreement_id = ?').bind(id).first()).n;
+const paymentsHtml = async (b) => (await b.get(`/agreements/${id}/payments`)).text();
 
-describe('entries', () => {
-  it('either of the two adds one, and the page shows who entered it and when', async () => {
-    expect((await entry(p.client, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' })).status).toBe(303);
-    expect((await entry(p.provider, { kind: 'unit used', units: '2', on_date: '2026-11-09' })).status).toBe(303);
-    const html = section(await (await p.provider.get(`/agreements/${id}`)).text(), 'entries');
-    const entered = formatDate(today(env), env);
+describe('payments and units', () => {
+  it('either of the two records one, and the page shows who recorded it and when', async () => {
+    expect((await entry(p.client, { kind: 'money installment', amount: '560.00', on_date: day })).status).toBe(303);
+    expect((await entry(p.provider, { kind: 'unit used', units: '2', on_date: day })).status).toBe(303);
+    const html = section(await paymentsHtml(p.provider), 'entries');
+    const entered = formatDate(day, env);
     expect(html).toContain(shown(t, 'entry_line_amount', {
-      date: '5 Nov 2026', kind: t('kind_money_installment'), amount: 'R$ 560.00', name: 'Vostra', entered,
+      date: formatDate(day), kind: t('kind_money_installment'), amount: 'R$ 560.00', name: 'Vostra', entered,
     }));
     expect(html).toContain(shown(t, 'entry_line_units', {
-      date: '9 Nov 2026', kind: t('kind_unit_used'), units: 2, name: 'Plimby', entered,
+      date: formatDate(day), kind: t('kind_unit_used'), units: 2, name: 'Plimby', entered,
     }));
   });
 
+  it('the agreement\'s page no longer lists the lines; it links to them', async () => {
+    const html = await (await p.client.get(`/agreements/${id}`)).text();
+    expect(html).not.toContain('id="entries"');
+    expect(html).toContain(`/agreements/${id}/payments`);
+  });
+
   it('units used or given can\'t exceed the units left', async () => {
-    const res = await entry(p.provider, { kind: 'unit given', units: '4', on_date: '2026-11-10' });
+    const res = await entry(p.provider, { kind: 'unit given', units: '4', on_date: day });
     expect(res.status).toBe(400);
     expect(await res.text()).toContain(escapeHtml(t('error_entry_units_left', { left: 3, units: 4 })));
-    expect((await entry(p.provider, { kind: 'unit given', units: '3', on_date: '2026-11-10' })).status).toBe(303);
-    expect((await entry(p.provider, { kind: 'unit used', units: '1', on_date: '2026-11-11' })).status).toBe(400);
+    expect((await entry(p.provider, { kind: 'unit given', units: '3', on_date: day })).status).toBe(303);
+    expect((await entry(p.provider, { kind: 'unit used', units: '1', on_date: day })).status).toBe(400);
     const left = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
     expect(left).toContain(shown(t, 'paid_goods', {
       unit: 'a jar of moonberry jam', agreed: 5, used: 2, given: 3, sold: 0, left: 0,
     }));
   });
 
-  it('a sale can\'t be entered by hand', async () => {
-    const before = await entryCount();
-    const res = await entry(p.provider, { kind: 'sale', units: '1', on_date: '2026-11-12' });
+  it('a payment can\'t be more than what is left of its part', async () => {
+    const res = await entry(p.client, { kind: 'money installment', amount: '1,200.00', on_date: day });
     expect(res.status).toBe(400);
-    expect(await res.text()).toContain(escapeHtml(t('error_entry_kind')));
+    expect(await res.text()).toContain(escapeHtml(t('error_entry_money_over', { left: 'R$ 1,120.00' })));
+  });
+
+  it('a sale can\'t be recorded by hand, and there is no monthly fee to record', async () => {
+    const before = await entryCount();
+    for (const kind of ['sale', 'fee']) {
+      const res = await entry(p.provider, { kind, units: '1', amount: '1.00', on_date: day });
+      expect(res.status).toBe(400);
+      expect(await res.text()).toContain(escapeHtml(t('error_entry_kind')));
+    }
     expect(await entryCount()).toBe(before);
   });
 
-  it('refuses a payment without an amount and an entry without a day', async () => {
-    expect((await entry(p.client, { kind: 'fee', amount: '', on_date: '2026-11-05' })).status).toBe(400);
-    expect((await entry(p.client, { kind: 'fee', amount: '69.00', on_date: '' })).status).toBe(400);
-  });
-
-  it('an entry can be dated today on the ledger\'s clock, never after', async () => {
-    const day = today(env);
+  it('refuses a payment without an amount, a line without a day, or a day before the signing or after today', async () => {
+    expect((await entry(p.client, { kind: 'money installment', amount: '', on_date: day })).status).toBe(400);
+    expect((await entry(p.client, { kind: 'money installment', amount: '10.00', on_date: '' })).status).toBe(400);
+    const res = await entry(p.client, { kind: 'money installment', amount: '10.00', on_date: '2020-01-01' });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(escapeHtml(t('error_entry_date_before', { date: formatDate(day) })));
     const next = new Date(`${day}T12:00:00Z`);
     next.setUTCDate(next.getUTCDate() + 1);
-    const tomorrow = next.toISOString().slice(0, 10);
-    const before = await entryCount();
-    const res = await entry(p.client, { kind: 'fee', amount: '69.00', on_date: tomorrow });
-    expect(res.status).toBe(400);
-    expect(await res.text()).toContain(escapeHtml(t('error_entry_date_future')));
-    expect(await entryCount()).toBe(before);
-    expect((await entry(p.client, { kind: 'fee', amount: '69.00', on_date: day })).status).toBe(303);
-    expect(await entryCount()).toBe(before + 1);
+    const future = await entry(p.client, { kind: 'money installment', amount: '10.00', on_date: next.toISOString().slice(0, 10) });
+    expect(future.status).toBe(400);
+    expect(await future.text()).toContain(escapeHtml(t('error_entry_date_future')));
   });
 
-  it('nothing is entered before a version is in force', async () => {
+  it('nothing is recorded before a version is in force', async () => {
     const waiting = await writeAgreement(p.provider, p.clientId);
-    const res = await p.provider.post(`/agreements/${waiting}/entries`, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
+    const res = await p.provider.post(`/agreements/${waiting}/payments`, { kind: 'money installment', amount: '560.00', on_date: day });
     expect(res.status).toBe(409);
   });
 
-  it('entries have no way to be changed or deleted', async () => {
+  it('a correction replaces a line and keeps it, crossed out; a removal too', async () => {
+    const first = await env.DB.prepare("SELECT id FROM entry WHERE agreement_id = ? AND kind = 'money installment'").bind(id).first();
+    const res = await p.provider.post(`/agreements/${id}/payments/${first.id}/correct`, { kind: 'money installment', amount: '600.00', on_date: day });
+    expect(res.status).toBe(303);
+    let html = section(await paymentsHtml(p.client), 'entries');
+    expect(html).toContain('<del>');
+    expect(html).toContain(shown(t, 'entry_corrected', { name: 'Plimby', date: formatDate(day, env) }));
+    let paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
+    expect(paid).toContain('R$ 600.00');
+    // The corrected line can't be corrected again.
+    expect((await p.provider.post(`/agreements/${id}/payments/${first.id}/correct`, { kind: 'money installment', amount: '1.00', on_date: day })).status).toBe(409);
+    const fix = await env.DB.prepare('SELECT id FROM entry WHERE corrects_id = ?').bind(first.id).first();
+    expect((await p.client.post(`/agreements/${id}/payments/${fix.id}/remove`, {})).status).toBe(303);
+    html = section(await paymentsHtml(p.client), 'entries');
+    expect(html).toContain(shown(t, 'entry_removed', { name: 'Vostra', date: formatDate(day, env) }));
+    paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
+    expect(paid).toContain(shown(t, 'paid_money', { paid: 'R$ 0.00', part: 'R$ 1,680.00', left: 'R$ 1,680.00' }));
+    // Nothing was deleted.
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM entry WHERE agreement_id = ? AND (id = ? OR corrects_id IS NOT NULL)').bind(id, first.id).first()).toEqual({ n: 3 });
+  });
+
+  it('there is no route that deletes or edits a line in place', async () => {
     const { routes } = await import('../../src/routes/agreements.js');
-    expect(routes.filter((r) => /entr/.test(r.path)).map((r) => r.method)).toEqual(['POST']);
+    expect(routes.filter((r) => /payments/.test(r.path)).map((r) => `${r.method} ${r.path}`)).toEqual([
+      'GET /agreements/:id/payments', 'POST /agreements/:id/payments',
+      'POST /agreements/:id/payments/:entry/correct', 'POST /agreements/:id/payments/:entry/remove',
+    ]);
   });
 });

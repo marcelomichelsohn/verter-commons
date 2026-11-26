@@ -81,6 +81,12 @@ const FIELD_LINE = /^- \*\*(.+?)\*\* \(`([a-z_]+)`, ([^)]+)\):\s*(.*)$/;
 
 // Each field also carries the ## heading it sits under, so the form can group the
 // fields the way the file does.
+// The words after a field's kind, in each-agreement-decides.md: "optional", "worked out"
+// (the form fills it in), the part of the agreement that makes it required, or
+// "before YYYY-MM-DD" (only for agreements signed before that day).
+const WHEN_REST = "when part of the price isn't paid in money";
+const FIELD_CONDITIONS = new Set(['optional', 'worked out', 'with a revenue share', 'with goods or services', WHEN_REST]);
+
 export function parseFields(md, file = 'each-agreement-decides.md') {
   const out = [];
   const seen = new Set();
@@ -96,6 +102,13 @@ export function parseFields(md, file = 'each-agreement-decides.md') {
     const [, label, key, kindPart, rest] = m;
     const parts = kindPart.split(',').map((s) => s.trim());
     const optional = parts.includes('optional');
+    // What makes the line required, besides itself: the part of the agreement it belongs to.
+    const when = parts.includes('with a revenue share') ? 'share'
+      : parts.includes('with goods or services') ? 'goods'
+        : parts.includes(WHEN_REST) ? 'rest' : null;
+    const workedOut = parts.includes('worked out');
+    const beforeWord = parts.find((x) => /^before \d{4}-\d{2}-\d{2}$/.test(x));
+    const before = beforeWord ? beforeWord.slice('before '.length) : null;
     let kind = parts[0];
     let choices;
     if (kind.startsWith('choice:')) {
@@ -104,7 +117,7 @@ export function parseFields(md, file = 'each-agreement-decides.md') {
       if (choices.length < 2) throw new CommonsParseError(file, lineNo, 'a choice needs at least two options');
     }
     if (!FIELD_KINDS.has(kind)) throw new CommonsParseError(file, lineNo, `unknown kind "${kind}"`);
-    if (parts.slice(1).some((p) => p !== 'optional')) {
+    if (parts.slice(1).some((p) => !FIELD_CONDITIONS.has(p) && !/^before \d{4}-\d{2}-\d{2}$/.test(p))) {
       throw new CommonsParseError(file, lineNo, `unexpected word in "${kindPart}"`);
     }
     if (seen.has(key)) throw new CommonsParseError(file, lineNo, `key ${key} appears twice`);
@@ -116,7 +129,9 @@ export function parseFields(md, file = 'each-agreement-decides.md') {
       help = rest.slice(0, ex).trim();
       example = rest.slice(ex).trim().slice('Example: '.length).trim();
     }
-    const field = { label, key, kind, optional, help, example, section, inForceSince: dated.date };
+    const field = {
+      label, key, kind, optional, when, workedOut, before, help, example, section, inForceSince: dated.date,
+    };
     if (choices) field.choices = choices;
     out.push(field);
   });

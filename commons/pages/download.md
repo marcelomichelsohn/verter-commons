@@ -8,7 +8,7 @@ The link to download your own agreements, and the names inside that file. Each l
 - `file_name`: my-agreements-{date}.json
 
 ## Inside the file
-- `about`: This file has every agreement you are part of, as they stood in this ledger when you downloaded it. People appear by first name. Amounts are in {currency}. Times are in UTC; dates are in the {zone} time zone. An opening is a record that someone outside the agreement looked inside it.
+- `about`: This file has every agreement you are part of, as they stood in this ledger when you downloaded it. People appear by first name. Amounts are in {currency}. Times are in UTC; dates are in the {zone} time zone.
 - `key_about`: about this file
 - `key_downloaded_at`: downloaded at
 - `key_currency`: currency
@@ -48,9 +48,7 @@ The link to download your own agreements, and the names inside that file. Each l
 - `key_net_profit`: net profit
 - `key_sent_by`: sent by
 - `key_sent_at`: sent at
-- `key_openings`: openings
-- `key_opened_as`: opened as
-- `key_opened_by`: opened by
-- `key_opened_at`: opened at
-- `opened_as_admin`: the admin
-- `opened_as_visitor`: someone using the look-inside view
+- `key_status`: status
+- `status_counts`: counts
+- `status_corrected`: replaced by a correction
+- `status_removal`: removes an earlier entry

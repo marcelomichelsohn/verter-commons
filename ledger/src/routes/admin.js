@@ -11,6 +11,7 @@ import { form } from '../pages/form.js';
 import { formatDate, formatMoment, today } from '../pages/format.js';
 import { openForAdmin } from '../agreements/read.js';
 import { agreementPage } from '../agreements/page.js';
+import { listAllOpenings } from '../guards/index.js';
 
 const t = words('admin');
 
@@ -57,13 +58,27 @@ function listLine(ctx, row) {
   return html`<li>${line}${form({ action: `/admin/agreements/${row.id}/open`, button: t('open_button') })}</li>`;
 }
 
+// The openings recorded, newest first: whose agreement, who opened it and when.
+function openingsSection(ctx, openings) {
+  const person = (first, madeUp) => name({ first_name: first, made_up: madeUp });
+  return html`<h2>${t('openings_title')}</h2>
+    ${openings.length === 0 ? html`<p>${say(t, 'openings_none')}</p>` : html`<ul>${openings.map((o) => html`<li>${say(t, 'opening_line', {
+      provider: person(o.provider_first_name, o.provider_made_up),
+      client: person(o.client_first_name, o.client_made_up),
+      who: o.who_first_name == null ? t('opening_by_visitor') : person(o.who_first_name, o.who_made_up),
+      ...formatMoment(o.opened_at, ctx.env),
+    })}</li>`)}</ul>`}`;
+}
+
 async function list(ctx) {
   const { results } = await ctx.db.prepare(LIST_SQL).bind(today(ctx.env)).all();
+  const openings = await listAllOpenings(ctx.db, { personId: ctx.person.id });
   return page(ctx, {
     title: t('title'),
     body: html`<p>${say(t, 'intro')}</p>
       <p><strong>${say(t, 'opening_note')}</strong></p>
-      ${results.length === 0 ? html`<p>${say(t, 'list_none')}</p>` : html`<ul>${results.map((r) => listLine(ctx, r))}</ul>`}`,
+      ${results.length === 0 ? html`<p>${say(t, 'list_none')}</p>` : html`<ul>${results.map((r) => listLine(ctx, r))}</ul>`}
+      ${openingsSection(ctx, openings)}`,
   });
 }
 

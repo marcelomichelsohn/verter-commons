@@ -1,14 +1,14 @@
 // Download your own agreements: one JSON file with every agreement the signed-in person
 // is one of the two people in. Each agreement is read through openForParty, so nothing of
 // an agreement they are not part of can get in, and a party reading their own writes no
-// opening. People appear by first name and role; no email and no last name is written.
+// opening (the file holds no openings: the two people aren't shown them). People appear by first name and role; no email and no last name is written.
 // The names inside the file come from commons/pages/download.md.
 import { words, versionFields } from '../commons.js';
 import { personNameText } from '../guards/index.js';
 import { formatAmount, today } from '../pages/format.js';
 import { nowIso } from '../accounts/tokens.js';
 import {
-  openForParty, versionsOf, entriesOf, reportsOf, openingsOf,
+  openForParty, versionsOf, entriesOf, reportsOf, liveEntries,
 } from '../agreements/read.js';
 import { kindWord } from '../agreements/page.js';
 
@@ -26,7 +26,16 @@ function plainValue(f, value) {
   return value;
 }
 
-function agreementFile(opened, { versions, entries, reports, openings, originalName }) {
+// Whether an entry counts, was corrected later, or is the record of a removal.
+function entryStatus(e, live, replaced) {
+  if (e.removed === 1) return t('status_removal');
+  if (replaced.has(e.id)) return t('status_corrected');
+  return live.has(e.id) ? t('status_counts') : t('status_corrected');
+}
+
+function agreementFile(opened, { versions, entries, reports, originalName }) {
+  const live = new Set(liveEntries(entries).map((e) => e.id));
+  const replaced = new Set(entries.filter((e) => e.corrects_id != null).map((e) => e.corrects_id));
   const fields = versionFields();
   const byKey = new Map(fields.map((f) => [f.key, f]));
   const roleOf = (id) => (id === opened.provider.id ? 'provider' : 'client');
@@ -62,6 +71,7 @@ function agreementFile(opened, { versions, entries, reports, openings, originalN
       [t('key_units')]: e.units,
       [t('key_entered_by')]: who(e.entered_by),
       [t('key_entered_at')]: e.entered_at,
+      [t('key_status')]: entryStatus(e, live, replaced),
     })),
     [t('key_reports')]: reports.map((r) => ({
       [t('key_month')]: r.period,
@@ -71,12 +81,6 @@ function agreementFile(opened, { versions, entries, reports, openings, originalN
       [t('key_net_profit')]: amount(r.net_profit),
       [t('key_sent_by')]: who(r.uploaded_by),
       [t('key_sent_at')]: r.uploaded_at,
-    })),
-    [t('key_openings')]: openings.map((o) => ({
-      [t('key_opened_as')]: t(o.who_kind === 'admin' ? 'opened_as_admin' : 'opened_as_visitor'),
-      [t('key_opened_by')]: o.who_first_name == null ? null
-        : personNameText({ first_name: o.who_first_name, made_up: o.who_made_up }),
-      [t('key_opened_at')]: o.opened_at,
     })),
   };
 }
@@ -100,7 +104,6 @@ async function download(ctx) {
       versions: await versionsOf(ctx.db, opened),
       entries: await entriesOf(ctx.db, opened),
       reports: await reportsOf(ctx.db, opened),
-      openings: await openingsOf(ctx.db, opened, ctx.person),
       originalName: await originalNameOf(ctx.env, opened),
     }));
   }

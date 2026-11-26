@@ -5,7 +5,7 @@ The page only the admin reaches: the list of every agreement in the ledger, and 
 ## The list
 - `title`: The admin's page
 - `intro`: This list shows who each agreement is between, whether it is in force and the day it was signed, and nothing else from inside it.
-- `opening_note`: Opening an agreement shows you everything in it. The opening is recorded before anything is shown: both people will see that you opened it, and when, on their agreement's page. The record can't be deleted.
+- `opening_note`: Opening an agreement shows you everything in it. The opening is recorded before anything is shown, with your name and the time, and the record can't be deleted. The two people don't see it yet; an email telling them is planned, not built.
 - `list_none`: There are no agreements in this ledger yet.
 - `list_line`: {provider}, the provider, and {client}, the client. {in_force} {signed}
 - `in_force_yes`: In force.
@@ -15,8 +15,12 @@ The page only the admin reaches: the list of every agreement in the ledger, and 
 - `open_button`: Open agreement
 - `your_own`: You are one of the two people in this agreement, so you can see it on your own page. Nothing is recorded.
 - `your_own_link`: Go to your agreement
+- `openings_title`: Openings recorded
+- `openings_none`: No agreement has been opened from this page or the look-inside view yet.
+- `opening_line`: The agreement between {provider} and {client}, opened by {who} on {date} at {time}.
+- `opening_by_visitor`: a visitor to the look-inside view
 
 ## An agreement the admin opened
 - `opened_title`: An agreement you opened as the admin
-- `opened_notice`: This opening was recorded on {date} at {time}, before anything below was shown. Both people see it on their agreement's page, with your name.
+- `opened_notice`: This opening was recorded on {date} at {time}, with your name, before anything below was shown.
 - `back_to_list`: Back to the admin's page

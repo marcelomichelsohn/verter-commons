@@ -7,17 +7,20 @@ import { assertBothSigned } from '../guards/index.js';
 import { html, say, name } from '../pages/html.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm, readFormWithFiles } from '../pages/form.js';
-import { parseMoney, parseDate, today } from '../pages/format.js';
+import { parseMoney, parseDate, today, formatDate, formatMoney } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { versionDiff } from '../money/version-diff.js';
 import { unitsLeft } from '../money/units.js';
 import {
-  openForParty, forParty, versionsOf, waitingVersion, entriesOf, stateOf,
+  openForParty, forParty, versionsOf, waitingVersion, entriesOf, reportsOf, stateOf, liveEntries,
 } from '../agreements/read.js';
 import {
-  termsInputs, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan,
+  termsInputs, termsScript, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan, anchorOf,
 } from '../agreements/terms-form.js';
-import { agreementPage, kindsFor, UNIT_KINDS } from '../agreements/page.js';
+import {
+  agreementPage, paymentsPage, kindsFor, UNIT_KINDS, mustWaitForProvider,
+} from '../agreements/page.js';
+import { paidAndOwed } from '../money/paid-and-owed.js';
 import { downloadLink } from '../pages/download-link.js';
 
 const t = words('agreements');
@@ -29,12 +32,13 @@ const ORIGINAL_MAX_MB = 10;
 const SAFE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg']);
 
 // The terms form: the fieldsets of commons/rules/each-agreement-decides.md, with every
-// refusal listed on top.
+// refusal listed on top, each a link to its field (errors: [{ key, message }]).
 function termsForm({ action, button, errors, body, files = false }) {
-  return html`<form method="post" action="${action}"${files ? html` enctype="multipart/form-data"` : ''}>
-    ${errors.length ? html`<div class="error" role="alert">${t('errors_intro')}<ul>${errors.map((e) => html`<li>${e}</li>`)}</ul></div>` : ''}
+  return html`<form method="post" action="${action}" data-terms${files ? html` enctype="multipart/form-data"` : ''}>
+    ${errors.length ? html`<div class="error" role="alert" tabindex="-1" data-errors>${t('errors_intro')}<ul>${errors.map((e) => html`<li><a href="#${anchorOf(e.key)}">${e.message}</a></li>`)}</ul></div>` : ''}
     ${body}
     <p><button type="submit">${button}</button></p>
+    ${termsScript()}
   </form>`;
 }
 
@@ -78,6 +82,12 @@ async function myClients(db, providerId) {
 
 const outsideField = () => fields().find((f) => f.key === 'signed_outside_on');
 
+// The messages for one field, joined, or null.
+const errorOf = (errors, key) => {
+  const list = errors.filter((e) => e.key === key).map((e) => e.message);
+  return list.length ? list.join(' ') : null;
+};
+
 // The day an agreement was signed outside the system, as typed in the form: a real day,
 // not after today, or null.
 function outsideDay(values, env) {
@@ -106,19 +116,24 @@ async function writePage(ctx, { values = defaultFormValues(), errors = [], statu
         button: t('write_button'),
         files: true,
         errors,
-        body: html`${field({
-            name: 'client_id', type: 'radio', label: t('client_label'), value: values.client_id,
-            options: clients.map((c) => ({ value: String(c.id), label: say(t, 'client_option', { name: name(c), email: c.email }) })),
-          })}
-          ${termsInputs(values, { exempt: laterThan(outsideDay(values, ctx.env)).required })}
-          <fieldset><legend>${outside.section}</legend>
+        body: html`<fieldset><legend>${t('outside_question')}</legend>
             <p>${field({
-              name: outside.key, type: 'date', label: t('optional_label', { label: outside.label }),
-              value: values[outside.key], help: outside.help, required: false,
+              name: outside.key, id: anchorOf(outside.key), type: 'date', label: t('optional_label', { label: outside.label }),
+              value: values[outside.key], help: `${t('outside_help')} ${outside.help}`, required: false,
+              error: errorOf(errors, outside.key),
             })}</p>
-            <p><label>${t('original_label')}<br><input type="file" name="original"></label>
-              <small>${t('original_help', { size: ORIGINAL_MAX_MB })}</small></p>
-          </fieldset>`,
+            <p><label id="${anchorOf('original')}" tabindex="-1">${t('original_label')}<br><input type="file" name="original"></label>
+              <small>${t('original_help', { size: ORIGINAL_MAX_MB })}</small>
+              ${errorOf(errors, 'original') ? html`<br><strong class="error">${errorOf(errors, 'original')}</strong>` : ''}</p>
+          </fieldset>
+          ${field({
+            name: 'client_id', id: anchorOf('client_id'), type: 'radio', label: t('client_label'), value: values.client_id,
+            options: clients.map((c) => ({ value: String(c.id), label: say(t, 'client_option', { name: name(c), email: c.email }) })),
+            error: errorOf(errors, 'client_id'),
+          })}
+          ${termsInputs(values, {
+            exempt: laterThan(outsideDay(values, ctx.env)).required, signedOutsideOn: outsideDay(values, ctx.env), errors,
+          })}`,
       })}`,
   });
 }
@@ -130,7 +145,7 @@ async function write(ctx) {
 
   const clients = await myClients(ctx.db, ctx.person.id);
   const client = clients.find((c) => String(c.id) === values.client_id);
-  if (!client) errors.push(t('error_client'));
+  if (!client) errors.push({ key: 'client_id', message: t('error_client') });
 
   // Signed outside the system: the date, not after today, and the original with it.
   const outside = outsideField();
@@ -138,17 +153,17 @@ async function write(ctx) {
   const signedOutsideOn = outsideDay(values, ctx.env);
   if (values[outside.key]) {
     const day = parseDate(values[outside.key]);
-    if (!day) errors.push(t('error_date', { label: outside.label }));
-    else if (day > today(ctx.env)) errors.push(t('error_outside_future'));
-    if (!original) errors.push(t('error_original_missing'));
+    if (!day) errors.push({ key: outside.key, message: t('error_date', { label: outside.label }) });
+    else if (day > today(ctx.env)) errors.push({ key: outside.key, message: t('error_outside_future') });
+    if (!original) errors.push({ key: 'original', message: t('error_original_missing') });
   } else if (original) {
-    errors.push(t('error_original_without_date'));
+    errors.push({ key: outside.key, message: t('error_original_without_date') });
   }
 
   // The rules dated after the day it was signed outside don't apply to it.
-  const { row, errors: termErrors } = readTerms(values, { signedOutsideOn });
+  const { row, errors: termErrors } = readTerms(values, { signedOutsideOn, today: today(ctx.env) });
   errors.push(...termErrors);
-  if (original && original.size > ORIGINAL_MAX_MB * 1024 * 1024) errors.push(t('error_original_too_big', { size: ORIGINAL_MAX_MB }));
+  if (original && original.size > ORIGINAL_MAX_MB * 1024 * 1024) errors.push({ key: 'original', message: t('error_original_too_big', { size: ORIGINAL_MAX_MB }) });
 
   if (errors.length) return writePage(ctx, { values, errors, status: 400 });
 
@@ -187,6 +202,9 @@ async function sign(ctx, opened) {
   if (waiting.signatures.some((s) => s.person_id === ctx.person.id)) {
     return agreementPage(ctx, opened, { error: t('sign_refused_already'), status: 409 });
   }
+  if (mustWaitForProvider(opened, waiting)) {
+    return agreementPage(ctx, opened, { error: t('sign_refused_provider_first'), status: 409 });
+  }
   await ctx.db.prepare('INSERT INTO signature (version_id, person_id) VALUES (?, ?)').bind(waiting.id, ctx.person.id).run();
 
   const signers = new Set([...waiting.signatures.map((s) => s.person_id), ctx.person.id]);
@@ -194,7 +212,7 @@ async function sign(ctx, opened) {
     // The guard decides that the version is in force: both signatures, and a diff that
     // matches what changed.
     await assertBothSigned(ctx.db, waiting.id);
-    if (waiting.version === 1) {
+    {
       // The day it was signed: the day of the second signature, or, for an agreement
       // signed outside the system, the day it was signed there.
       await ctx.db.prepare('UPDATE agreement SET signed_on = coalesce(signed_outside_on, ?) WHERE id = ? AND signed_on IS NULL')
@@ -206,26 +224,38 @@ async function sign(ctx, opened) {
 
 // ---------- change ----------
 
+// What a change starts from: the version in force, or, before the first signatures,
+// the version waiting (a change then replaces it). null when nothing can be changed.
+async function changeBase(ctx, opened) {
+  const waiting = waitingVersion(opened, await versionsOf(ctx.db, opened));
+  if (!opened.inForce) return waiting ? { from: waiting, replaces: waiting } : null;
+  if (waiting) return { refusal: 'change_one_waiting' };
+  return { from: opened.inForce, replaces: null };
+}
+
 async function changeRefusal(ctx, opened) {
-  if (!opened.inForce) return agreementPage(ctx, opened, { error: t('change_needs_in_force'), status: 409 });
-  if (waitingVersion(opened, await versionsOf(ctx.db, opened))) {
-    return agreementPage(ctx, opened, { error: t('change_one_waiting'), status: 409 });
-  }
+  const base = await changeBase(ctx, opened);
+  if (!base) return agreementPage(ctx, opened, { error: t('change_needs_in_force'), status: 409 });
+  if (base.refusal) return agreementPage(ctx, opened, { error: t(base.refusal), status: 409 });
   return null;
 }
 
-async function changePage(ctx, opened, { values = formValuesFromVersion(opened.inForce), errors = [], status = 200 } = {}) {
+async function changePage(ctx, opened, { values = null, errors = [], status = 200 } = {}) {
   const refused = await changeRefusal(ctx, opened);
   if (refused) return refused;
+  const base = await changeBase(ctx, opened);
+  const signedOutsideOn = opened.agreement.signed_outside_on;
   return page(ctx, {
     title: t('change_title'),
     status,
-    body: html`<p>${say(t, 'change_intro', { number: opened.inForce.version })}</p>
+    body: html`<p>${base.replaces ? say(t, 'change_intro_waiting') : say(t, 'change_intro', { number: base.from.version })}</p>
       ${termsForm({
         action: `/agreements/${opened.agreement.id}/change`,
         button: t('change_button'),
         errors,
-        body: termsInputs(values, { exempt: laterThan(opened.agreement.signed_outside_on).required }),
+        body: termsInputs(values ?? formValuesFromVersion(base.from), {
+          exempt: laterThan(signedOutsideOn).required, signedOutsideOn, errors,
+        }),
       })}
       <p><a href="/agreements/${opened.agreement.id}">${say(t, 'back_to_agreement')}</a></p>`,
   });
@@ -240,15 +270,20 @@ async function change(ctx, opened) {
   const { row, errors } = readTerms(values, { signedOutsideOn: opened.agreement.signed_outside_on });
   if (errors.length) return changePage(ctx, opened, { values, errors, status: 400 });
 
+  const base = await changeBase(ctx, opened);
   const stored = rowForStorage(row);
-  const diff = versionDiff(opened.inForce, stored);
-  if (Object.keys(diff).length === 0) return changePage(ctx, opened, { values, errors: [t('error_no_change')], status: 400 });
+  const diff = versionDiff(base.from, stored);
+  if (Object.keys(diff).length === 0) {
+    return changePage(ctx, opened, { values, errors: [{ key: 'what_provider_does', message: t('error_no_change') }], status: 400 });
+  }
 
   const keys = Object.keys(stored);
+  // Before the first signatures the new version is the next one too: the one it replaces
+  // was never in force, stays in the history, and both sign the new one.
   await ctx.db.prepare(
     `INSERT INTO agreement_version (agreement_id, version, written_by, diff, ${keys.join(', ')})
      VALUES (?, ?, ?, ?, ${keys.map(() => '?').join(', ')})`,
-  ).bind(opened.agreement.id, opened.inForce.version + 1, ctx.person.id, JSON.stringify(diff), ...keys.map((k) => stored[k])).run();
+  ).bind(opened.agreement.id, base.from.version + 1, ctx.person.id, JSON.stringify(diff), ...keys.map((k) => stored[k])).run();
   return redirect(`/agreements/${opened.agreement.id}#waiting`);
 }
 
@@ -269,35 +304,87 @@ async function withdraw(ctx, opened) {
   return redirect(`/agreements/${opened.agreement.id}`);
 }
 
-// ---------- entries ----------
+// ---------- payments and units ----------
 
-async function addEntry(ctx, opened) {
-  const values = await readForm(ctx.request);
+// The entry being corrected, from ?correct=<id>: one of this agreement's live entries
+// that a person recorded (never a sale), or null.
+async function correctable(ctx, opened, idText) {
+  if (!/^[1-9]\d{0,15}$/.test(idText ?? '')) return null;
+  const all = await entriesOf(ctx.db, opened);
+  const e = liveEntries(all).find((x) => x.id === Number(idText));
+  return e && e.kind !== 'sale' ? e : null;
+}
+
+const showPayments = async (ctx, opened) => {
+  const id = new URL(ctx.request.url).searchParams.get('correct');
+  return paymentsPage(ctx, opened, { correcting: id ? await correctable(ctx, opened, id) : null });
+};
+
+// Reads and checks one entry. Returns { entry } or { error }.
+//   replacing  the entry a correction replaces: what it moved doesn't count against what is left
+async function readEntry(ctx, opened, values, replacing = null) {
   const version = opened.inForce;
-  if (!version) return agreementPage(ctx, opened, { error: t('entry_needs_in_force'), status: 409 });
-  const refuse = (key, vars) => agreementPage(ctx, opened, { error: t(key, vars), entryValues: values, status: 400 });
-
-  if (!kindsFor(version).includes(values.kind)) return refuse('error_entry_kind');
+  if (!kindsFor(version).includes(values.kind)) return { error: t('error_entry_kind') };
   const onDate = parseDate(values.on_date);
-  if (!onDate) return refuse('error_entry_date');
-  // An entry records something that already happened.
-  if (onDate > today(ctx.env)) return refuse('error_entry_date_future');
+  if (!onDate) return { error: t('error_entry_date') };
+  // An entry records something that already happened, after the agreement was signed.
+  if (onDate > today(ctx.env)) return { error: t('error_entry_date_future') };
+  const from = opened.agreement.signed_on;
+  if (from && onDate < from) return { error: t('error_entry_date_before', { date: formatDate(from) }) };
 
+  const entries = liveEntries(await entriesOf(ctx.db, opened)).filter((e) => !replacing || e.id !== replacing.id);
+  const p = paidAndOwed({ version, entries, reports: await reportsOf(ctx.db, opened) });
   let amount = null;
   let units = null;
   if (UNIT_KINDS.has(values.kind)) {
     units = /^\d+$/.test(values.units ?? '') ? Number(values.units) : 0;
-    if (!Number.isSafeInteger(units) || units < 1) return refuse('error_entry_units');
-    const left = unitsLeft(version.goods_units, await entriesOf(ctx.db, opened));
-    if (units > left) return refuse('error_entry_units_left', { left, units });
+    if (!Number.isSafeInteger(units) || units < 1) return { error: t('error_entry_units') };
+    const left = unitsLeft(version.goods_units, entries);
+    if (units > left) return { error: t('error_entry_units_left', { left, units }) };
   } else {
     amount = parseMoney(values.amount);
-    if (amount === null || amount <= 0) return refuse('error_entry_amount');
+    if (amount === null || amount <= 0) return { error: t('error_entry_amount') };
+    if (values.kind === 'money installment' && amount > p.money.left) {
+      return { error: t('error_entry_money_over', { left: formatMoney(p.money.left, ctx.env) }) };
+    }
+    if (values.kind === 'revenue-share payment' && p.share && p.share.cap != null && amount > p.share.left) {
+      return { error: t('error_entry_share_over', { left: formatMoney(p.share.left, ctx.env) }) };
+    }
   }
+  return { entry: { kind: values.kind, amount, units, onDate } };
+}
 
-  await ctx.db.prepare('INSERT INTO entry (agreement_id, kind, amount, units, on_date, entered_by) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(opened.agreement.id, values.kind, amount, units, onDate, ctx.person.id).run();
-  return redirect(`/agreements/${opened.agreement.id}#entries`);
+const insertEntry = (ctx, opened, e, { corrects = null, removed = 0 } = {}) => ctx.db.prepare(
+  'INSERT INTO entry (agreement_id, kind, amount, units, on_date, entered_by, corrects_id, removed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+).bind(opened.agreement.id, e.kind, e.amount, e.units, e.onDate, ctx.person.id, corrects, removed).run();
+
+async function addEntry(ctx, opened) {
+  const values = await readForm(ctx.request);
+  if (!opened.inForce) return paymentsPage(ctx, opened, { error: t('entry_needs_in_force'), status: 409 });
+  const { entry, error } = await readEntry(ctx, opened, values);
+  if (error) return paymentsPage(ctx, opened, { error, values, status: 400 });
+  await insertEntry(ctx, opened, entry);
+  return redirect(`/agreements/${opened.agreement.id}/payments#entries`);
+}
+
+// A correction: a new entry pointing at the one it replaces; the old one stays.
+async function correctEntry(ctx, opened) {
+  const values = await readForm(ctx.request);
+  if (!opened.inForce) return paymentsPage(ctx, opened, { error: t('entry_needs_in_force'), status: 409 });
+  const old = await correctable(ctx, opened, ctx.params.entry);
+  if (!old) return paymentsPage(ctx, opened, { error: t('error_entry_cant_correct'), status: 409 });
+  const { entry, error } = await readEntry(ctx, opened, values, old);
+  if (error) return paymentsPage(ctx, opened, { error, values, correcting: old, status: 400 });
+  await insertEntry(ctx, opened, entry, { corrects: old.id });
+  return redirect(`/agreements/${opened.agreement.id}/payments#entries`);
+}
+
+// A removal: a correction that counts for nothing; the old line stays, crossed out.
+async function removeEntry(ctx, opened) {
+  const old = await correctable(ctx, opened, ctx.params.entry);
+  if (!old) return paymentsPage(ctx, opened, { error: t('error_entry_cant_correct'), status: 409 });
+  await insertEntry(ctx, opened, { kind: old.kind, amount: old.amount, units: old.units, onDate: old.on_date }, { corrects: old.id, removed: 1 });
+  return redirect(`/agreements/${opened.agreement.id}/payments#entries`);
 }
 
 // ---------- the original ----------
@@ -328,6 +415,9 @@ export const routes = [
   { method: 'GET', path: '/agreements/:id/change', handler: party((ctx, opened) => changePage(ctx, opened)) },
   { method: 'POST', path: '/agreements/:id/change', handler: party(change) },
   { method: 'POST', path: '/agreements/:id/withdraw', handler: party(withdraw) },
-  { method: 'POST', path: '/agreements/:id/entries', handler: party(addEntry) },
+  { method: 'GET', path: '/agreements/:id/payments', handler: party(showPayments) },
+  { method: 'POST', path: '/agreements/:id/payments', handler: party(addEntry) },
+  { method: 'POST', path: '/agreements/:id/payments/:entry/correct', handler: party(correctEntry) },
+  { method: 'POST', path: '/agreements/:id/payments/:entry/remove', handler: party(removeEntry) },
   { method: 'GET', path: '/agreements/:id/original', handler: party(original) },
 ];
