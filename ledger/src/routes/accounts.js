@@ -10,7 +10,7 @@ import {
 } from '../accounts/people.js';
 import { startSession, endSession } from '../accounts/sessions.js';
 import {
-  SIGN_IN_MINUTES, howLinksGo, deliverLink, issueSignInLink, signInLinkIsValid, useSignInLink,
+  SIGN_IN_MINUTES, howLinksGo, deliverLink, issueSignInLink, signInLinkIsValid, useSignInLink, tooManyRecentLinks,
 } from '../accounts/links.js';
 import { MailError } from '../mail.js';
 import { downloadLink } from '../pages/download-link.js';
@@ -38,6 +38,7 @@ export async function sendLinkOrProblem(ctx, title, message) {
 }
 
 async function sendSignInLink(ctx, email, title) {
+  if (await tooManyRecentLinks(ctx.db, email)) return null;
   const link = await issueSignInLink(ctx.db, ctx.url.origin, email);
   return sendLinkOrProblem(ctx, title, {
     to: email,

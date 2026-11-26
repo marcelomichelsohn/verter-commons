@@ -72,6 +72,19 @@ describe('signing up as a provider and signing in by a link', () => {
     expect(log.linkFor('vostra@example.test')).toContain('/sign-in/link?token=');
   });
 
+  it('asking again and again sends at most three links in fifteen minutes, and the page reads the same', async () => {
+    await person(db, { first_name: 'Vostra', email: 'vostra@example.test', is_provider: 1 });
+    for (let i = 0; i < 5; i++) {
+      const res = await browser(env).post('/sign-in', { email: 'vostra@example.test' });
+      expect(res.headers.get('Location')).toBe('/sign-in/check-your-email');
+    }
+    expect(log.lines()).toHaveLength(3);
+    // Once the older links are past the window, a new one goes out.
+    await db.prepare("UPDATE sign_in_token SET created_at = '2026-01-01T00:00:00.000Z'").run();
+    await browser(env).post('/sign-in', { email: 'vostra@example.test' });
+    expect(log.lines()).toHaveLength(4);
+  });
+
   it('the cookie is Secure over https', async () => {
     const secureEnv = { ...env, LOCAL_PRINT_SIGNIN_LINK: '', RESEND_API_KEY: 'not-a-real-key', MAIL_FROM: 'ledger@example.test' };
     await person(db, { first_name: 'Vostra', email: 'vostra@example.test', is_provider: 1 });

@@ -28,6 +28,17 @@ export async function deliverLink(env, requestUrl, { to, link, subject, text }) 
   return how;
 }
 
+// At most this many sign-in links per email in that many minutes. Past it, the page reads
+// the same and no email goes out: the links already sent still work until they expire.
+export const SIGN_IN_LINKS_PER_WINDOW = 3;
+
+export async function tooManyRecentLinks(db, email) {
+  const since = new Date(Date.now() - SIGN_IN_MINUTES * 60_000).toISOString();
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM sign_in_token WHERE email = ? AND created_at > ?')
+    .bind(email, since).first();
+  return row.n >= SIGN_IN_LINKS_PER_WINDOW;
+}
+
 // Returns the link to send. Only the token's hash is stored.
 export async function issueSignInLink(db, origin, email) {
   const token = randomToken();
