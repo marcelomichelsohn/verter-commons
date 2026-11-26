@@ -76,7 +76,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `form_rest`: Left of the price after the part paid in money: {rest}.
 - `form_rest_none`: The whole price is paid in money, so the rest of the form doesn't apply.
 - `added_percent_label`: Percentage added for waiting
-- `added_percent_help`: For the risk the provider takes by waiting. Write the percentage here or the total above, and the other is worked out. Write 0 if nothing is added.
+- `added_percent_help`: For the risk the provider takes by waiting. Write the percentage here, or the total below, and the other is worked out. Write 0 if nothing is added.
 - `form_total`: With the percentage added, the total not paid in money is {total}.
 - `form_total_below`: The total can't be less than what is left.
 - `form_installments_left`: Still to spread across the installments: {left}.

@@ -405,11 +405,13 @@ export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null
     let before = '';
     let after = '';
     if (first === 'not_in_money_total') {
-      before = html`<p class="worked-out" data-out="rest">${say(t, 'form_rest_needs_price')}</p>`;
-      after = html`<p>${field({
-        name: ADDED_PERCENT, id: anchorOf(ADDED_PERCENT), label: t('added_percent_label'), value: values[ADDED_PERCENT] ?? '',
-        help: t('added_percent_help'), required: false, inputmode: 'decimal',
-      })}</p><p class="worked-out" data-out="total"></p>`;
+      // The percentage comes first: the two decide it, and the total comes from it.
+      before = html`<p class="worked-out" data-out="rest">${say(t, 'form_rest_needs_price')}</p>
+        <p>${field({
+          name: ADDED_PERCENT, id: anchorOf(ADDED_PERCENT), label: t('added_percent_label'), value: values[ADDED_PERCENT] ?? '',
+          help: t('added_percent_help'), required: false, inputmode: 'decimal',
+        })}</p>`;
+      after = html`<p class="worked-out" data-out="total"></p>`;
     }
     if (first === 'goods_unit') {
       before = html`<p>${say(t, 'form_pays_intro')}</p>
@@ -480,6 +482,8 @@ export function termsScript() {
       f.elements.added_percent.value = String(Math.round((total - rest) * 10000 / rest) / 100);
     }
     out('total', rest > 0 && total !== null ? (total < rest ? W.totalBelow : fill(W.total, { total: money(total) })) : '');
+    // Until a percentage or a total is typed, the goods and the share are worked out with nothing added.
+    if (rest > 0 && total === null) total = rest;
     const g = checked('pays_goods');
     const s = checked('pays_share');
     part('goods', g);
