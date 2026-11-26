@@ -92,6 +92,16 @@ export async function entriesOf(db, opened) {
   return results;
 }
 
+// Units of this agreement sitting in open marketplace listings: listed and not sold
+// yet. They count against what is left (money/units.js), so a listing can't offer units
+// the provider has since used or given, and the reverse.
+export async function listedUnitsOf(db, opened) {
+  const row = await db.prepare(
+    'SELECT COALESCE(SUM(units_left), 0) AS units FROM listing WHERE agreement_id = ? AND closed_at IS NULL',
+  ).bind(opened.agreement.id).first();
+  return row.units;
+}
+
 // The entries that count: not replaced by a correction and not a removal. A correction
 // is an entry that points at the one it replaces (corrects_id); a removal is a correction
 // with removed = 1, and counts for nothing.

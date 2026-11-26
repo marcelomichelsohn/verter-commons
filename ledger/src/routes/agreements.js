@@ -10,9 +10,8 @@ import { field, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, parseDate, today, formatDate, formatMoney } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { versionDiff } from '../money/version-diff.js';
-import { unitsLeft } from '../money/units.js';
 import {
-  openForParty, forParty, versionsOf, waitingVersion, entriesOf, reportsOf, stateOf, liveEntries,
+  openForParty, forParty, versionsOf, waitingVersion, entriesOf, reportsOf, stateOf, liveEntries, listedUnitsOf,
 } from '../agreements/read.js';
 import {
   termsInputs, termsScript, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan, anchorOf,
@@ -333,13 +332,14 @@ async function readEntry(ctx, opened, values, replacing = null) {
   if (from && onDate < from) return { error: t('error_entry_date_before', { date: formatDate(from) }) };
 
   const entries = liveEntries(await entriesOf(ctx.db, opened)).filter((e) => !replacing || e.id !== replacing.id);
-  const p = paidAndOwed({ version, entries, reports: await reportsOf(ctx.db, opened) });
+  const listed = await listedUnitsOf(ctx.db, opened);
+  const p = paidAndOwed({ version, entries, reports: await reportsOf(ctx.db, opened), listed });
   let amount = null;
   let units = null;
   if (UNIT_KINDS.has(values.kind)) {
     units = /^\d+$/.test(values.units ?? '') ? Number(values.units) : 0;
     if (!Number.isSafeInteger(units) || units < 1) return { error: t('error_entry_units') };
-    const left = unitsLeft(version.goods_units, entries);
+    const left = p.goods ? p.goods.left : 0;
     if (units > left) return { error: t('error_entry_units_left', { left, units }) };
   } else {
     amount = parseMoney(values.amount);

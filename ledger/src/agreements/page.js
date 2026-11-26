@@ -11,7 +11,7 @@ import { formatMoney, formatDate } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
 import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
 import {
-  versionsOf, waitingVersion, entriesOf, reportsOf, liveEntries,
+  versionsOf, waitingVersion, entriesOf, reportsOf, liveEntries, listedUnitsOf,
 } from './read.js';
 import { showTerms, showDiff } from './terms-form.js';
 import { reportsList } from './reports.js';
@@ -51,9 +51,9 @@ export function pagesNav(opened, here) {
 // An agreement signed before the money part was a rule can have none.
 const noMoneyPart = (p) => p.money.part === 0 && p.money.installments.length === 0 && p.money.paid === 0;
 
-export function paidSection(opened, entries, reports, env) {
+export function paidSection(opened, entries, reports, env, listed = 0) {
   if (!opened.inForce) return html`<section id="paid"><h2>${t('paid_title')}</h2><p>${say(t, 'paid_not_in_force')}</p></section>`;
-  const p = paidAndOwed({ version: opened.inForce, entries: liveEntries(entries), reports });
+  const p = paidAndOwed({ version: opened.inForce, entries: liveEntries(entries), reports, listed });
   const m = (c) => formatMoney(c, env);
   return html`<section id="paid">
     <h2>${t('paid_title')}</h2>
@@ -194,6 +194,7 @@ export async function agreementPage(ctx, opened, {
   const waiting = waitingVersion(opened, versions);
   const entries = await entriesOf(db, opened);
   const reports = await reportsOf(db, opened);
+  const listed = await listedUnitsOf(db, opened);
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const inForce = opened.inForce ? versions.find((v) => v.id === opened.inForce.id) : null;
   const id = opened.agreement.id;
@@ -207,7 +208,7 @@ export async function agreementPage(ctx, opened, {
         ${readOnly ? '' : html`<a href="/agreements/${id}/original">${say(t, 'outside_download')}</a>`}</p>` : ''}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
-      ${paidSection(opened, entries, reports, env)}
+      ${paidSection(opened, entries, reports, env, listed)}
       ${readOnly ? '' : nextStep(ctx, opened, waiting)}
       ${readOnly ? '' : pagesNav(opened, 'agreement')}
 
@@ -314,6 +315,7 @@ export async function paymentsPage(ctx, opened, {
   const { db, env } = ctx;
   const entries = await entriesOf(db, opened);
   const reports = await reportsOf(db, opened);
+  const listed = await listedUnitsOf(db, opened);
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const version = opened.inForce;
   const id = opened.agreement.id;
@@ -328,7 +330,7 @@ export async function paymentsPage(ctx, opened, {
       ${pagesNav(opened, 'payments')}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       <p>${say(t, 'payments_intro')}</p>
-      ${paidSection(opened, entries, reports, env)}
+      ${paidSection(opened, entries, reports, env, listed)}
       <section id="entries">
         ${lines.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${lines}</ul>`}
         ${lines.length ? html`<p><small>${say(t, 'remove_note')}</small></p>` : ''}

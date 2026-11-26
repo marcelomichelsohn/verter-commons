@@ -51,7 +51,9 @@ describe('paid so far and still owed', () => {
     const p = paidAndOwed({ version: VERSION, entries });
     expect(p.share).toEqual({ paid: 47000, cap: 520000, left: 473000 });
     // 66 - 3 - 2 - 4 = 57 left.
-    expect(p.goods).toEqual({ unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 4, left: 57 });
+    expect(p.goods).toEqual({ unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 4, listed: 0, left: 57 });
+    // 10 of them sitting in open listings leave 47.
+    expect(paidAndOwed({ version: VERSION, entries, listed: 10 }).goods.left).toBe(47);
     expect(p.fees).toEqual({ paid: 13800 });
   });
 

@@ -3,6 +3,7 @@
 // people's pages run the same arithmetic on the same records and see the same numbers.
 import { assertCents } from './cents.js';
 import { revenueShare } from './revenue-share.js';
+import { unitCount } from './units.js';
 
 const sumOf = (entries, kind, field) => entries
   .filter((e) => e.kind === kind)
@@ -81,7 +82,8 @@ export function sharesByMonth({ version, reports, entries }) {
 //   version  the version in force
 //   entries  [{ kind, amount, units, on_date }]
 //   reports  as for sharesByMonth (needed to count the months above the baseline)
-export function paidAndOwed({ version, entries, reports = [] }) {
+//   listed   units sitting in open marketplace listings (listedUnitsOf in agreements/read.js)
+export function paidAndOwed({ version, entries, reports = [], listed = 0 }) {
   for (const e of entries) {
     if (e.amount != null) assertCents(e.amount, 'entry amount');
   }
@@ -111,13 +113,9 @@ export function paidAndOwed({ version, entries, reports = [] }) {
 
   let goods = null;
   if (hasGoods(version)) {
-    const used = sumOf(entries, 'unit used', 'units');
-    const given = sumOf(entries, 'unit given', 'units');
-    const sold = sumOf(entries, 'sale', 'units');
-    // A later version can lower the number of units below what already moved; the page
-    // then shows none left rather than a negative count.
-    const left = Math.max(0, version.goods_units - used - given - sold);
-    goods = { unit: version.goods_unit, agreed: version.goods_units, used, given, sold, left };
+    // The one count of units (money/units.js), the same one every form checks against.
+    const { over, ...count } = unitCount(version.goods_units, entries, listed);
+    goods = { unit: version.goods_unit, ...count };
   }
 
   return { money, share, goods, fees: { paid: sumOf(entries, 'fee', 'amount') } };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { unitsLeft, amountToUnits } from '../../src/money/units.js';
+import { unitCount, unitsLeft, amountToUnits } from '../../src/money/units.js';
 
 describe('units', () => {
   it('subtracts units sold, used and given; other entries do not touch units', () => {
@@ -13,8 +13,20 @@ describe('units', () => {
     expect(unitsLeft(66, entries)).toBe(56);
   });
 
-  it('refuses to move more units than the agreement holds', () => {
-    expect(() => unitsLeft(6, [{ kind: 'sale', units: 7 }])).toThrow(RangeError);
+  it('units in open listings count against what is left', () => {
+    const entries = [{ kind: 'sale', units: 5 }, { kind: 'unit used', units: 2 }];
+    expect(unitCount(66, entries, 10)).toEqual({ agreed: 66, sold: 5, used: 2, given: 0, listed: 10, left: 49, over: 0 });
+    expect(unitsLeft(66, entries, 10)).toBe(49);
+  });
+
+  it('when a later version holds fewer units than already moved, none are left and it says by how many', () => {
+    expect(unitCount(6, [{ kind: 'sale', units: 7 }])).toMatchObject({ left: 0, over: 1 });
+    expect(unitCount(10, [{ kind: 'unit given', units: 8 }], 5)).toMatchObject({ left: 0, over: 3 });
+  });
+
+  it('refuses a count that is not a whole number', () => {
+    expect(() => unitCount(6, [{ kind: 'sale', units: 1.5 }])).toThrow(TypeError);
+    expect(() => unitCount(6, [], -1)).toThrow(TypeError);
   });
 
   it('turns an amount into whole units, rounding down; the rest stays in revenue share', () => {
