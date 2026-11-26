@@ -47,7 +47,7 @@ function agreementFile(opened, { versions, entries, reports, originalName }) {
     const f = byKey.get(key) ?? { label: key, kind: 'text' };
     return [f.label, { [t('key_from')]: plainValue(f, from), [t('key_to')]: plainValue(f, to) }];
   })) : null);
-  const amount = (cents) => formatAmount(cents);
+  const amount = (cents) => (cents == null ? null : formatAmount(cents));
 
   return {
     [t('key_number')]: opened.agreement.id,

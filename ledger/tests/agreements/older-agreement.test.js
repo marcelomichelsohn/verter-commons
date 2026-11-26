@@ -92,7 +92,7 @@ describe('signed outside the system before those rules', () => {
     // signing a month back so October can be reported.
     await env.DB.prepare("UPDATE agreement SET signed_on = '2026-10-14' WHERE id = ?").bind(id).run();
     const res = await p.client.post(`/agreements/${id}/reports`, {
-      period: '2026-10', revenue: '13,300.00', costs: '2,000.00', taxes: '500.00', net_profit: '1,000.00',
+      period: '2026-10', figure: '13,300.00',
     });
     expect(res.status).toBe(303);
     const reports = section(await (await p.provider.get(`/agreements/${id}/reports`)).text(), 'reports');

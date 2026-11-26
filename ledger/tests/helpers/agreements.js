@@ -109,7 +109,7 @@ export async function agreementWithEverything(parties) {
   await sign(parties.provider, id);
   await sign(parties.client, id);
   await parties.client.post(`/agreements/${id}/payments`, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
-  await parties.client.post(`/agreements/${id}/reports`, { period: '2026-10', revenue: '13,300.00', costs: '4,100.00', taxes: '900.00', net_profit: '8,300.00' });
+  await parties.client.post(`/agreements/${id}/reports`, { period: '2026-10', figure: '13,300.00' });
   await parties.provider.post(`/agreements/${id}/change`, termsForm({ goods_units: '70' }));
   return id;
 }

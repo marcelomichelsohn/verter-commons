@@ -1,4 +1,5 @@
-// Results: the month's report on an agreement with a revenue share, on its own page.
+// Results: the month's report on an agreement with a revenue share, on its own page. It
+// has one figure, the one the share is calculated on (revenue or net profit).
 // Only the person the agreement names sends it; a month sent again keeps the earlier
 // figures (report_earlier). The share each month comes to is shown with each report
 // (src/agreements/reports.js).
@@ -7,7 +8,7 @@ import { notFound, redirect } from '../pages/layout.js';
 import { readForm } from '../pages/form.js';
 import { parseMoney, parseSignedMoney, parseMonth, formatMonth, today } from '../pages/format.js';
 import { forParty } from '../agreements/read.js';
-import { reportsPage, canSendReport, REPORT_FIGURES } from '../agreements/reports.js';
+import { reportsPage, canSendReport, figureColumn } from '../agreements/reports.js';
 import { hasRevenueShare } from '../money/paid-and-owed.js';
 
 const t = words('results');
@@ -26,12 +27,11 @@ async function sendReport(ctx, opened) {
   const firstMonth = (opened.agreement.signed_on ?? '').slice(0, 7);
   if (firstMonth && period < firstMonth) return refuse('error_month_before', { month: formatMonth(firstMonth) });
 
-  const figures = {};
-  for (const k of REPORT_FIGURES) {
-    // Net profit can be below zero; the other figures can't.
-    figures[k] = k === 'net_profit' ? parseSignedMoney(values[k]) : parseMoney(values[k]);
-    if (figures[k] === null) return refuse('error_amount', { label: t(`${k}_label`) });
-  }
+  // One figure: the one the share is calculated on. Net profit can be below zero.
+  const column = figureColumn(opened.inForce);
+  const figure = column === 'net_profit' ? parseSignedMoney(values.figure) : parseMoney(values.figure);
+  if (figure === null) return refuse('error_amount', { label: t(`${column}_label`) });
+  const figures = { revenue: null, costs: null, taxes: null, net_profit: null, [column]: figure };
 
   const id = opened.agreement.id;
   const earlier = await ctx.db.prepare('SELECT * FROM report WHERE agreement_id = ? AND period = ?').bind(id, period).first();

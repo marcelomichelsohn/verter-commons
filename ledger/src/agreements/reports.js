@@ -14,8 +14,8 @@ import { pagesNav } from './page.js';
 const t = words('results');
 const ta = words('agreements');
 
-const REPORT_FIGURES = ['revenue', 'costs', 'taxes', 'net_profit'];
-export { REPORT_FIGURES };
+// The column a report's one figure goes in: the one the agreement's share is calculated on.
+export const figureColumn = (version) => ((version.share_counted_on ?? 'revenue') === 'net profit' ? 'net_profit' : 'revenue');
 
 // Who sends the report on this version: 'provider' or 'client'. An agreement signed
 // before the line existed has no answer, and then either of the two can.
@@ -43,10 +43,11 @@ function shareLine(version, s, env) {
   });
 }
 
-const figuresOf = (r, env) => ({
-  revenue: formatMoney(r.revenue, env), costs: formatMoney(r.costs, env),
-  taxes: formatMoney(r.taxes, env), net_profit: formatMoney(r.net_profit, env),
-});
+// The report's figure, in the words of the agreement ("revenue" or "net profit").
+const figureOf = (version, r, env) => {
+  const column = figureColumn(version);
+  return { counted_on: version.share_counted_on ?? 'revenue', figure: r[column] == null ? '' : formatMoney(r[column], env) };
+};
 
 // The reports, newest first, each with its share and the figures it replaced.
 export function reportsList(ctx, opened, { reports, entries, earlier, people }) {
@@ -57,11 +58,10 @@ export function reportsList(ctx, opened, { reports, entries, earlier, people }) 
   if (list.length === 0) return html`<p>${say(t, 'reports_none')}</p>`;
   return list.map((r) => html`<article>
     <h3>${formatMonth(r.period)}</h3>
-    <p>${say(t, 'report_figures', figuresOf(r, env))}</p>
     <p>${shareLine(version, shares.get(r.period), env)}</p>
     <p><small>${say(t, 'report_sent_by', { name: name(people[r.uploaded_by]), date: formatDate(r.uploaded_at, env) })}</small></p>
     ${(earlier[r.id] ?? []).map((e) => html`<p><small><del>${say(t, 'report_earlier', {
-      ...figuresOf(e, env), name: name(people[e.uploaded_by]), date: formatDate(e.uploaded_at, env),
+      ...figureOf(version, e, env), name: name(people[e.uploaded_by]), date: formatDate(e.uploaded_at, env),
     })}</del></small></p>`)}
   </article>`);
 }
@@ -96,9 +96,11 @@ export async function reportsPage(ctx, opened, { error = null, values = {}, stat
           button: t('report_button'),
           fields: [
             field({ name: 'period', type: 'month', label: t('report_period_label'), value: values.period, help: t('report_period_help') }),
-            ...REPORT_FIGURES.map((k) => field({
-              name: k, label: t(`${k}_label`), value: values[k], help: k === 'net_profit' ? t('net_profit_help') : null, inputmode: 'decimal',
-            })),
+            field({
+              name: 'figure', label: t(`${figureColumn(version)}_label`), value: values.figure,
+              help: `${t('report_figure_help', { counted_on: version.share_counted_on ?? 'revenue' })}${figureColumn(version) === 'net_profit' ? ` ${t('report_loss_help')}` : ''}`,
+              inputmode: 'decimal',
+            }),
           ],
         })}</section>` : html`<p>${say(t, 'report_not_yours', { name: name(sender) })}</p>`}`,
   });

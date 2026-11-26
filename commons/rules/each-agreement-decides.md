@@ -33,7 +33,7 @@ What is left is the price minus the part paid in money. When nothing is left, th
 
 ## The monthly report
 - **Who sends the report** (`report_by`, choice: the client | the provider, with a revenue share): the client, or the provider when the provider keeps the client's books; then the client only reads it. Example: the provider. in force since: 2026-11-26
-- **The day the report is due** (`report_day`, day of the month, with a revenue share): by this day each month, last month's report is sent: revenue, costs, taxes, net profit. Example: the 10th. in force since: 2026-11-24
+- **The day the report is due** (`report_day`, day of the month, with a revenue share): by this day each month, last month's report is sent. It has one figure, the one the share is worked out from: the month's revenue or its net profit, whichever this agreement chose. Example: the 10th. in force since: 2026-11-26
 
 ## Running costs
 The client pays the costs of running what the provider builds (websites, AI plans, apps) directly. An agreement signed before 23 November 2026 can have a monthly fee for them instead:

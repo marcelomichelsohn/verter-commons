@@ -14,9 +14,8 @@ const shareLine = (vars) => shown(r, 'report_share', {
   counted_on: 'revenue', baseline: 'R$ 11,300.00', percent: 20, ...vars,
 });
 
-const sendReport = (b, id, period, revenue, netProfit = '1,000.00') => b.post(`/agreements/${id}/reports`, {
-  period, revenue, costs: '2,000.00', taxes: '500.00', net_profit: netProfit,
-});
+// The report has one figure: revenue, or net profit when the agreement counts the share on it.
+const sendReport = (b, id, period, figure) => b.post(`/agreements/${id}/reports`, { period, figure });
 const reportsOf = async (b, id) => section(await (await b.get(`/agreements/${id}/reports`)).text(), 'reports');
 // Reports are for months that are over, from the month of signing on: the made-up
 // agreements here are moved back to have been signed in August.
@@ -68,7 +67,7 @@ describe('monthly reports and the share', () => {
     expect(html).toContain(shareLine({ figure: 'R$ 12,300.00', share: 'R$ 200.00', due: '15 Nov 2026' }));
     expect(html).toContain('<del>');
     expect(html).toContain(shown(r, 'report_earlier', {
-      revenue: 'R$ 13,300.00', costs: 'R$ 2,000.00', taxes: 'R$ 500.00', net_profit: 'R$ 1,000.00',
+      counted_on: 'revenue', figure: 'R$ 13,300.00',
       name: 'Vostra', date: formatDate(today(env), env),
     }));
   });
@@ -103,10 +102,20 @@ describe('monthly reports and the share', () => {
     expect(await res.text()).toContain(escapeHtml(r('report_needs_share')));
   });
 
-  it('net profit can be below zero', async () => {
-    expect((await sendReport(p.client, id, '2026-08', '9,000.00', '-800.00')).status).toBe(303);
-    const row = await env.DB.prepare("SELECT net_profit FROM report WHERE agreement_id = ? AND period = '2026-08'").bind(id).first();
-    expect(row.net_profit).toBe(-80000);
+  it('the report has one figure: revenue here, and nothing else is stored', async () => {
+    const row = await env.DB.prepare("SELECT revenue, costs, taxes, net_profit FROM report WHERE agreement_id = ? AND period = '2026-09'").bind(id).first();
+    expect(row).toEqual({ revenue: 1130000, costs: null, taxes: null, net_profit: null });
+    const page = await (await p.client.get(`/agreements/${id}/reports`)).text();
+    expect(page).toContain('name="figure"');
+    expect(page).not.toContain('name="costs"');
+  });
+
+  it('on an agreement counted on net profit, the figure is net profit and can be below zero', async () => {
+    const netId = await inForceSince({ share_counted_on: 'net profit' });
+    expect((await sendReport(p.client, netId, '2026-08', '-800.00')).status).toBe(303);
+    const row = await env.DB.prepare("SELECT revenue, net_profit FROM report WHERE agreement_id = ? AND period = '2026-08'").bind(netId).first();
+    expect(row).toEqual({ revenue: null, net_profit: -80000 });
+    expect(await (await p.client.get(`/agreements/${netId}/reports`)).text()).toContain(escapeHtml(r('report_loss_help')));
   });
 });
 
@@ -138,7 +147,7 @@ describe('across months', () => {
 
   it('net profit as the basis', async () => {
     const id = await inForceSince({ share_counted_on: 'net profit' });
-    await sendReport(p.client, id, '2026-10', '99,000.00', '12,400.00');
+    await sendReport(p.client, id, '2026-10', '12,400.00');
     // (12,400.00 - 11,300.00) x 20% = 220.00.
     expect(await reportsOf(p.client, id)).toContain(shareLine({
       counted_on: 'net profit', figure: 'R$ 12,400.00', share: 'R$ 220.00', due: '15 Nov 2026',
