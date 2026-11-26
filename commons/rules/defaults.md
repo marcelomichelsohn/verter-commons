@@ -2,7 +2,7 @@
 
 These apply unless an agreement says otherwise. Where a default fills a field of the agreement form, the field's key and value come at the end of the line, before the date.
 
-- The people who use each ledger can change these defaults together. Anyone can propose a change, and it goes through unless someone shows it would leave a person less able to feel, think, act and desire. in force since: 13/11/2026
+- The people who use each ledger can change these defaults together. Anyone can propose a change, and it goes through unless someone shows it would leave a person less able to feel, think, act and desire. in force since: 21/11/2026
 - The part paid in money is 20% of the price. (`money_part` = 20% of `price`) in force since: 21/11/2026
 - The revenue share is at least 20% of what comes in above the baseline. (`share_percent` = 20) in force since: 13/11/2026
 - The share is calculated on revenue. (`share_counted_on` = revenue) in force since: 25/11/2026
