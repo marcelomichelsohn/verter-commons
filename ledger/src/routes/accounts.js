@@ -164,6 +164,13 @@ async function signOut(ctx) {
 
 // ---------- your own page ----------
 
+// Someone only in the marketplace has no agreements: their page doesn't show doors to them.
+const inAgreements = (p) => p.is_provider === 1 || p.is_client === 1;
+
+// The ledger's front door, vertercommons.org/ledger: signed out goes to sign in (the router
+// does that), signed in goes to your own page. B4 sends marketplace-only people to /market.
+const ledgerDoor = () => redirect('/me');
+
 async function me(ctx) {
   const p = ctx.person;
   const roles = [
@@ -193,8 +200,8 @@ async function me(ctx) {
       ${roles ? html`<p>${say(t, 'me_roles', { roles })}</p>` : ''}
       <p>${inviter ? say(t, 'me_let_in_by', { name: name(inviter) }) : say(t, 'me_signed_up_alone')}</p>
       ${p.is_admin === 1 ? html`<p>${say(t, 'me_admin')} <a href="/admin">${say(t, 'me_admin_link')}</a></p>` : ''}
-      <p><a href="/agreements">${say(t, 'me_agreements_link')}</a></p>
-      ${downloadLink()}
+      ${inAgreements(p) ? html`<p><a href="/agreements">${say(t, 'me_agreements_link')}</a></p>
+        ${downloadLink()}` : ''}
       ${p.is_provider === 1 ? '' : html`<p>${say(t, 'me_become_provider_text')}</p>
         ${form({ action: '/me/provider', button: t('me_become_provider_button') })}`}
       ${invitations}
@@ -217,6 +224,7 @@ export const routes = [
   { method: 'GET', path: '/sign-in/link', handler: linkLanding },
   { method: 'POST', path: '/sign-in/link', handler: useLink },
   { method: 'POST', path: '/sign-out', handler: signOut },
+  { method: 'GET', path: '/ledger', handler: ledgerDoor, signedIn: true },
   { method: 'GET', path: '/me', handler: me, signedIn: true },
   { method: 'POST', path: '/me/provider', handler: becomeProvider, signedIn: true },
 ];

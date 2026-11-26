@@ -87,3 +87,36 @@ describe('the words files', () => {
     expect(alphaWarning().short).toMatch(/^This is an alpha test/);
   });
 });
+
+describe('the ledger\'s front door and who sees the agreement links', () => {
+  let db, env, dispose, log;
+  beforeAll(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
+  afterAll(async () => { log.stop(); await dispose(); });
+
+  it('/ledger sends a signed-out visitor to sign in, and a signed-in person to their page', async () => {
+    const out = await browser(env).get('/ledger');
+    expect(out.status).toBe(303);
+    expect(out.headers.get('Location')).toMatch(/^\/sign-in/);
+    const b = await signUpAndIn(env, log, { email: 'door@example.test' });
+    const res = await b.get('/ledger');
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/me');
+  });
+
+  it('a provider or a client sees the agreement links; someone only in the marketplace does not', async () => {
+    const t = words('accounts');
+    const linkText = t('me_agreements_link');
+    for (const [fields, shows] of [
+      [{ first_name: 'Vostra', is_provider: 1 }, true],
+      [{ first_name: 'Quillon', is_client: 1 }, true],
+      [{ first_name: 'Marrow', is_market: 1 }, false],
+    ]) {
+      const id = await person(db, fields);
+      const b = browser(env);
+      b.cookie = await sessionFor(db, id);
+      const html = await (await b.get('/me')).text();
+      expect(html.includes('href="/agreements"'), fields.first_name).toBe(shows);
+      expect(html.includes(linkText), fields.first_name).toBe(shows);
+    }
+  });
+});
