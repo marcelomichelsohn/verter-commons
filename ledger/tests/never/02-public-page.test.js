@@ -4,7 +4,7 @@ import { seedAgreement, insert } from '../helpers/fixtures.js';
 import { assertPublicSafe } from '../../src/guards/public-page.js';
 import { totals } from '../../src/money/totals.js';
 
-describe('must-never 2: the homepage shows only first names and totals', () => {
+describe('must-never 2: the homepage shows only first names, connections and totals', () => {
   let db, dispose, payload;
   beforeAll(async () => {
     ({ db, dispose } = await freshDb());

@@ -45,7 +45,7 @@ export const FIELD_KINDS = new Set([
   'text', 'money', 'installments', 'percent', 'choice', 'number', 'day of the month', 'date',
 ]);
 
-const DATE_TAIL = /\s*in force since: (\d{2})\/(\d{2})\/(\d{4})$/;
+const DATE_TAIL = /\s*in force since: (\d{4})-(\d{2})-(\d{2})$/;
 const LIST_ITEM = /^\s*(?:- |\d+\. )/;
 
 export class CommonsParseError extends Error {
@@ -55,18 +55,18 @@ export class CommonsParseError extends Error {
   }
 }
 
-function isoDate(dd, mm, yyyy, file, lineNo) {
+function isoDate(yyyy, mm, dd, file, lineNo) {
   const d = new Date(Date.UTC(+yyyy, +mm - 1, +dd));
   if (d.getUTCFullYear() !== +yyyy || d.getUTCMonth() !== +mm - 1 || d.getUTCDate() !== +dd) {
-    throw new CommonsParseError(file, lineNo, `not a real date: ${dd}/${mm}/${yyyy}`);
+    throw new CommonsParseError(file, lineNo, `not a real date: ${yyyy}-${mm}-${dd}`);
   }
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// Splits "text in force since: dd/mm/yyyy" into the text and an ISO date, or null.
+// Splits "text in force since: yyyy-mm-dd" into the text and the date, or null.
 function splitDate(line, file, lineNo) {
   if (line.includes('in force since') && !DATE_TAIL.test(line)) {
-    throw new CommonsParseError(file, lineNo, '"in force since" must end the line as dd/mm/yyyy');
+    throw new CommonsParseError(file, lineNo, '"in force since" must end the line as yyyy-mm-dd');
   }
   const m = line.match(DATE_TAIL);
   if (!m) return null;

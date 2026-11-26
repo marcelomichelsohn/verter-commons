@@ -10,5 +10,5 @@ Read this before you write any file in this folder.
 - **Say only what exists.** A page, a payment or a protection is described once it works. What is planned goes in `rules/not-decided.md`, or is left out.
 - **Examples are made up,** and say so. No real person's agreement is ever an example.
 - **A count that will age stays out.** Write "the rules", not a number of rules.
-- **Every line that sets a rule ends with the date it came into force:** `in force since: dd/mm/yyyy`.
+- **Every line that sets a rule ends with the date it came into force:** `in force since: yyyy-mm-dd`.
 - **Read it aloud.** If nobody would say it that way, write it again.

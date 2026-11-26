@@ -1,6 +1,6 @@
 // Rules as people read them: a rule's text without the parts meant for the system (a
-// field's key and kind, a default's hint), and its date with the month by name, since
-// 05/11/2026 reads as May 11 in some countries. Built from the parsed rules in
+// field's key and kind, a default's hint), and its date with the month by name, the way
+// every page shows a date. Built from the parsed rules in
 // src/commons.js, never by rewriting the file's text.
 import { ruleFileBlocks, words } from '../commons.js';
 import { html, raw } from './html.js';

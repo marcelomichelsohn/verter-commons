@@ -47,21 +47,21 @@ describe('a broken commons file fails loudly', () => {
     expect(() => parseFields('- **Price** (`price`, money): what it costs.')).toThrow(/date/);
   });
   it('a field line it can not read', () => {
-    expect(() => parseFields('- Price is money. in force since: 01/12/2026')).toThrow(/not a field line/);
+    expect(() => parseFields('- Price is money. in force since: 2026-12-01')).toThrow(/not a field line/);
   });
   it('an unknown kind', () => {
-    expect(() => parseFields('- **Price** (`price`, colour): x. in force since: 01/12/2026')).toThrow(/unknown kind/);
+    expect(() => parseFields('- **Price** (`price`, colour): x. in force since: 2026-12-01')).toThrow(/unknown kind/);
   });
   it('a rule line without a date in a file where every item is a rule', () => {
     expect(() => parseRules('hard-lines.md', '- No one owns the ledger.')).toThrow(/date/);
     expect(() => parseDefaults('- The share is counted on revenue.')).toThrow(/date/);
   });
   it('a date that is not real or not at the end', () => {
-    expect(() => parseRules('hard-lines.md', '- A rule. in force since: 31/02/2026')).toThrow(/real date/);
-    expect(() => parseRules('hard-lines.md', '- A rule. in force since: 2026-11-13')).toThrow(/dd\/mm\/yyyy/);
+    expect(() => parseRules('hard-lines.md', '- A rule. in force since: 2026-02-31')).toThrow(/real date/);
+    expect(() => parseRules('hard-lines.md', '- A rule. in force since: 13/11/2026')).toThrow(/yyyy-mm-dd/);
   });
   it('must-nevers out of order', () => {
-    expect(() => parseNeverHappens('1. A. in force since: 01/12/2026\n3. B. in force since: 01/12/2026')).toThrow(/expected number 2/);
+    expect(() => parseNeverHappens('1. A. in force since: 2026-12-01\n3. B. in force since: 2026-12-01')).toThrow(/expected number 2/);
   });
 });
 

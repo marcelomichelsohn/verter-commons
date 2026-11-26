@@ -41,7 +41,7 @@ The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a compu
 - Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes, taken from every module registered in `src/routes/index.js` (tests/agreements/outsiders.test.js), with a .wrong case.
 - The terms: a person who has not accepted them, or accepted an older version, is sent to /terms on every route (tests/accounts/terms-walk.test.js, tests/never/07-*).
 - Invitations expire (tests/accounts/invitations.test.js); the print switch for sign-in links prints nothing on a host that is not this computer (tests/never/11-*).
-- The homepage shows rules without a dd/mm/yyyy date or a field key (tests/pages/home-rules.test.js).
+- The homepage shows each rule with its date by month name and without a field key (tests/pages/home-rules.test.js).
 - The admin's page (tests/admin/): only the admin reaches it; the list shows nothing from inside an agreement; a GET opens nothing; each POST writes one opening before the details, both people see it, and the original is never offered; a .wrong case for a read path that skips the opening.
 - The download (tests/download/): only your own agreements, no last name, no email, and no opening written.
 - The signing day is the ledger's local day (tests/agreements/signing-day.test.js).

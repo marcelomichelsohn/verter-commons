@@ -22,7 +22,7 @@ describe('the homepage shows the rules for people', () => {
     expect(shown.has('defaults.md')).toBe(true);
   });
 
-  it('has no dd/mm/yyyy date', () => {
+  it('has no rule date written the way the files write it', () => {
     expect(html).not.toMatch(/\d{2}\/\d{2}\/\d{4}/);
     expect(html).not.toContain('in force since:');
   });

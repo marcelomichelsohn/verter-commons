@@ -19,7 +19,7 @@ The single source of what Verter Commons allows, forbids and says. The pages rea
 | voice.md | how the commons speaks | anyone writing a file here |
 
 ## Rules for writing here
-- Every line that sets a rule ends with `in force since: dd/mm/yyyy`.
+- Every line that sets a rule ends with `in force since: yyyy-mm-dd`.
 - In rules/each-agreement-decides.md a field's line carries its key and kind in parentheses after the label, and in rules/defaults.md a line that fills a field carries the key and the value in parentheses before the date. The system reads those parts; the pages don't show them.
 - The commons calls the reader "you" and never says "I". Use few, common words, and state the limit in the same sentence as the promise. More in voice.md.
 - Examples are made up.
