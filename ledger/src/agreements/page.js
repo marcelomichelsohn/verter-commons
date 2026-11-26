@@ -266,15 +266,39 @@ function entryLines(opened, entries, people, env, canCorrect) {
   });
 }
 
+// A payment has an amount and no units; units used or given have units and no amount.
+// The script shows only the field that fits the kind chosen; without it both show, and
+// the server reads only the one that fits (readEntry).
 function entryFields(version, values) {
+  const isUnits = UNIT_KINDS.has(values.kind);
+  const isMoney = values.kind && !isUnits;
   return [
     field({
       name: 'kind', type: 'radio', label: t('entry_kind_label'), value: values.kind,
       options: kindsFor(version).map((k) => ({ value: k, label: kindWord(k) })),
     }),
-    field({ name: 'amount', label: t('entry_amount_label'), value: values.amount, help: t('entry_amount_help'), required: false, inputmode: 'decimal' }),
-    field({ name: 'units', label: t('entry_units_label'), value: values.units, help: t('entry_units_help'), required: false, inputmode: 'numeric' }),
+    html`<span data-entry="amount"${isUnits ? html` hidden` : ''}>${field({
+      name: 'amount', label: t('entry_amount_label'), value: isUnits ? '' : values.amount, help: t('entry_amount_help'), required: false, inputmode: 'decimal',
+    })}</span>`,
+    html`<span data-entry="units"${isMoney ? html` hidden` : ''}>${field({
+      name: 'units', label: t('entry_units_label'), value: isMoney ? '' : values.units, help: t('entry_units_help'), required: false, inputmode: 'numeric',
+    })}</span>`,
     field({ name: 'on_date', type: 'date', label: t('entry_date_label'), value: values.on_date }),
+    raw(`<script>
+(() => {
+  const f = document.currentScript.closest('form');
+  const units = ${JSON.stringify([...UNIT_KINDS])};
+  const show = () => {
+    const k = f.querySelector('[name=kind]:checked');
+    const u = k && units.includes(k.value);
+    f.querySelector('[data-entry=amount]').hidden = !k || u;
+    f.querySelector('[data-entry=units]').hidden = !k || !u;
+    if (k) (u ? f.elements.amount : f.elements.units).value = '';
+  };
+  f.addEventListener('change', (e) => { if (e.target.name === 'kind') show(); });
+  show();
+})();
+</script>`),
   ];
 }
 

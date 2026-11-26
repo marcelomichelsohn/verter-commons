@@ -113,6 +113,16 @@ describe('payments and units', () => {
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM entry WHERE agreement_id = ? AND (id = ? OR corrects_id IS NOT NULL)').bind(id, first.id).first()).toEqual({ n: 3 });
   });
 
+  it('a payment keeps only its amount, and units keep only their number', async () => {
+    const html = await paymentsHtml(p.client);
+    expect(html).toMatch(/data-entry="amount"[\s\S]*name="amount"/);
+    expect(html).toMatch(/data-entry="units"[\s\S]*name="units"/);
+    // Whatever was typed in the other field is not stored.
+    expect((await entry(p.client, { kind: 'revenue-share payment', amount: '50.00', units: '3', on_date: day })).status).toBe(303);
+    const pay = await env.DB.prepare("SELECT amount, units FROM entry WHERE agreement_id = ? AND kind = 'revenue-share payment'").bind(id).first();
+    expect(pay).toEqual({ amount: 5000, units: null });
+  });
+
   it('there is no route that deletes or edits a line in place', async () => {
     const { routes } = await import('../../src/routes/agreements.js');
     expect(routes.filter((r) => /payments/.test(r.path)).map((r) => `${r.method} ${r.path}`)).toEqual([
