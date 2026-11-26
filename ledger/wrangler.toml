@@ -5,12 +5,16 @@ main = "src/index.js"
 compatibility_date = "2026-11-20"
 send_metrics = false
 
+# The site lives at the commons' own domain (registered 2026-11-26 on this Cloudflare account).
+routes = [{ pattern = "vertercommons.org", custom_domain = true }]
+workers_dev = false
+
 [[d1_databases]]
 binding = "DB"
 database_name = "verter-commons"
-# PLACEHOLDER: replace with the id Cloudflare gives when the real database is created.
-# Local runs (wrangler dev, migrations with --local) never use it.
-database_id = "00000000-0000-0000-0000-000000000000"
+# The live database's id (created 2026-11-26). An id is not a key: it opens nothing without
+# the account's own sign-in. Local runs (wrangler dev, migrations with --local) never use it.
+database_id = "c953c538-a211-4a7b-8c14-a4f0b3380c6f"
 migrations_dir = "schema"
 
 # The originals of agreements signed outside the system. Local runs (wrangler dev,
