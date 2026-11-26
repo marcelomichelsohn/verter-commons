@@ -25,5 +25,6 @@ The three conditions of the commons.
 - No agreement changes without both people signing, and every new version shows what changed from the one before. in force since: 2026-11-23
 - There is no deadline on the total owed in revenue share or in goods and services, so a slow month never puts the client under pressure: in a month at or below the baseline, no share is due. What is owed gets paid as the client's revenue grows, or is switched to another form of payment the two agree on. in force since: 2026-11-13
 - The revenue share runs until the client has paid the revenue share's total, which is worked out from the price. An agreement signed before 26 November 2026 can run it for a set number of months instead. in force since: 2026-11-26
+- The revenue share counts from the first full month after the agreement is signed. An agreement signed before 26 November 2026 starts counting revenue share in the month it was signed. in force since: 2026-11-26
 - When a month's revenue is above the baseline, the share for that month is worked out and the client pays it by the date in the agreement. in force since: 2026-11-23
 - For goods and services, the number of units is fixed at the start and doesn't change if the price goes up. in force since: 2026-11-13

@@ -23,7 +23,7 @@ The monthly report on an agreement with a revenue share, and the share each mont
 - `report_needs_share`: This agreement has no revenue share in force, so there is no monthly report to send.
 - `error_month`: Choose the month.
 - `error_month_future`: That month isn't over yet. Choose last month or an earlier one.
-- `error_month_before`: The agreement was signed in {month}. Choose that month or a later one.
+- `error_month_before`: Revenue share on this agreement counts from {month}. Choose that month or a later one.
 - `report_not_yours`: For this agreement, {name} sends the report.
 - `report_earlier`: Sent earlier by {name} on {date}: {counted_on} of {figure}.
 - `error_amount`: {label}: write an amount like 1,500.00.

@@ -11,6 +11,18 @@ import { forParty } from '../agreements/read.js';
 import { reportsPage, canSendReport, figureColumn } from '../agreements/reports.js';
 import { hasRevenueShare } from '../money/paid-and-owed.js';
 
+// The day the rule on the first month came into force (commons/rules/hard-lines.md).
+const FIRST_FULL_MONTH_SINCE = '2026-11-26';
+
+// The first month a report counts for: 'YYYY-MM', or '' when not signed yet.
+export function firstShareMonth(signedOn) {
+  if (!signedOn) return '';
+  const month = signedOn.slice(0, 7);
+  if (signedOn < FIRST_FULL_MONTH_SINCE) return month;
+  const [y, m] = month.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+
 const t = words('results');
 
 async function sendReport(ctx, opened) {
@@ -23,8 +35,9 @@ async function sendReport(ctx, opened) {
   if (!period) return refuse('error_month');
   // A month's report comes once the month is over.
   if (period >= today(ctx.env).slice(0, 7)) return refuse('error_month_future');
-  // Not for months before the agreement was signed.
-  const firstMonth = (opened.agreement.signed_on ?? '').slice(0, 7);
+  // The share counts from the first full month after signing (hard-lines.md, 26/11/2026);
+  // an agreement signed before that rule counts from the month it was signed.
+  const firstMonth = firstShareMonth(opened.agreement.signed_on);
   if (firstMonth && period < firstMonth) return refuse('error_month_before', { month: formatMonth(firstMonth) });
 
   // One figure: the one the share is calculated on. Net profit can be below zero.
