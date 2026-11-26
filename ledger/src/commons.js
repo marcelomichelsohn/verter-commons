@@ -7,6 +7,17 @@ import neverHappensMd from '../../commons/rules/never-happens.md';
 import hardLinesMd from '../../commons/rules/hard-lines.md';
 import principlesMd from '../../commons/rules/principles.md';
 import notDecidedMd from '../../commons/rules/not-decided.md';
+// The words on the pages, the alpha warning, the terms and the homepage texts.
+import commonPagesMd from '../../commons/pages/common.md';
+import accountsPagesMd from '../../commons/pages/accounts.md';
+import alphaWarningMd from '../../commons/alpha-warning.md';
+import termsOfServiceMd from '../../commons/terms-of-service.md';
+import introMd from '../../commons/homepage/intro.md';
+import drawerAgreementMd from '../../commons/homepage/drawers/how-an-agreement-works.md';
+import drawerMarketplaceMd from '../../commons/homepage/drawers/the-marketplace.md';
+import drawerProvidersMd from '../../commons/homepage/drawers/the-providers.md';
+import drawerRulesMd from '../../commons/homepage/drawers/the-rules.md';
+import drawerNeverMd from '../../commons/homepage/drawers/what-never-happens.md';
 
 // A Worker can't list a folder, so every rules file is imported by name.
 // A test compares this list with the folder, so a new file can't be missed.
@@ -202,3 +213,130 @@ export const neverHappens = () => parsed().neverHappens;
 // Fields that live on the agreement itself rather than on each version.
 export const AGREEMENT_LEVEL_FIELDS = new Set(['signed_outside_on']);
 export const versionFields = () => fields().filter((f) => !AGREEMENT_LEVEL_FIELDS.has(f.key));
+
+// ---------- the words on the pages ----------
+// Every sentence a page shows comes from ../commons/. Page words are lines of the form
+// - `key`: text, one file per area in ../commons/pages/. A missing key throws, so a
+// page can't quietly show an empty space or a key name.
+
+// One entry per file in ../commons/pages/; a test compares this list with the folder.
+export const PAGE_FILES = {
+  'common.md': commonPagesMd,
+  'accounts.md': accountsPagesMd,
+};
+
+// The homepage drawers, in the order of their file names; a test compares this list
+// with the folder.
+export const DRAWER_FILES = {
+  'how-an-agreement-works.md': drawerAgreementMd,
+  'the-marketplace.md': drawerMarketplaceMd,
+  'the-providers.md': drawerProvidersMd,
+  'the-rules.md': drawerRulesMd,
+  'what-never-happens.md': drawerNeverMd,
+};
+
+export class PageWordsError extends Error {
+  constructor(where, why) {
+    super(`commons/${where}: ${why}`);
+    this.name = 'PageWordsError';
+  }
+}
+
+const WORD_LINE = /^- `([a-z0-9_]+)`: (.+)$/;
+
+export function parsePageWords(md, file) {
+  const out = new Map();
+  lines(md).forEach((raw, i) => {
+    if (!raw.startsWith('- ')) return;
+    const m = raw.match(WORD_LINE);
+    if (!m) throw new PageWordsError(`pages/${file} line ${i + 1}`, 'expected - `key`: text');
+    if (out.has(m[1])) throw new PageWordsError(`pages/${file} line ${i + 1}`, `key ${m[1]} appears twice`);
+    out.set(m[1], m[2].trim());
+  });
+  if (out.size === 0) throw new PageWordsError(`pages/${file}`, 'no words found');
+  return out;
+}
+
+const wordsCache = new Map();
+
+// const t = words('accounts');
+// t('check_text', { minutes: 15 })      -> the text with {minutes} filled in
+// t.parts('check_text', vars, each)     -> the pieces, each passed through each(piece, isValue);
+//                                          the pages use it to escape text and values for HTML
+// Both throw when the key is missing or a {placeholder} gets no value.
+export function words(area) {
+  if (!wordsCache.has(area)) {
+    const file = `${area}.md`;
+    if (!(file in PAGE_FILES)) throw new PageWordsError(`pages/${file}`, 'no such words file');
+    const map = parsePageWords(PAGE_FILES[file], file);
+    const parts = (key, vars = {}, each = (v) => String(v)) => {
+      if (!map.has(key)) throw new PageWordsError(`pages/${file}`, `missing key ${key}`);
+      return map.get(key).split(/(\{[a-z_]+\})/).filter((p) => p !== '').map((p) => {
+        const m = p.match(/^\{([a-z_]+)\}$/);
+        if (!m) return each(p, false);
+        if (!(m[1] in vars)) throw new PageWordsError(`pages/${file}`, `${key} needs a value for {${m[1]}}`);
+        return each(vars[m[1]], true);
+      });
+    };
+    const t = (key, vars) => parts(key, vars).join('');
+    t.parts = parts;
+    t.area = area;
+    wordsCache.set(area, t);
+  }
+  return wordsCache.get(area);
+}
+
+// ---------- the alpha warning, the terms and the homepage texts ----------
+
+let textsCache;
+function texts() {
+  if (!textsCache) {
+    textsCache = { alpha: parseAlphaWarning(alphaWarningMd), drawers: parseDrawers() };
+  }
+  return textsCache;
+}
+
+// The file is a heading, a note about where it is shown, the short form, then the list.
+// The short form is the first paragraph after the note.
+export function parseAlphaWarning(md) {
+  const paragraphs = md.replace(/\r\n/g, '\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const heading = paragraphs.find((p) => p.startsWith('# '));
+  const plain = paragraphs.filter((p) => !p.startsWith('#') && !LIST_ITEM.test(p));
+  const list = paragraphs.filter((p) => LIST_ITEM.test(p));
+  if (!heading || plain.length < 2 || list.length === 0) {
+    throw new PageWordsError('alpha-warning.md', 'expected a heading, a note, the short form and a list');
+  }
+  return { heading: heading.slice(2).trim(), short: plain[1], list: list.join('\n') };
+}
+
+function parseDrawers() {
+  return Object.entries(DRAWER_FILES).map(([file, md]) => {
+    const body = [];
+    let title = null;
+    let shows = [];
+    for (const raw of lines(md)) {
+      if (!title && raw.startsWith('# ')) { title = raw.slice(2).trim(); continue; }
+      if (raw.startsWith('Shows:')) {
+        shows = raw.slice('Shows:'.length).split(',').map((s) => s.trim()).filter(Boolean);
+        continue;
+      }
+      body.push(raw);
+    }
+    if (!title) throw new PageWordsError(`homepage/drawers/${file}`, 'no # heading');
+    for (const s of shows) {
+      const name = s.replace(/^rules\//, '');
+      if (!s.startsWith('rules/') || !(name in RULE_FILES)) {
+        throw new PageWordsError(`homepage/drawers/${file}`, `Shows: names ${s}, which is not a rules file`);
+      }
+    }
+    return {
+      file, title, text: body.join('\n').trim(),
+      shows: shows.map((s) => ({ file: s, md: RULE_FILES[s.replace(/^rules\//, '')] })),
+    };
+  });
+}
+
+export const alphaWarning = () => texts().alpha;
+export const termsOfService = () => termsOfServiceMd;
+export const homepageIntro = () => introMd;
+export const drawers = () => texts().drawers;

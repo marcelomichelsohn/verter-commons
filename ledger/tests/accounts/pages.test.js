@@ -1,0 +1,88 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ROUTES } from '../../src/routes/index.js';
+import {
+  PAGE_FILES, DRAWER_FILES, parsePageWords, words, alphaWarning, drawers,
+} from '../../src/commons.js';
+import {
+  setup, browser, captureLog, sessionFor, alphaShortHtml, signUpAndIn,
+} from '../helpers/worker.js';
+import { person } from '../helpers/fixtures.js';
+
+const COMMONS = fileURLToPath(new URL('../../../commons/', import.meta.url));
+const mdIn = (dir) => readdirSync(COMMONS + dir).filter((f) => f.endsWith('.md')).sort();
+
+describe('every page carries the alpha warning\'s short line', () => {
+  let db, env, dispose, log;
+  beforeAll(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
+  afterAll(async () => { log.stop(); await dispose(); });
+
+  it('signed out, signed in, and on the not-found page', async () => {
+    const out = browser(env);
+    const signedIn = await signUpAndIn(env, log, { email: 'plimby@example.test' });
+    const paths = [...new Set(ROUTES.filter((r) => r.method === 'GET').map((r) => r.path)), '/no-such-page'];
+    let pages = 0;
+    for (const b of [out, signedIn]) {
+      for (const path of paths) {
+        const res = await b.get(path);
+        if (res.status === 303) continue; // a redirect has no page
+        expect(res.headers.get('content-type'), path).toContain('text/html');
+        expect(await res.text(), path).toContain(alphaShortHtml());
+        pages += 1;
+      }
+    }
+    expect(pages).toBeGreaterThan(paths.length);
+  });
+
+  it('the not-found page uses the words from commons', async () => {
+    const res = await browser(env).get('/no-such-page');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain(words('common')('not_found_title'));
+  });
+});
+
+describe('the homepage', () => {
+  let env, dispose;
+  beforeAll(async () => ({ env, dispose } = await setup()));
+  afterAll(() => dispose());
+
+  it('shows the intro, the drawers with the rules files they name, and links to sign up and sign in', async () => {
+    const html = await (await browser(env).get('/')).text();
+    expect(html).toContain('<h1>Verter Commons</h1>');
+    for (const d of drawers()) expect(html).toContain(`<summary>${d.title}</summary>`);
+    expect(html).toContain('What never happens');
+    expect(html).toContain('No one other than the two people in an agreement can open it');
+    expect(html).toContain('href="/sign-up"');
+    expect(html).toContain('href="/sign-in"');
+  });
+});
+
+describe('a made-up person is printed with the label', () => {
+  it('on their own page', async () => {
+    const { db, env, dispose } = await setup();
+    const id = await person(db, { first_name: 'Plimby', email: 'plimby@example.test', is_provider: 1, made_up: 1 });
+    const b = browser(env);
+    b.cookie = await sessionFor(db, id);
+    expect(await (await b.get('/me')).text()).toContain('Plimby <span class="made-up-label">made up</span>');
+    await dispose();
+  });
+});
+
+describe('the words files', () => {
+  it('every file in commons/pages/ is registered, and every drawer', () => {
+    expect(Object.keys(PAGE_FILES).sort()).toEqual(mdIn('pages/'));
+    expect(Object.keys(DRAWER_FILES).sort()).toEqual(mdIn('homepage/drawers/'));
+  });
+
+  it('a missing key or a missing value throws', () => {
+    expect(() => words('accounts')('no_such_key')).toThrow(/missing key/);
+    expect(() => words('accounts')('check_text')).toThrow(/needs a value for \{minutes\}/);
+    expect(() => parsePageWords('- key: no backticks', 'x.md')).toThrow(/expected/);
+    expect(() => parsePageWords('- `a`: one\n- `a`: two', 'x.md')).toThrow(/twice/);
+  });
+
+  it('the alpha warning\'s short form is the line after the note', () => {
+    expect(alphaWarning().short).toMatch(/^This is an alpha test/);
+  });
+});

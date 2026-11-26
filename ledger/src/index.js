@@ -1,12 +1,64 @@
-// The Worker. The pages come next; for now it refuses live keys, proves the commons
-// files parse, and answers a plain placeholder.
-import { assertTestMode } from './guards/test-mode.js';
-import { fields, rules, neverHappens, defaults } from './commons.js';
+// The Worker. Every request goes through the same steps, in this order:
+//   1. refuse live keys (assertTestMode), before anything else;
+//   2. read the commons files (parsed once per isolate, then cached);
+//   3. refuse a POST sent from another site;
+//   4. find the signed-in person, if any;
+//   5. send a signed-in person who has not accepted the terms to /terms (requireTerms),
+//      on every path the guard doesn't leave open: no route can skip this;
+//   6. send someone who is not signed in away from a signed-in route;
+//   7. run the route, or show the not-found page.
+// Routes live in src/routes/, one module per area, registered in src/routes/index.js.
+import { assertTestMode, requireTerms, TermsRequired, GuardError } from './guards/index.js';
+import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words } from './commons.js';
+import { createRouter } from './router.js';
+import { ROUTES } from './routes/index.js';
+import { sessionPerson } from './accounts/sessions.js';
+import { html, say } from './pages/html.js';
+import { page, redirect, notFound, errorPage } from './pages/layout.js';
 
+const router = createRouter(ROUTES);
+
+function readCommons() {
+  fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers();
+  words('common'); words('accounts');
+}
+
+// A browser always sends Origin on a form POST; a POST without it, or from another
+// origin, is refused, so no other site can make a signed-in browser post here.
+const sameOrigin = (request, url) => request.headers.get('Origin') === url.origin;
+
+function crossSitePage(ctx) {
+  const common = words('common');
+  return page(ctx, {
+    title: common('cross_site_title'), body: html`<p>${say(common, 'cross_site_text')}</p>`, status: 403,
+  });
+}
+
+async function handle(request, env) {
+  assertTestMode(env);
+  readCommons();
+  const url = new URL(request.url);
+  const ctx = { request, env, url, params: {}, person: null, db: env.DB };
+
+  if (request.method === 'POST' && !sameOrigin(request, url)) return crossSitePage(ctx);
+
+  try {
+    ctx.person = await sessionPerson(env.DB, request);
+    requireTerms(ctx.person, url.pathname);
+    const found = router.match(request.method, url.pathname);
+    if (!found) return notFound(ctx);
+    if (found.route.signedIn && !ctx.person) return redirect('/sign-in');
+    ctx.params = found.params;
+    return await found.route.handler(ctx);
+  } catch (e) {
+    if (e instanceof TermsRequired) return redirect(e.redirectTo);
+    // Only the kind of error and the path: a message could carry a person's data.
+    console.error(e instanceof GuardError ? `${e.name} ${e.rule}` : e?.name, request.method, url.pathname);
+    return errorPage(ctx);
+  }
+}
+
+// Only the default export: the Workers runtime reads named exports as entry points.
 export default {
-  async fetch(request, env) {
-    assertTestMode(env);
-    fields(); defaults(); rules(); neverHappens();
-    return new Response('not built yet\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  },
+  fetch: handle,
 };

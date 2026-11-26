@@ -13,7 +13,8 @@ The single source of what Verter Commons allows, forbids and says. The pages rea
 | rules/defaults.md | apply unless an agreement says otherwise | the agreement form (prefilled) |
 | rules/not-decided.md | open on purpose | the rules drawer |
 | terms-of-service.md · alpha-warning.md | accepted before anything is used; the warning on every page | sign-up; every page |
-| homepage/ | intro + one file per drawer; a line starting with `Shows:` names the rules files the drawer prints | the homepage |
+| homepage/ | intro, the words above the network (network.md) + one file per drawer; a line starting with `Shows:` names the rules files the drawer prints | the homepage |
+| pages/ | the words on each page, one file per area | the pages |
 | costs.md | the cost lines; their sum is the "cost" at the top of every page | every page |
 | voice.md | how the commons speaks | anyone writing a file here |
 

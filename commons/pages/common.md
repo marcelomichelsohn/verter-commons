@@ -1,0 +1,17 @@
+# Words on every page
+
+The words the page frame uses: the name in the browser tab, the links at the top, and the pages shown when something goes wrong. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
+
+- `site_name`: Verter Commons
+- `nav_home`: Home
+- `nav_sign_up`: Sign up as a provider
+- `nav_sign_in`: Sign in
+- `nav_me`: Your page
+- `nav_invite`: Invite someone
+- `nav_sign_out`: Sign out
+- `not_found_title`: Page not found
+- `not_found_text`: There is no page at this address. Check the link, or start again from the homepage.
+- `error_title`: Something went wrong
+- `error_text`: The system could not finish this. Try again in a moment, and if it keeps happening, tell the admin.
+- `cross_site_title`: Form not accepted
+- `cross_site_text`: This form was sent from another site, so it was not accepted. Open the page on this site and send it again.

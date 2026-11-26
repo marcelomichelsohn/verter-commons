@@ -6,7 +6,7 @@ export { paymentPlan, assertStraightToSeller, fivePercentOf } from './straight-t
 export { versionInForce, assertBothSigned } from './both-sign.js';
 export { assertTestMode } from './test-mode.js';
 export { personName, assertMadeUpLabelled, MADE_UP_LABEL } from './made-up-label.js';
-export { requireTerms, TermsRequired } from './terms-first.js';
+export { requireTerms, TermsRequired, isOpenBeforeTerms } from './terms-first.js';
 export { assertNoDisputeMachinery } from './no-disputes.js';
 export { assertLookInsideAllowed } from './look-inside.js';
 export { signInLinkDelivery } from './sign-in-link.js';

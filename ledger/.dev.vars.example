@@ -1,0 +1,10 @@
+# Copy this file to .dev.vars to run the ledger on your own computer (npx wrangler dev).
+# .dev.vars itself is never committed: git ignores it.
+
+# 1 = print sign-in and invitation links in the terminal instead of emailing them.
+# Refused on any host but localhost, so it can't be left on in a deployed ledger.
+LOCAL_PRINT_SIGNIN_LINK=1
+
+# The email of this ledger's admin: that account gets the admin flag when it is made,
+# or at its next sign-in. For a local run, any made-up address, like admin@example.test.
+ADMIN_EMAIL=

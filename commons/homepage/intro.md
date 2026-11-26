@@ -6,4 +6,4 @@ A provider does work for a client. The client pays part in money. The rest can b
 
 It is for people who work for themselves and want long-term working relationships. Nobody owns it.
 
-Below is the network: the people in it, by first name, how they are connected, and the totals of what has moved between them in money and in goods and services. Open a drawer to read more.
+Open a drawer to read more.

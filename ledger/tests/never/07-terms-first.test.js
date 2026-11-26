@@ -9,8 +9,9 @@ describe('must-never 7: nobody uses the platform before accepting the terms', ()
     requireTerms(accepted, '/agreements/7');
   });
 
-  it('a person who has not can still reach sign-in and the terms page', () => {
+  it('a person who has not can still reach sign-in, sign-out and the terms page', () => {
     requireTerms(notYet, '/sign-in');
+    requireTerms(notYet, '/sign-out');
     requireTerms(notYet, '/sign-in/check');
     requireTerms(notYet, '/terms');
   });

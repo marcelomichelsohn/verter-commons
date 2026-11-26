@@ -1,0 +1,81 @@
+# Words on the account pages
+
+Signing up, signing in, the terms, your own page and invitations, and the emails they send. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
+
+## Sign up
+- `sign_up_title`: Sign up as a provider
+- `sign_up_intro`: Anyone can sign up as a provider. Clients and buyers come in when a provider invites them.
+- `first_name_label`: First name
+- `last_name_label`: Last name
+- `last_name_help`: Your last name is never shown on the public homepage.
+- `email_label`: Email
+- `sign_up_button`: Sign up
+- `names_missing`: Fill in your first name and your last name.
+- `email_invalid`: That email address looks incomplete. Check it and try again.
+
+## Sign in
+- `sign_in_title`: Sign in
+- `sign_in_intro`: There is no password. You get a link by email, and it signs you in once.
+- `sign_in_button`: Send me a link
+- `check_title`: Check your email
+- `check_text`: If that email has an account here, a sign-in link is on its way. The link works once, and only for {minutes} minutes.
+- `check_text_local`: This ledger is running on your own computer, so the link is printed where it runs instead of being emailed.
+- `mail_not_set_up`: Email is not set up on this ledger yet, so no link can be sent. The admin has to set it up first.
+- `mail_failed`: The email could not be sent. Try again in a moment.
+- `link_title`: Sign in
+- `link_text`: Press the button to sign in. The link works once, and only for {minutes} minutes after it was sent.
+- `link_button`: Sign in
+- `link_refused_title`: This link doesn't work
+- `link_refused_text`: The link was already used, it ran out of time, or part of it is missing. You can ask for a new one.
+- `link_ask_again`: Ask for a new link
+- `sign_in_email_subject`: Your sign-in link for Verter Commons
+- `sign_in_email_body`: Open this link to sign in: {link}
+- `sign_in_email_limit`: It works once, and only for {minutes} minutes. If you didn't ask for it, you can ignore this email.
+
+## Terms
+- `terms_title`: The alpha warning and the terms of service
+- `terms_intro`: Read both before you go on. You can use the ledger only after you accept them.
+- `terms_button`: I accept the terms
+- `terms_accepted_on`: You accepted these terms on {date}.
+
+## Your page
+- `me_title`: Your page
+- `me_hello`: Signed in as {name}.
+- `me_roles`: You are here as: {roles}.
+- `role_provider`: provider
+- `role_client`: client
+- `role_market`: buyer
+- `me_let_in_by`: You were let in by {name}.
+- `me_signed_up_alone`: You signed up on your own, so no one let you in.
+- `me_admin`: You are this ledger's admin.
+- `me_invitations_title`: Invitations you sent
+- `me_invitations_none`: You haven't sent any invitations.
+- `invitation_line`: {email}, {kind}, sent on {date}: {status}
+- `invitation_accepted`: accepted on {date}
+- `invitation_waiting`: not accepted yet
+- `kind_client`: as your client
+- `kind_marketplace`: to the marketplace
+
+## Invite
+- `invite_title`: Invite someone
+- `invite_intro`: Invite a client to record agreements with you, or invite someone to the marketplace to buy what is offered there. They get a link by email, and it works once.
+- `invite_kind_label`: Invite them
+- `invite_kind_client`: as your client
+- `invite_kind_marketplace`: to the marketplace
+- `invite_button`: Send the invitation
+- `invite_kind_missing`: Choose how you are inviting them.
+- `invite_yourself`: You can't invite yourself.
+- `invite_only_providers`: Only providers can send invitations.
+- `invite_sent`: The invitation to {email} is on its way.
+- `invite_sent_local`: This ledger is running on your own computer, so the invitation link is printed where it runs instead of being emailed.
+- `invitation_title`: You were invited
+- `invitation_text`: {name} invited you {kind}. Fill in your name to join.
+- `invitation_text_existing`: {name} invited you {kind}. You already have an account with this email, so joining adds this to it.
+- `invited_as_client`: to record agreements with them, as their client
+- `invited_to_marketplace`: to the marketplace, to buy the goods and services offered there
+- `invitation_button`: Join
+- `invitation_refused_title`: This invitation doesn't work
+- `invitation_refused_text`: The invitation was already used, or part of the link is missing. Ask the person who invited you to send a new one.
+- `invitation_email_subject`: {name} invited you to Verter Commons
+- `invitation_email_body`: {name} invited you {kind}. Open this link to join: {link}
+- `invitation_email_limit`: The link works once. If you don't know {name}, you can ignore this email.
