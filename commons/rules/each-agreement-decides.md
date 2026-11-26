@@ -36,12 +36,12 @@ An agreement uses the lines it needs: one with no revenue share leaves those lin
 ## The monthly fee
 - **The monthly fee** (`monthly_fee`, money, optional): paid by the client for the cost of running what the provider builds for them. Example: R$ 60. in force since: 13/11/2026
 - **What the fee covers** (`fee_covers`, text, optional): Example: "The shop's software, the AI plan and the web domain." in force since: 13/11/2026
-- **The fee starts** (`fee_from`, date, optional): Example: 01/12/2026. in force since: 13/11/2026
+- **The fee starts** (`fee_from`, date, optional): Example: 1 Dec 2026. in force since: 13/11/2026
 - **The fee ends** (`fee_until`, date, optional): Example: the end date of the agreement. in force since: 13/11/2026
 
 ## The end
 - **Reaching the goal** (`goal`, text, optional): the result that ends the agreement early, and how long the client has to keep it up for it to count. Example: "300 orders a week, on average, for six weeks in a row." in force since: 13/11/2026
-- **The end date** (`end_date`, date): Example: 01/06/2027. in force since: 13/11/2026
+- **The end date** (`end_date`, date): Example: 1 Jun 2027. in force since: 13/11/2026
 - **Ends earlier if** (`ends_earlier_if`, text, optional): anything else that ends the agreement before the end date. Example: "The baker moves to another city." in force since: 25/11/2026
 - **If the business closes** (`if_business_closes`, text): what the two agreed. If they leave it as it is, the default applies. in force since: 19/11/2026
 

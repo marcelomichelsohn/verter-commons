@@ -34,7 +34,7 @@ export function page(ctx, { title, body, status = 200, headers = {} }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · ${common('site_name')}</title>
+<title>${title === common('site_name') ? title : `${title} · ${common('site_name')}`}</title>
 <style>${CSS}</style>
 </head>
 <body>
