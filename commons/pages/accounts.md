@@ -63,7 +63,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 
 ## Invite
 - `invite_title`: Invite someone
-- `invite_intro`: Invite a client to record agreements with you, or invite someone to the marketplace to buy what is offered there. They get a link by email, and it works once, for {days} days.
+- `invite_intro`: Invite a client to record agreements with you, or invite someone to the marketplace to buy what is offered there. They get a link by email, and it works once, and only for {days} days.
 - `invite_kind_label`: Invite them
 - `invite_kind_client`: as your client
 - `invite_kind_marketplace`: to the marketplace

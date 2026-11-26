@@ -17,7 +17,7 @@ Each line gives the field's name, what it means, an example, and the date the fi
 - **If a money installment is late** (`late_money_rule`, text): what the two agreed. If they leave it as it is, the default applies. Example: "1% a month from the due date, or the installment moves into revenue share." in force since: 23/11/2026
 
 ## The part not paid in money
-An agreement uses the lines it needs: one with no revenue share leaves those lines empty, and so does one with no goods or services.
+An agreement fills in only the lines it needs: the revenue share lines stay empty when there is no revenue share, and the goods lines stay empty when there are no goods or services.
 
 - **The percentage added to the part not paid in money** (`added_percent`, percent, optional): for the risk the provider takes by waiting. Example: 20%, so the R$ 6,000 not paid in money became R$ 7,200. in force since: 13/11/2026
 - **The revenue share** (`share_percent`, percent, optional): the minimum share of each month's amount above the baseline. The client can pay more in any month, never less. Example: 20%. in force since: 13/11/2026

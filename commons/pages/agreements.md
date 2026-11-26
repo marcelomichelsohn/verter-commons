@@ -70,7 +70,7 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `paid_title`: Paid so far and still owed
 - `paid_not_in_force`: These numbers are worked out once a version is in force.
 - `paid_money`: The part paid in money: {paid} of {part} paid, {left} left.
-- `paid_money_none`: This agreement has no part paid in money: it was signed before that rule came into force.
+- `paid_money_none`: This agreement has no part paid in money: it was signed before the rule that requires one came into force.
 - `paid_installment`: {amount}, due on {date}: {status}
 - `installment_covered`: covered by the entries
 - `installment_open`: not covered yet

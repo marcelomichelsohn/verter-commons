@@ -10,9 +10,9 @@ The three conditions of the commons.
 
 ## What people see
 - A provider sees the full numbers of their own clients only, never another provider's. A client sees only their own agreement. in force since: 13/11/2026
-- No one outside an agreement sees its money payments or its revenue share on any page, with the one exception in the next line. Only the goods and services put up for sale are seen by others. in force since: 13/11/2026
+- No one outside an agreement sees its money payments or its revenue share on any page, except the admin who opens the agreement (see the next line). Only the goods and services put up for sale are seen by others. in force since: 13/11/2026
 - The admin can open an agreement they are not part of. The system records who opened it and when, and shows that to the two people in it. in force since: 24/11/2026
-- What is put up for sale shows in the marketplace, and everyone in the marketplace sees everything offered there. Everyone who joins agrees up front that what they put up for sale shows there and can be sold to people they never made a deal with. Anyone who doesn't want that should not join. in force since: 19/11/2026
+- What is put up for sale shows in the marketplace, to everyone there. Everyone who joins agrees up front that what they put up for sale shows there and can be sold to people they never made a deal with. Anyone who doesn't want that should not join. in force since: 19/11/2026
 - Anyone can sign up as a provider. Clients join when their provider invites them, and buyers join when a provider invites them. There is no limit on how many people a provider can invite. in force since: 24/11/2026
 - Everything bought in the marketplace is paid for with money, by card or in crypto, never through barter or a revenue share. That is how providers and clients turn the goods and services they hold into income for everyday bills. in force since: 23/11/2026
 - Personal information about a client's own customers (health notes, for example) never goes into the ledger. in force since: 13/11/2026
