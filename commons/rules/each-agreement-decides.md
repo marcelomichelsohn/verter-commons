@@ -17,19 +17,21 @@ Each line: the field's name, its key and kind in the system, what it means, an e
 - **If a money installment is late** (`late_money_rule`, text): what the two agreed. If they leave it as it is, the default applies. Example: "1% a month from the due date, or the installment moves into revenue share." in force since: 23/11/2026
 
 ## The part not paid in money
-- **The percentage added to the part not paid in money** (`added_percent`, percent): for the risk the provider takes by waiting. Example: 20%, so the R$ 6,000 not paid in money became R$ 7,200. in force since: 13/11/2026
-- **The revenue share** (`share_percent`, percent): the minimum share of each month's amount above the baseline. The client can pay more in any month, never less. Example: 20%. in force since: 13/11/2026
-- **The share is calculated on** (`share_counted_on`, choice: revenue | net profit): which of the two figures in the client's report the share is calculated on. Example: revenue. in force since: 25/11/2026
-- **The baseline** (`baseline`, money): the monthly amount above which the revenue share applies, worked out with the client from a period they agree on (one or two years when income swings a lot). Example: R$ 12,000 a month. in force since: 13/11/2026
+An agreement uses the lines it needs: one with no revenue share leaves those lines empty, and so does one with no goods or services.
+
+- **The percentage added to the part not paid in money** (`added_percent`, percent, optional): for the risk the provider takes by waiting. Example: 20%, so the R$ 6,000 not paid in money became R$ 7,200. in force since: 13/11/2026
+- **The revenue share** (`share_percent`, percent, optional): the minimum share of each month's amount above the baseline. The client can pay more in any month, never less. Example: 20%. in force since: 13/11/2026
+- **The share is calculated on** (`share_counted_on`, choice: revenue | net profit, optional): which of the two figures in the client's report the share is calculated on. Example: revenue. in force since: 25/11/2026
+- **The baseline** (`baseline`, money, optional): the monthly amount above which the revenue share applies, worked out with the client from a period they agree on (one or two years when income swings a lot). Example: R$ 12,000 a month. in force since: 13/11/2026
 - **The revenue share runs up to an amount** (`share_cap`, money, optional): the total the client pays in revenue share. Example: R$ 4,200. in force since: 13/11/2026
 - **Or for a set time** (`share_months`, number, optional): instead of an amount, a number of months. Example: the first 12 months above the baseline. in force since: 13/11/2026
-- **The day the month's share is paid** (`share_pay_day`, day of the month): when a month ends above the baseline, the client pays that month's share by this day of the next month. Example: the 15th. in force since: 23/11/2026
-- **Goods or services: the unit** (`goods_unit`, text): what one unit is. Example: "a breakfast box". in force since: 13/11/2026
-- **Goods or services: how many units** (`goods_units`, number): fixed at the start; it doesn't change if the price goes up. Example: 60. in force since: 13/11/2026
-- **Goods or services: the price of a unit** (`goods_unit_price`, money): the client's own price on the day they sign. Example: R$ 50. in force since: 13/11/2026
+- **The day the month's share is paid** (`share_pay_day`, day of the month, optional): when a month ends above the baseline, the client pays that month's share by this day of the next month. Example: the 15th. in force since: 23/11/2026
+- **Goods or services: the unit** (`goods_unit`, text, optional): what one unit is. Example: "a breakfast box". in force since: 13/11/2026
+- **Goods or services: how many units** (`goods_units`, number, optional): fixed at the start; it doesn't change if the price goes up. Example: 60. in force since: 13/11/2026
+- **Goods or services: the price of a unit** (`goods_unit_price`, money, optional): the client's own price on the day they sign. Example: R$ 50. in force since: 13/11/2026
 
 ## The client's report
-- **The day the client sends the financial report** (`report_day`, day of the month): by this day each month, the client (or the provider, if the provider keeps the client's books) sends last month's report: revenue, costs, taxes, net profit. Example: the 10th. in force since: 24/11/2026
+- **The day the client sends the financial report** (`report_day`, day of the month, optional): by this day each month, the client (or the provider, if the provider keeps the client's books) sends last month's report: revenue, costs, taxes, net profit. Example: the 10th. in force since: 24/11/2026
 
 ## The monthly fee
 - **The monthly fee** (`monthly_fee`, money, optional): paid by the client for the cost of running what the provider builds for them. Example: R$ 60. in force since: 13/11/2026

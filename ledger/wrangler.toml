@@ -1,0 +1,23 @@
+# Names only. Keys and endpoints are Worker secrets, typed into Cloudflare by the admin;
+# local-only switches go in .dev.vars, which git ignores.
+name = "verter-commons"
+main = "src/index.js"
+compatibility_date = "2026-11-20"
+send_metrics = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "verter-commons"
+# PLACEHOLDER: replace with the id Cloudflare gives when the real database is created.
+# Local runs (wrangler dev, migrations with --local) never use it.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "schema"
+
+# The pages read their words from ../commons/*.md, imported as plain text.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = false
+
+[vars]
+LEDGER_CURRENCY = "BRL"
