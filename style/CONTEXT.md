@@ -5,6 +5,9 @@ How Verter Commons looks: its colors, type, spacing and the parts the pages are 
 
 Empty for now: the design is copied in once the final one is chosen. Until then the pages are plain.
 
+## The first law (Marcelo, 26/11), for every page, before the look is chosen
+Only what the person needs to act on right now is open on a page: where things stand, the next step, a change waiting for their signature. Everything else sits closed under its heading, and opens on a click (`<details>`), the way the homepage opens its drawers.
+
 ## What it will hold, in the order to read it
 1. The laws ⏳: what the look always does and never does.
 2. tokens.css ⏳: the values (colors, type sizes, spacing).

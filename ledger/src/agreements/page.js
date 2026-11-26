@@ -131,13 +131,19 @@ function rulesSection(opened) {
   const signedOn = opened.agreement.signed_on;
   if (!signedOn) return '';
   const later = rulesInForce(signedOn, rules());
-  return html`<section id="rules">
-    <h2>${t('rules_after_title')}</h2>
+  return html`<section id="rules">${drawer(t('rules_after_title'), html`
     ${later.length === 0 ? html`<p>${say(t, 'rules_after_none', { date: formatDate(signedOn) })}</p>` : html`
       <p>${say(t, 'rules_after_intro', { date: formatDate(signedOn) })}</p>
-      <ul>${later.map((r) => html`<li>${ruleText(r)}</li>`)}</ul>`}
+      <ul>${later.map((r) => html`<li>${ruleText(r)}</li>`)}</ul>`}`)}
   </section>`;
 }
+
+// ---------- drawers ----------
+
+// What a person doesn't need to act on right now sits closed under its heading, and
+// opens on a click (style/CONTEXT.md, the first law). Open on the page: where the
+// agreement stands, the next step, a change waiting for signatures.
+export const drawer = (title, body) => html`<details><summary><h2 style="display:inline">${title}</h2></summary>${body}</details>`;
 
 // ---------- what happens next ----------
 
@@ -214,26 +220,24 @@ export async function agreementPage(ctx, opened, {
       </section>` : ''}
 
       <section id="in-force">
-        <h2>${t('in_force_title')}</h2>
-        ${inForce ? html`<p>${writtenLine(inForce, people, env)}</p>
+        ${inForce ? drawer(t('in_force_title'), html`<p>${writtenLine(inForce, people, env)}</p>
           ${signaturesBlock(opened, inForce, env)}
           ${showTerms(inForce, env)}
-          ${!waiting && !readOnly ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`
-          : html`<p>${say(t, 'none_in_force')}</p>`}
+          ${!waiting && !readOnly ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`)
+          : html`<h2>${t('in_force_title')}</h2><p>${say(t, 'none_in_force')}</p>`}
       </section>
 
       ${rulesSection(opened)}
 
-      <section id="history">
-        <h2>${t('history_title')}</h2>
+      <section id="history">${drawer(t('history_title'), html`
         <ul>${versions.map((v) => html`<li>${say(t, 'history_line', {
           number: v.version, name: name(people[v.written_by]), date: formatDate(v.written_at, env), status: historyStatus(opened, v, waiting),
-        })}${v.diff ? showDiff(JSON.parse(v.diff), env) : ''}</li>`)}</ul>
+        })}${v.diff ? showDiff(JSON.parse(v.diff), env) : ''}</li>`)}</ul>`)}
       </section>
-      ${readOnly ? html`<section id="entries"><h2>${t('payments_title')}</h2>
-        ${entries.length ? html`<ul>${entryLines(opened, entries, people, env, false)}</ul>` : html`<p>${say(t, 'entries_none')}</p>`}</section>
-        ${inForce && hasRevenueShare(inForce) ? html`<section id="reports"><h2>${t('reports_link')}</h2>
-          ${reportsList(ctx, opened, { reports, entries, earlier: await earlierReportsOf(db, opened), people })}</section>` : ''}` : ''}`,
+      ${readOnly ? html`<section id="entries">${drawer(t('payments_title'), html`
+        ${entries.length ? html`<ul>${entryLines(opened, entries, people, env, false)}</ul>` : html`<p>${say(t, 'entries_none')}</p>`}`)}</section>
+        ${inForce && hasRevenueShare(inForce) ? html`<section id="reports">${drawer(t('reports_link'), html`
+          ${reportsList(ctx, opened, { reports, entries, earlier: await earlierReportsOf(db, opened), people })}`)}</section>` : ''}` : ''}`,
   });
 }
 

@@ -65,6 +65,19 @@ describe('what happens next', () => {
   });
 });
 
+describe('what is open on the page', () => {
+  it('the terms in force, the later rules and the versions sit closed under their headings', async () => {
+    const html = await (await p.client.get(`/agreements/${id}`)).text();
+    for (const key of ['in-force', 'rules', 'history']) {
+      const part = section(html, key);
+      expect(part, key).toMatch(/^<section id="[a-z-]+">\s*<details><summary>/);
+      expect(part, key).not.toContain('<details open');
+    }
+    // Where it stands stays open.
+    expect(section(html, 'paid')).not.toContain('<details');
+  });
+});
+
 describe('a refused save', () => {
   it('lists each refusal as a link to its line, and marks the line', async () => {
     const res = await p.provider.post('/agreements', { client_id: String(p.clientId), ...termsForm({ baseline: '', end_date: '' }) });
