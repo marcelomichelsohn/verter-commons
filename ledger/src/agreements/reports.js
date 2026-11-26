@@ -20,6 +20,9 @@ function shareLine(version, s, env) {
   };
   if (!s.above) return say(t, 'report_nothing_due_baseline', vars);
   if (s.share === 0) return say(t, 'report_nothing_due_done', vars);
+  if (s.due == null) {
+    return say(t, 'report_share_no_due_day', { ...vars, percent: version.share_percent, share: formatMoney(s.share, env) });
+  }
   return say(t, 'report_share', {
     ...vars, percent: version.share_percent, share: formatMoney(s.share, env), due: formatDate(s.due, env),
   });

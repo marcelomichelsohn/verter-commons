@@ -60,7 +60,7 @@ describe('monthly reports and the share', () => {
   });
 
   it('both people\'s pages show the same numbers', async () => {
-    await p.client.post(`/agreements/${id}/entries`, { kind: 'money installment', amount: '560.00', on_date: '2026-12-05' });
+    await p.client.post(`/agreements/${id}/entries`, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
     expect(await reportsOf(p.client, id)).toBe(await reportsOf(p.provider, id));
     expect(await paidOf(p.client, id)).toBe(await paidOf(p.provider, id));
   });
@@ -121,12 +121,12 @@ describe('the paid-and-owed block, against figures worked out by hand', () => {
   it('money, share, goods and fees', async () => {
     const id = await agreementInForce(p);
     const enter = (b, form) => b.post(`/agreements/${id}/entries`, form);
-    await enter(p.client, { kind: 'money installment', amount: '560.00', on_date: '2026-12-05' });
-    await enter(p.client, { kind: 'money installment', amount: '300.00', on_date: '2027-01-06' });
+    await enter(p.client, { kind: 'money installment', amount: '560.00', on_date: '2026-11-05' });
+    await enter(p.client, { kind: 'money installment', amount: '300.00', on_date: '2026-11-06' });
     await enter(p.client, { kind: 'revenue-share payment', amount: '470.00', on_date: '2026-11-15' });
-    await enter(p.provider, { kind: 'unit used', units: '3', on_date: '2026-12-01' });
-    await enter(p.provider, { kind: 'unit given', units: '2', on_date: '2026-12-02' });
-    await enter(p.client, { kind: 'fee', amount: '69.00', on_date: '2026-12-31' });
+    await enter(p.provider, { kind: 'unit used', units: '3', on_date: '2026-11-01' });
+    await enter(p.provider, { kind: 'unit given', units: '2', on_date: '2026-11-02' });
+    await enter(p.client, { kind: 'fee', amount: '69.00', on_date: '2026-11-03' });
     const html = await paidOf(p.provider, id);
     expect(html).toContain(shown(a, 'paid_money', { paid: 'R$ 860.00', part: 'R$ 1,680.00', left: 'R$ 820.00' }));
     expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Dec 2026', status: a('installment_covered') }));

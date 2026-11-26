@@ -4,7 +4,7 @@ Each agreement sets these in writing at the start. The agreement form asks for t
 
 The examples are made up: a designer (the provider) and a baker who works on her own (the client).
 
-Each line: the field's name, its key and kind in the system, what it means, an example, and the date the field came into force.
+Each line gives the field's name, what it means, an example, and the date the field came into force.
 
 ## The work and the price
 - **What the provider does** (`what_provider_does`, text): the work, in the provider's own words. Example: "A new online shop, the ordering system behind it, and three months of help with marketing." in force since: 25/11/2026

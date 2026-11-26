@@ -6,7 +6,7 @@ Verter Commons records agreements between providers and their clients, who pay w
 - A provider sells their work and records agreements with their clients in the ledger. For example, Marcelo is a provider who consults for people who work for themselves.
 - A client is the other side of an agreement: the person who pays the provider. Clients use the ledger too, to see their own agreement and what they owe.
 - One person can be both: a client can later become a provider with clients of their own.
-- The admin is whoever keeps a ledger running. In this ledger, that is Marcelo. No one owns the ledger, the admin included: the admin takes part like everyone else.
+- The admin is whoever keeps a ledger running. In this ledger, that is Marcelo. No one owns the ledger, the admin included: the admin takes part like everyone else, and keeping it running and improving it is one of the services Marcelo offers.
 
 ## The compass
 - Ask this of every agreement and every change: does it increase the power of everyone involved to feel, think, act and desire? If it does, it's on the right path. in force since: 13/11/2026
@@ -26,7 +26,7 @@ Verter Commons records agreements between providers and their clients, who pay w
 
 ## How value moves
 - The provider and the client choose the payment mix together. The client is free to propose a change in how they pay, and any change needs both to agree. in force since: 13/11/2026
-- The goods and services a provider receives from clients are meant to keep moving: the provider can use them, give them away or sell them, and that spreads the word about the provider's work and the client's. In ordinary barter, 100 people make 50 one-to-one connections. Here, the same 100 people can make 4,950. in force since: 13/11/2026
+- The goods and services a provider receives from clients are meant to keep moving: the provider can use them, give them away or sell them, and that spreads the word about the provider's work and the client's. Unlike ordinary barter between two people, these trades run through a network that connects many people at once. In ordinary barter, 100 people make 50 one-to-one connections. Here, the same 100 people can make 4,950. in force since: 13/11/2026
 - Verter Commons is meant to be made of many ledgers, each small enough for the people in it to trust each other: a group in one city, or a group online that shares an interest. Each one stands on its own and connects to the others only if it wants to. Ledgers can't connect to each other yet. in force since: 21/11/2026
 - Everything is clear and visible from day one: what is owed in money, in revenue share and in goods and services is recorded before the paid work starts. in force since: 13/11/2026
 - Providers should only work with people, services and products they truly believe in. Where possible, they should only support what they, their families or their friends would be willing to use. in force since: 13/11/2026

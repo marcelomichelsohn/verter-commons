@@ -9,8 +9,8 @@ import { field, form, hidden, readForm } from '../pages/form.js';
 import {
   normalizeEmail, looksLikeEmail, findByEmail, findById, createPerson, addRole,
 } from '../accounts/people.js';
-import { howLinksGo } from '../accounts/links.js';
-import { randomToken, sha256Hex, nowIso } from '../accounts/tokens.js';
+import { howLinksGo, INVITATION_DAYS } from '../accounts/links.js';
+import { randomToken, sha256Hex, nowIso, inMinutes } from '../accounts/tokens.js';
 import { linkProblemPage, sendLinkOrProblem, signInAs } from './accounts.js';
 
 const t = words('accounts');
@@ -29,7 +29,7 @@ function invitePage(ctx, { values = {}, error = null, notice = null, status = 20
   return page(ctx, {
     title: t('invite_title'),
     status,
-    body: html`${notice}<p>${say(t, 'invite_intro')}</p>
+    body: html`${notice}<p>${say(t, 'invite_intro', { days: INVITATION_DAYS })}</p>
       ${form({
         action: '/invite',
         button: t('invite_button'),
@@ -59,8 +59,8 @@ async function invite(ctx) {
   if (how === 'not set up') return linkProblemPage(ctx, t('invite_title'), how);
 
   const token = randomToken();
-  await ctx.db.prepare('INSERT INTO invitation (token_hash, email, kind, invited_by) VALUES (?, ?, ?, ?)')
-    .bind(await sha256Hex(token), email, v.kind, ctx.person.id).run();
+  await ctx.db.prepare('INSERT INTO invitation (token_hash, email, kind, invited_by, expires_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha256Hex(token), email, v.kind, ctx.person.id, inMinutes(INVITATION_DAYS * 24 * 60)).run();
   const link = `${ctx.url.origin}/invitation?token=${encodeURIComponent(token)}`;
   // A made-up inviter keeps the label in a plain-text email too.
   const inviter = personNameText(ctx.person);
@@ -70,7 +70,7 @@ async function invite(ctx) {
     subject: t('invitation_email_subject', { name: inviter }),
     text: [
       t('invitation_email_body', { name: inviter, kind: t(INVITED_KEY[v.kind]), link }),
-      t('invitation_email_limit', { name: inviter }),
+      t('invitation_email_limit', { name: inviter, days: INVITATION_DAYS }),
     ].join('\n\n'),
   });
   if (problem) return problem;
@@ -81,9 +81,10 @@ async function invite(ctx) {
 
 // ---------- the invited person ----------
 
+// An invitation that is neither used nor expired, or null.
 const openInvitation = async (db, token) => (token ? db.prepare(
-  'SELECT * FROM invitation WHERE token_hash = ? AND accepted_at IS NULL',
-).bind(await sha256Hex(token)).first() : null);
+  'SELECT * FROM invitation WHERE token_hash = ? AND accepted_at IS NULL AND expires_at > ?',
+).bind(await sha256Hex(token), nowIso()).first() : null);
 
 function invitationRefused(ctx) {
   return page(ctx, {
@@ -106,6 +107,7 @@ async function invitationPage(ctx, { token, values = {}, error = null, status = 
     title: t('invitation_title'),
     status,
     body: html`<p>${say(t, existing ? 'invitation_text_existing' : 'invitation_text', vars)}</p>
+      <p>${say(t, 'invitation_limit', { days: INVITATION_DAYS })}</p>
       ${form({ action: '/invitation', button: t('invitation_button'), error, fields })}`,
   });
 }
@@ -120,7 +122,7 @@ async function acceptInvitation(ctx) {
   }
   // One UPDATE claims the invitation, so the same link can't make two accounts.
   const claimed = await ctx.db.prepare(
-    'UPDATE invitation SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL RETURNING id',
+    'UPDATE invitation SET accepted_at = ?1 WHERE id = ?2 AND accepted_at IS NULL AND expires_at > ?1 RETURNING id',
   ).bind(nowIso(), inv.id).first();
   if (!claimed) return invitationRefused(ctx);
 

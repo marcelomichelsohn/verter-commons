@@ -6,6 +6,7 @@ The monthly report on an agreement with a revenue share, and the share each mont
 - `reports_none`: No report has been sent yet.
 - `report_figures`: Revenue {revenue}, costs {costs}, taxes {taxes}, net profit {net_profit}.
 - `report_share`: The share counts the {counted_on}: {figure}, which is above the baseline of {baseline}. {percent}% of the part above it comes to {share}, due by {due}. The client can pay more, never less.
+- `report_share_no_due_day`: The share counts the {counted_on}: {figure}, which is above the baseline of {baseline}. {percent}% of the part above it comes to {share}. This agreement sets no day for paying it. The client can pay more, never less.
 - `report_nothing_due_baseline`: The {counted_on} of {figure} is at or below the baseline of {baseline}, so no share is due for this month.
 - `report_nothing_due_done`: The {counted_on} of {figure} is above the baseline of {baseline}, and the revenue share has already reached the limit set in the agreement, so no share is due for this month.
 - `report_sent_by`: Sent by {name} on {date}.

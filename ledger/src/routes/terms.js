@@ -7,18 +7,25 @@ import { page, redirect } from '../pages/layout.js';
 import { form } from '../pages/form.js';
 import { formatDate } from '../pages/format.js';
 import { nowIso } from '../accounts/tokens.js';
+import { termsVersion } from '../accounts/terms-version.js';
+import { acceptedCurrentTerms } from '../guards/index.js';
 
 const t = words('accounts');
 
-function termsPage(ctx) {
+async function termsPage(ctx) {
   const alpha = alphaWarning();
   const p = ctx.person;
+  const current = p && acceptedCurrentTerms(p, await termsVersion());
+  // Accepted before, but the terms changed since.
+  const changed = p && !current && p.terms_accepted_at;
   let accept = '';
-  if (p && p.terms_accepted_at) accept = html`<p>${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at, ctx.env) })}</p>`;
+  if (current) accept = html`<p>${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at, ctx.env) })}</p>`;
   else if (p) accept = form({ action: '/terms', button: t('terms_button') });
   return page(ctx, {
     title: t('terms_title'),
-    body: html`<p>${say(t, 'terms_intro')}</p>
+    body: html`${changed ? html`<p class="notice" role="status">${say(t, 'terms_changed', {
+      date: formatDate(p.terms_accepted_at, ctx.env),
+    })}</p>` : ''}<p>${say(t, 'terms_intro')}</p>
       <section>
         <h2>${alpha.heading}</h2>
         <p>${alpha.short}</p>
@@ -29,9 +36,12 @@ function termsPage(ctx) {
   });
 }
 
+// Stores the version accepted; terms_accepted_at is the moment of the latest acceptance.
+// Pressing the button again on the same version changes nothing.
 async function acceptTerms(ctx) {
-  await ctx.db.prepare('UPDATE person SET terms_accepted_at = ? WHERE id = ? AND terms_accepted_at IS NULL')
-    .bind(nowIso(), ctx.person.id).run();
+  const version = await termsVersion();
+  await ctx.db.prepare('UPDATE person SET terms_accepted_at = ?, terms_version = ? WHERE id = ? AND terms_version IS NOT ?')
+    .bind(nowIso(), version, ctx.person.id, version).run();
   return redirect('/me');
 }
 

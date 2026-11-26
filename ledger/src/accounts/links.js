@@ -4,6 +4,8 @@ import { mailIsSetUp, sendMail } from '../mail.js';
 import { randomToken, sha256Hex, nowIso, inMinutes } from './tokens.js';
 
 export const SIGN_IN_MINUTES = 15;
+// An invitation is sent to someone who may not be waiting for it, so it lasts longer.
+export const INVITATION_DAYS = 7;
 
 // 'log' | 'email' | 'not set up'. Decided only by the sign-in-link guard; asked before
 // anything is written, so a ledger without email doesn't make links nobody can get.

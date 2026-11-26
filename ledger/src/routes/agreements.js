@@ -15,7 +15,7 @@ import {
   openForParty, forParty, versionsOf, waitingVersion, entriesOf, stateOf,
 } from '../agreements/read.js';
 import {
-  termsInputs, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion,
+  termsInputs, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan,
 } from '../agreements/terms-form.js';
 import { agreementPage, kindsFor, UNIT_KINDS } from '../agreements/page.js';
 import { downloadLink } from '../pages/download-link.js';
@@ -78,6 +78,13 @@ async function myClients(db, providerId) {
 
 const outsideField = () => fields().find((f) => f.key === 'signed_outside_on');
 
+// The day an agreement was signed outside the system, as typed in the form: a real day,
+// not after today, or null.
+function outsideDay(values, env) {
+  const day = parseDate(values[outsideField().key]);
+  return day && day <= today(env) ? day : null;
+}
+
 async function writePage(ctx, { values = defaultFormValues(), errors = [], status = 200 } = {}) {
   if (ctx.person.is_provider !== 1) {
     return page(ctx, { title: t('write_title'), status: 403, body: html`<p>${say(t, 'write_only_providers')}</p>` });
@@ -103,7 +110,7 @@ async function writePage(ctx, { values = defaultFormValues(), errors = [], statu
             name: 'client_id', type: 'radio', label: t('client_label'), value: values.client_id,
             options: clients.map((c) => ({ value: String(c.id), label: say(t, 'client_option', { name: name(c), email: c.email }) })),
           })}
-          ${termsInputs(values)}
+          ${termsInputs(values, { exempt: laterThan(outsideDay(values, ctx.env)).required })}
           <fieldset><legend>${outside.section}</legend>
             <p>${field({
               name: outside.key, type: 'date', label: t('optional_label', { label: outside.label }),
@@ -125,21 +132,22 @@ async function write(ctx) {
   const client = clients.find((c) => String(c.id) === values.client_id);
   if (!client) errors.push(t('error_client'));
 
-  const { row, errors: termErrors } = readTerms(values);
-  errors.push(...termErrors);
-
   // Signed outside the system: the date, not after today, and the original with it.
   const outside = outsideField();
   const original = files.original ?? null;
-  let signedOutsideOn = null;
+  const signedOutsideOn = outsideDay(values, ctx.env);
   if (values[outside.key]) {
-    signedOutsideOn = parseDate(values[outside.key]);
-    if (!signedOutsideOn) errors.push(t('error_date', { label: outside.label }));
-    else if (signedOutsideOn > today(ctx.env)) errors.push(t('error_outside_future'));
+    const day = parseDate(values[outside.key]);
+    if (!day) errors.push(t('error_date', { label: outside.label }));
+    else if (day > today(ctx.env)) errors.push(t('error_outside_future'));
     if (!original) errors.push(t('error_original_missing'));
   } else if (original) {
     errors.push(t('error_original_without_date'));
   }
+
+  // The rules dated after the day it was signed outside don't apply to it.
+  const { row, errors: termErrors } = readTerms(values, { signedOutsideOn });
+  errors.push(...termErrors);
   if (original && original.size > ORIGINAL_MAX_MB * 1024 * 1024) errors.push(t('error_original_too_big', { size: ORIGINAL_MAX_MB }));
 
   if (errors.length) return writePage(ctx, { values, errors, status: 400 });
@@ -214,7 +222,10 @@ async function changePage(ctx, opened, { values = formValuesFromVersion(opened.i
     status,
     body: html`<p>${say(t, 'change_intro', { number: opened.inForce.version })}</p>
       ${termsForm({
-        action: `/agreements/${opened.agreement.id}/change`, button: t('change_button'), errors, body: termsInputs(values),
+        action: `/agreements/${opened.agreement.id}/change`,
+        button: t('change_button'),
+        errors,
+        body: termsInputs(values, { exempt: laterThan(opened.agreement.signed_outside_on).required }),
       })}
       <p><a href="/agreements/${opened.agreement.id}">${say(t, 'back_to_agreement')}</a></p>`,
   });
@@ -224,7 +235,9 @@ async function change(ctx, opened) {
   const refused = await changeRefusal(ctx, opened);
   if (refused) return refused;
   const values = await readForm(ctx.request);
-  const { row, errors } = readTerms(values);
+  // A change to an agreement signed outside the system is still that agreement: the
+  // rules dated after the day it was signed still don't apply to it.
+  const { row, errors } = readTerms(values, { signedOutsideOn: opened.agreement.signed_outside_on });
   if (errors.length) return changePage(ctx, opened, { values, errors, status: 400 });
 
   const stored = rowForStorage(row);
@@ -267,6 +280,8 @@ async function addEntry(ctx, opened) {
   if (!kindsFor(version).includes(values.kind)) return refuse('error_entry_kind');
   const onDate = parseDate(values.on_date);
   if (!onDate) return refuse('error_entry_date');
+  // An entry records something that already happened.
+  if (onDate > today(ctx.env)) return refuse('error_entry_date_future');
 
   let amount = null;
   let units = null;

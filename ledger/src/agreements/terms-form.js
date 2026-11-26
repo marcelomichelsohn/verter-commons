@@ -2,7 +2,7 @@
 // commons/rules/each-agreement-decides.md (through fields()), grouped under the file's
 // headings in the file's order, prefilled from commons/rules/defaults.md, and read back
 // into a version row with the hard lines checked (commons/rules/hard-lines.md).
-import { versionFields, defaults, words } from '../commons.js';
+import { versionFields, defaults, defaultSince, words } from '../commons.js';
 import { html, say } from '../pages/html.js';
 import { field } from '../pages/form.js';
 import {
@@ -28,6 +28,26 @@ export function sections(list = versionFields()) {
 
 const byKey = () => new Map(versionFields().map((f) => [f.key, f]));
 const labelOf = (key) => byKey().get(key).label;
+
+// ---------- an agreement signed before a rule existed ----------
+// An agreement is kept as it was signed. For one signed outside the system on a day, a
+// requirement that comes from a field dated later than that day doesn't apply (the field
+// is optional for it, and so is its hard-line check), and a default dated later isn't
+// filled in. The dates are the files' own "in force since". An agreement signed in the
+// system is signed today, so every rule applies to it.
+//   signedOutsideOn  'YYYY-MM-DD' or null
+// Returns { required: Set of keys no longer required, defaults: Set of keys not filled in }.
+export function laterThan(signedOutsideOn) {
+  const required = new Set();
+  const noDefault = new Set();
+  if (!signedOutsideOn) return { required, defaults: noDefault };
+  for (const f of versionFields()) {
+    if (f.inForceSince > signedOutsideOn) { required.add(f.key); noDefault.add(f.key); }
+    const since = defaultSince(f.key);
+    if (since && since > signedOutsideOn) noDefault.add(f.key);
+  }
+  return { required, defaults: noDefault };
+}
 
 // ---------- values as the form shows them (strings) ----------
 
@@ -74,11 +94,14 @@ function helpFor(f) {
   return parts.join(' ');
 }
 
-function labelFor(f) {
-  return f.optional ? t('optional_label', { label: f.label }) : f.label;
+// exempt: the keys an older agreement doesn't need (laterThan().required).
+const isOptional = (f, exempt) => f.optional || exempt.has(f.key);
+
+function labelFor(f, exempt) {
+  return isOptional(f, exempt) ? t('optional_label', { label: f.label }) : f.label;
 }
 
-function installmentsInput(f, values) {
+function installmentsInput(f, values, exempt) {
   const filled = Object.keys(values).filter((k) => k.startsWith(`${f.key}_amount_`)).length;
   const lines = Math.max(MIN_INSTALLMENT_LINES, filled + SPARE_INSTALLMENT_LINES);
   const rows = [];
@@ -88,15 +111,17 @@ function installmentsInput(f, values) {
       <label>${t('installment_amount_label')} <input type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal"></label>
       <label>${t('installment_due_label')} <input type="date" name="${d}" value="${values[d] ?? ''}"></label></li>`);
   }
-  return html`<fieldset><legend>${labelFor(f)}</legend>
+  return html`<fieldset><legend>${labelFor(f, exempt)}</legend>
     <small>${helpFor(f)} ${t('installments_help')}</small>
     <ol>${rows}</ol></fieldset>`;
 }
 
-function input(f, values) {
-  const common = { name: f.key, label: labelFor(f), value: values[f.key] ?? '', help: helpFor(f), required: !f.optional };
+function input(f, values, exempt) {
+  const common = {
+    name: f.key, label: labelFor(f, exempt), value: values[f.key] ?? '', help: helpFor(f), required: !isOptional(f, exempt),
+  };
   switch (f.kind) {
-    case 'installments': return installmentsInput(f, values);
+    case 'installments': return installmentsInput(f, values, exempt);
     case 'text': return field({ ...common, type: 'textarea' });
     case 'date': return field({ ...common, type: 'date' });
     case 'choice': return field({
@@ -108,10 +133,11 @@ function input(f, values) {
   }
 }
 
-// The fieldsets of the terms, one per heading.
-export function termsInputs(values) {
+// The fieldsets of the terms, one per heading. exempt: the keys an older agreement
+// doesn't need, shown as optional.
+export function termsInputs(values, { exempt = new Set() } = {}) {
   return sections().map((s) => html`<fieldset><legend>${s.title}</legend>
-    ${s.fields.map((f) => html`<p>${input(f, values)}</p>`)}
+    ${s.fields.map((f) => html`<p>${input(f, values, exempt)}</p>`)}
   </fieldset>`);
 }
 
@@ -190,11 +216,15 @@ function wantsRevenueShare(row) {
   return row.share_percent != null && row.share_percent !== d.share_percent;
 }
 
-const missingLabels = (row, keys) => keys.filter((k) => row[k] == null).map(labelOf).join(', ');
-
 // The posted form -> { row, errors }. row holds one value per version field, ready to
 // store: integer cents, numbers, 'YYYY-MM-DD', installments as an array, null for empty.
-export function readTerms(form) {
+//   signedOutsideOn  for an agreement signed outside the system: the rules dated after
+//                    that day don't apply to it (see laterThan)
+export function readTerms(form, { signedOutsideOn = null } = {}) {
+  const later = laterThan(signedOutsideOn);
+  // Whether the requirement that comes from this field applies to this agreement.
+  const applies = (key) => !later.required.has(key);
+  const missingLabels = (row, keys) => keys.filter((k) => applies(k) && row[k] == null).map(labelOf).join(', ');
   const row = {};
   const errors = [];
   const unreadable = new Set();
@@ -207,19 +237,20 @@ export function readTerms(form) {
   // The money part's default is a percent of the price.
   const d = defaults();
   for (const [key, value] of Object.entries(d)) {
-    if (typeof value === 'object' && row[key] == null && !unreadable.has(key) && row[value.of] != null) {
+    if (typeof value === 'object' && row[key] == null && !unreadable.has(key) && row[value.of] != null && !later.defaults.has(key)) {
       row[key] = percentOf(row[value.of], value.percent);
     }
   }
 
   // Required fields: every field the file doesn't mark optional.
   for (const f of versionFields()) {
-    if (f.optional || row[f.key] != null || unreadable.has(f.key)) continue;
+    if (f.optional || !applies(f.key) || row[f.key] != null || unreadable.has(f.key)) continue;
     errors.push(f.kind === 'installments' ? t('error_installments_missing') : t('error_required', { label: f.label }));
   }
 
-  // Some part of the price is always money, never more than the price.
-  if (row.money_part != null && row.money_part <= 0) errors.push(t('error_money_part_zero'));
+  // Some part of the price is always money (hard-lines.md; the rule is the money part's,
+  // so it carries that field's date), never more than the price.
+  if (applies('money_part') && row.money_part != null && row.money_part <= 0) errors.push(t('error_money_part_zero'));
   if (row.money_part != null && row.price != null && row.money_part > row.price) errors.push(t('error_money_part_over_price'));
 
   // The installments add up to the money part.
@@ -235,9 +266,11 @@ export function readTerms(form) {
   if (wantsRevenueShare(row)) {
     const missing = missingLabels(row, ['share_percent', 'share_counted_on', 'baseline', 'share_pay_day', 'report_day']);
     if (missing) errors.push(t('error_share_missing', { missing }));
-    if (row.share_percent === 0) errors.push(t('error_share_percent_zero'));
+    if (applies('share_percent') && row.share_percent === 0) errors.push(t('error_share_percent_zero'));
     if (row.share_cap != null && row.share_months != null) errors.push(t('error_share_both'));
-    else if (row.share_cap == null && row.share_months == null) errors.push(t('error_share_cap_or_months'));
+    else if (applies('share_cap') && applies('share_months') && row.share_cap == null && row.share_months == null) {
+      errors.push(t('error_share_cap_or_months'));
+    }
   } else {
     for (const k of SHARE_KEYS) row[k] = null;
   }
@@ -246,7 +279,7 @@ export function readTerms(form) {
   if (GOODS_KEYS.some((k) => row[k] != null)) {
     const missing = missingLabels(row, GOODS_KEYS);
     if (missing) errors.push(t('error_goods_together', { missing }));
-    if (row.goods_unit_price === 0) errors.push(t('error_unit_price_zero'));
+    if (applies('goods_unit_price') && row.goods_unit_price === 0) errors.push(t('error_unit_price_zero'));
   }
 
   return { row, errors: [...new Set(errors)] };

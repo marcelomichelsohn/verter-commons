@@ -1,5 +1,6 @@
 // Made-up people and agreements for tests. Names and amounts are invented.
 import { versionDiff } from '../../src/money/version-diff.js';
+import { termsVersion } from '../../src/accounts/terms-version.js';
 
 export async function insert(db, table, row) {
   const keys = Object.keys(row);
@@ -15,6 +16,7 @@ export async function person(db, fields) {
   return insert(db, 'person', {
     email: `person${n}@example.test`,
     terms_accepted_at: '2026-11-21T09:00:00Z',
+    terms_version: await termsVersion(),
     made_up: 1,
     ...fields,
   });

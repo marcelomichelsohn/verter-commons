@@ -73,7 +73,7 @@ describe('signed outside the system', () => {
     const after = rules().filter((r) => r.date > OUTSIDE_ON);
     const before = rules().filter((r) => r.date <= OUTSIDE_ON);
     expect(after.length).toBeGreaterThan(0);
-    const plain = (r) => escapeHtml(r.text.replace(/\*\*|`/g, ''));
+    const plain = (r) => escapeHtml(r.shown.replace(/\*\*|`/g, ''));
     for (const r of after) expect(listed).toContain(plain(r));
     for (const r of before) expect(listed).not.toContain(plain(r));
   });

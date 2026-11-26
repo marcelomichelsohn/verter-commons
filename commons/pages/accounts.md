@@ -37,6 +37,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `terms_intro`: Read both before you go on. You can use the system only after you accept them.
 - `terms_button`: I accept the terms
 - `terms_accepted_on`: You accepted these terms on {date}.
+- `terms_changed`: The terms changed after you accepted them on {date}. Read them again: you can go on using the system once you accept them as they are now.
 
 ## Your page
 - `me_title`: Your page
@@ -62,7 +63,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 
 ## Invite
 - `invite_title`: Invite someone
-- `invite_intro`: Invite a client to record agreements with you, or invite someone to the marketplace to buy what is offered there. They get a link by email, and it works once.
+- `invite_intro`: Invite a client to record agreements with you, or invite someone to the marketplace to buy what is offered there. They get a link by email, and it works once, for {days} days.
 - `invite_kind_label`: Invite them
 - `invite_kind_client`: as your client
 - `invite_kind_marketplace`: to the marketplace
@@ -77,9 +78,10 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `invitation_text_existing`: {name} invited you {kind}. You already have an account with this email, so joining adds this role to your account.
 - `invited_as_client`: to record agreements with them, as their client
 - `invited_to_marketplace`: to the marketplace, to buy the goods and services offered there
+- `invitation_limit`: The invitation works once, and only for {days} days after it was sent.
 - `invitation_button`: Join
 - `invitation_refused_title`: This invitation doesn't work
-- `invitation_refused_text`: The invitation was already used, or part of the link is missing. Ask the person who invited you to send a new one.
+- `invitation_refused_text`: The invitation was already used, it has expired, or part of the link is missing. Ask the person who invited you to send a new one.
 - `invitation_email_subject`: {name} invited you to Verter Commons
 - `invitation_email_body`: {name} invited you {kind}. Open this link to join: {link}
-- `invitation_email_limit`: The link works once. If you don't know {name}, you can ignore this email.
+- `invitation_email_limit`: The link works once, and only for {days} days. If you don't know {name}, you can ignore this email.

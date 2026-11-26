@@ -70,6 +70,7 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `paid_title`: Paid so far and still owed
 - `paid_not_in_force`: These numbers are worked out once a version is in force.
 - `paid_money`: The part paid in money: {paid} of {part} paid, {left} left.
+- `paid_money_none`: This agreement has no part paid in money: it was signed before that rule came into force.
 - `paid_installment`: {amount}, due on {date}: {status}
 - `installment_covered`: covered by the entries
 - `installment_open`: not covered yet
@@ -94,7 +95,6 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `rules_after_title`: Rules that came into force after this agreement was signed
 - `rules_after_intro`: This agreement was signed on {date}, before these rules came into force. It is kept as it was signed.
 - `rules_after_none`: This agreement was signed on {date}, and no rule has come into force since.
-- `rule_line`: {text} In force since {date}.
 - `waiting_title`: A version waiting for signatures
 - `waiting_intro`: Until the provider and the client both sign it, the version in force stays as it is. What this version changes:
 - `change_line`: {label}: from {from} to {to}
@@ -151,6 +151,7 @@ Your agreements, writing one, its page, signing, changing it, and the entries. T
 - `entry_needs_in_force`: Entries can be added once a version is in force.
 - `error_entry_kind`: Choose what happened.
 - `error_entry_date`: Choose the day it happened.
+- `error_entry_date_future`: An entry records something that already happened, so its day can't be after today.
 - `error_entry_amount`: A payment needs an amount above zero, like 1,500.00.
 - `error_entry_units`: Units used or given away need a whole number above zero.
 - `error_entry_units_left`: Only {left} left. Enter {left} or fewer.

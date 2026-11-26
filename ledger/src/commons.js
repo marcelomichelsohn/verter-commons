@@ -158,6 +158,23 @@ export function parseDefaults(md, file = 'defaults.md') {
 
 // ---------- rules ----------
 
+// What a person reads of a rule: a field line without its key and kind
+// ("**The price**: ..."), a default without its (`key` = value) hint. key is the field
+// the line is about, when it is about one.
+function forPeople(file, text) {
+  if (file === 'each-agreement-decides.md') {
+    const m = text.match(/^\*\*(.+?)\*\* \(`([a-z_]+)`, [^)]+\):\s*(.*)$/);
+    if (m) return { shown: `**${m[1]}**: ${m[3]}`, key: m[2] };
+  }
+  if (file === 'defaults.md') {
+    const m = text.match(HINT);
+    if (m) return { shown: text.slice(0, m.index).trim(), key: m[1] };
+  }
+  return { shown: text, key: null };
+}
+
+// Each rule: { file, text, shown, key, date, line, list }, where line is its line in the
+// file and list is 'ul' or 'ol' when it is a list item.
 export function parseRules(file, md) {
   const strict = EVERY_ITEM_IS_A_RULE.has(file);
   const out = [];
@@ -165,7 +182,9 @@ export function parseRules(file, md) {
     const lineNo = i + 1;
     const dated = splitDate(raw, file, lineNo);
     if (dated) {
-      out.push({ file, text: dated.text.replace(LIST_ITEM, '').trim(), date: dated.date });
+      const text = dated.text.replace(LIST_ITEM, '').trim();
+      const list = /^\s*\d+\. /.test(raw) ? 'ol' : (/^\s*- /.test(raw) ? 'ul' : null);
+      out.push({ file, text, ...forPeople(file, text), date: dated.date, line: lineNo, list });
     } else if (strict && LIST_ITEM.test(raw)) {
       throw new CommonsParseError(file, lineNo, 'a rule line has no "in force since" date');
     }
@@ -217,6 +236,25 @@ export const fields = () => parsed().fields;
 export const defaults = () => parsed().defaults;
 export const rules = () => parsed().rules;
 export const neverHappens = () => parsed().neverHappens;
+
+// The day the default for a field came into force (its line in defaults.md), or null.
+export const defaultSince = (key) => rules().find((r) => r.file === 'defaults.md' && r.key === key)?.date ?? null;
+
+// A rules file in the order it is written: the text between the rules as markdown, and
+// each rule as its parsed entry, so a page can show every rule the way people read it.
+//   [{ md }, { rule }, ...]
+export function ruleFileBlocks(file) {
+  if (!(file in RULE_FILES)) throw new CommonsParseError(file, 0, 'not a rules file');
+  const byLine = new Map(rules().filter((r) => r.file === file).map((r) => [r.line, r]));
+  const out = [];
+  lines(RULE_FILES[file]).forEach((raw, i) => {
+    const rule = byLine.get(i + 1);
+    if (rule) out.push({ rule });
+    else if (out.length && 'md' in out.at(-1)) out.at(-1).md += `\n${raw}`;
+    else out.push({ md: raw });
+  });
+  return out;
+}
 
 // Fields that live on the agreement itself rather than on each version.
 export const AGREEMENT_LEVEL_FIELDS = new Set(['signed_outside_on']);
@@ -343,7 +381,7 @@ function parseDrawers() {
     }
     return {
       file, title, text: body.join('\n').trim(),
-      shows: shows.map((s) => ({ file: s, md: RULE_FILES[s.replace(/^rules\//, '')] })),
+      shows: shows.map((s) => ({ file: s, name: s.replace(/^rules\//, ''), md: RULE_FILES[s.replace(/^rules\//, '')] })),
     };
   });
 }

@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setup, browser, captureLog, pathOf, tokenOf, signUpAndIn, shown } from '../helpers/worker.js';
 import { words } from '../../src/commons.js';
 import { formatDate, today } from '../../src/pages/format.js';
+import { INVITATION_DAYS } from '../../src/accounts/links.js';
+import { escapeHtml } from '../../src/guards/made-up-label.js';
 
 const t = words('accounts');
 
@@ -86,5 +88,30 @@ describe('invitations', () => {
     expect((await client.get('/invite')).status).toBe(403);
     expect((await client.post('/invite', { email: 'orla@example.test', kind: 'client' })).status).toBe(403);
     expect(log.lines().some((l) => l.includes('orla@example.test'))).toBe(false);
+  });
+
+  it('an invitation works for a set number of days, and an expired one gets the refusal page', async () => {
+    const provider = await signUpAndIn(env, log, { email: PROVIDER });
+    const sent = await provider.post('/invite', { email: CLIENT, kind: 'client' });
+    expect(await sent.text()).toContain(shown(t, 'invite_intro', { days: INVITATION_DAYS }));
+    const link = log.linkFor(CLIENT);
+
+    const row = await db.prepare('SELECT created_at, expires_at FROM invitation WHERE email = ?').bind(CLIENT).first();
+    const days = (Date.parse(row.expires_at) - Date.parse(row.created_at)) / 86_400_000;
+    expect(Math.round(days)).toBe(INVITATION_DAYS);
+    const landing = await (await browser(env).get(pathOf(link))).text();
+    expect(landing).toContain(shown(t, 'invitation_limit', { days: INVITATION_DAYS }));
+
+    // The same link, once its time is up.
+    await db.prepare("UPDATE invitation SET expires_at = '2026-11-01T00:00:00.000Z' WHERE email = ?").bind(CLIENT).run();
+    const before = await count();
+    const opened = await browser(env).get(pathOf(link));
+    expect(opened.status).toBe(400);
+    expect(await opened.text()).toContain(escapeHtml(t('invitation_refused_text')));
+    const joined = await browser(env).post('/invitation', { token: tokenOf(link), first_name: 'Vostra', last_name: 'Grumblewick' });
+    expect(joined.status).toBe(400);
+    expect(await joined.text()).toContain(escapeHtml(t('invitation_refused_text')));
+    expect(await count()).toBe(before);
+    expect((await db.prepare('SELECT accepted_at FROM invitation WHERE email = ?').bind(CLIENT).first()).accepted_at).toBeNull();
   });
 });

@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { setup, browser, captureLog, tokenOf } from '../helpers/worker.js';
+import { setup, browser, captureLog, tokenOf, sessionFor, shown } from '../helpers/worker.js';
+import { person } from '../helpers/fixtures.js';
 import { termsOfService, words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { termsVersion } from '../../src/accounts/terms-version.js';
+import { formatDate } from '../../src/pages/format.js';
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
@@ -34,8 +37,9 @@ describe('terms first, through the pages', () => {
     const accept = await b.post('/terms');
     expect(accept.status).toBe(303);
     expect(accept.headers.get('Location')).toBe('/me');
-    const p = await db.prepare('SELECT terms_accepted_at FROM person WHERE email = ?').bind(EMAIL).first();
+    const p = await db.prepare('SELECT terms_accepted_at, terms_version FROM person WHERE email = ?').bind(EMAIL).first();
     expect(p.terms_accepted_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(p.terms_version).toBe(await termsVersion());
 
     const me = await b.get('/me');
     expect(me.status).toBe(200);
@@ -46,5 +50,27 @@ describe('terms first, through the pages', () => {
     const res = await browser(env).get('/terms');
     expect(res.status).toBe(200);
     expect(await res.text()).not.toContain('action="/terms"');
+  });
+
+  it('when the terms changed since you accepted them, the page says so and asks again', async () => {
+    const t = words('accounts');
+    const ACCEPTED_AT = '2026-11-21T09:00:00.000Z';
+    const id = await person(db, {
+      first_name: 'Quillet', email: 'quillet@example.test', terms_accepted_at: ACCEPTED_AT, terms_version: '0123456789abcdef',
+    });
+    const b = browser(env);
+    b.cookie = await sessionFor(db, id);
+
+    expect((await b.get('/me')).headers.get('Location')).toBe('/terms');
+    const page = await (await b.get('/terms')).text();
+    expect(page).toContain(shown(t, 'terms_changed', { date: formatDate(ACCEPTED_AT, env) }));
+    expect(page).toContain('action="/terms"');
+
+    expect((await b.post('/terms')).headers.get('Location')).toBe('/me');
+    const row = await db.prepare('SELECT terms_accepted_at, terms_version FROM person WHERE id = ?').bind(id).first();
+    expect(row.terms_version).toBe(await termsVersion());
+    expect(row.terms_accepted_at > ACCEPTED_AT).toBe(true);
+    expect((await b.get('/me')).status).toBe(200);
+    expect(await (await b.get('/terms')).text()).not.toContain(shown(t, 'terms_changed', { date: formatDate(ACCEPTED_AT, env) }));
   });
 });

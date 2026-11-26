@@ -3,8 +3,9 @@
 //   2. read the commons files (parsed once per isolate, then cached);
 //   3. refuse a POST sent from another site;
 //   4. find the signed-in person, if any;
-//   5. send a signed-in person who has not accepted the terms to /terms (requireTerms),
-//      on every path the guard doesn't leave open: no route can skip this;
+//   5. send a signed-in person who has not accepted the current version of the terms to
+//      /terms (requireTerms), on every path the guard doesn't leave open: no route can
+//      skip this;
 //   6. send someone who is not signed in away from a signed-in route;
 //   7. run the route, or show the not-found page.
 // Routes live in src/routes/, one module per area, registered in src/routes/index.js.
@@ -13,6 +14,7 @@ import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words } f
 import { createRouter } from './router.js';
 import { ROUTES } from './routes/index.js';
 import { sessionPerson } from './accounts/sessions.js';
+import { termsVersion } from './accounts/terms-version.js';
 import { html, say } from './pages/html.js';
 import { page, redirect, notFound, errorPage } from './pages/layout.js';
 
@@ -44,7 +46,7 @@ async function handle(request, env) {
 
   try {
     ctx.person = await sessionPerson(env.DB, request);
-    requireTerms(ctx.person, url.pathname);
+    requireTerms(ctx.person, url.pathname, await termsVersion());
     const found = router.match(request.method, url.pathname);
     if (!found) return notFound(ctx);
     if (found.route.signedIn && !ctx.person) return redirect('/sign-in');

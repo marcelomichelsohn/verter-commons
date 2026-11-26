@@ -3,6 +3,7 @@ import { homepageIntro, drawers, words } from '../commons.js';
 import { html, say } from '../pages/html.js';
 import { markdown } from '../pages/markdown.js';
 import { page } from '../pages/layout.js';
+import { ruleFile } from '../pages/rules.js';
 
 const common = words('common');
 
@@ -16,7 +17,7 @@ function drawer(d) {
   return html`<details>
     <summary>${d.title}</summary>
     ${markdown(d.text)}
-    ${d.shows.map((s) => html`<section>${markdown(s.md, { shift: 2 })}</section>`)}
+    ${d.shows.map((s) => html`<section>${ruleFile(s.name, { shift: 2 })}</section>`)}
   </details>`;
 }
 

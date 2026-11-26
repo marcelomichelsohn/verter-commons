@@ -1,8 +1,8 @@
 // The agreement's page: what both people see, built only from what openForParty (or,
 // read-only, openForAdmin) returned and the records read through it.
 import { words, rules } from '../commons.js';
-import { html, raw, say, name } from '../pages/html.js';
-import { markdown } from '../pages/markdown.js';
+import { html, say, name } from '../pages/html.js';
+import { ruleText } from '../pages/rules.js';
 import { page } from '../pages/layout.js';
 import { field, form, hidden } from '../pages/form.js';
 import { formatMoney, formatDate, formatMoment } from '../pages/format.js';
@@ -65,16 +65,20 @@ function entriesSection(opened, entries, people, env, values, readOnly) {
 
 // ---------- paid so far and still owed ----------
 
+// An agreement signed before the money part was a rule can have none.
+const noMoneyPart = (p) => p.money.part === 0 && p.money.installments.length === 0 && p.money.paid === 0;
+
 function paidSection(opened, entries, reports, env) {
   if (!opened.inForce) return html`<section id="paid"><h2>${t('paid_title')}</h2><p>${say(t, 'paid_not_in_force')}</p></section>`;
   const p = paidAndOwed({ version: opened.inForce, entries, reports });
   const m = (c) => formatMoney(c, env);
   return html`<section id="paid">
     <h2>${t('paid_title')}</h2>
+    ${noMoneyPart(p) ? html`<p>${say(t, 'paid_money_none')}</p>` : html`
     <p>${say(t, 'paid_money', { paid: m(p.money.paid), part: m(p.money.part), left: m(p.money.left) })}</p>
     <ul>${p.money.installments.map((i) => html`<li>${say(t, 'paid_installment', {
       amount: m(i.amount), date: formatDate(i.due), status: t(i.covered ? 'installment_covered' : 'installment_open'),
-    })}</li>`)}</ul>
+    })}</li>`)}</ul>`}
     ${p.share && p.share.cap != null ? html`<p>${say(t, 'paid_share_cap', { paid: m(p.share.paid), left: m(p.share.left), cap: m(p.share.cap) })}</p>` : ''}
     ${p.share && p.share.cap == null ? html`<p>${say(t, 'paid_share_months', {
       paid: m(p.share.paid), counted: p.share.counted, months: p.share.months, left: p.share.left,
@@ -133,9 +137,6 @@ function historyStatus(opened, version, waiting) {
   return t('history_replaced');
 }
 
-// A rule's text keeps its bold and code marks, without the paragraph around it.
-const inlineMarkdown = (text) => raw(String(markdown(text)).replace(/^<p>|<\/p>$/g, ''));
-
 function rulesSection(opened) {
   const signedOn = opened.agreement.signed_on;
   if (!signedOn) return '';
@@ -144,7 +145,7 @@ function rulesSection(opened) {
     <h2>${t('rules_after_title')}</h2>
     ${later.length === 0 ? html`<p>${say(t, 'rules_after_none', { date: formatDate(signedOn) })}</p>` : html`
       <p>${say(t, 'rules_after_intro', { date: formatDate(signedOn) })}</p>
-      <ul>${later.map((r) => html`<li>${say(t, 'rule_line', { text: inlineMarkdown(r.text), date: formatDate(r.date) })}</li>`)}</ul>`}
+      <ul>${later.map((r) => html`<li>${ruleText(r)}</li>`)}</ul>`}
   </section>`;
 }
 

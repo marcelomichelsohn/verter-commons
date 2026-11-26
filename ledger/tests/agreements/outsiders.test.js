@@ -1,15 +1,19 @@
 // Someone who is not one of the two people (another signed-in person, the admin, or
 // no one signed in) gets, on every agreement route, the same page as for an agreement
-// that doesn't exist. One walk over every route of the agreements and results modules
-// whose path has an agreement id, so a route added later is walked too.
+// that doesn't exist. One walk over every registered route whose path has an agreement
+// id, in every module, so a route or a module added later is walked too.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, browser, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
 import { providerAndClient, agreementWithEverything, section } from '../helpers/agreements.js';
 import { agreementIdRoutes, assertOutsiderRefused } from '../helpers/outsiders.js';
-import * as agreements from '../../src/routes/agreements.js';
-import * as results from '../../src/routes/results.js';
 
-const ROUTES = agreementIdRoutes([agreements, results]);
+const ROUTES = agreementIdRoutes();
+const WHO = ['another provider', 'another client', 'the admin', 'no one signed in'];
+// The admin module's route is the admin's own way in: the admin is refused it by GET
+// (there is none), and a POST by the admin writes an opening and then shows the
+// agreement, which the admin tests cover (tests/admin/). So the admin counts as an
+// outsider only on the routes of the other modules; everyone else is an outsider there too.
+const outsidersFor = (route) => (route.module === 'admin' ? WHO.filter((w) => w !== 'the admin') : WHO);
 
 let env, dispose, log, parties, id, outsiders;
 beforeAll(async () => {
@@ -42,8 +46,11 @@ describe('must-never 1, on every agreement route: an outsider gets the not-found
     expect(ROUTES.length).toBeGreaterThan(0);
     expect(ROUTES.some((r) => r.method === 'POST')).toBe(true);
   });
+  it('includes routes from more than one module', () => {
+    expect(new Set(ROUTES.map((r) => r.module)).size).toBeGreaterThan(1);
+  });
   for (const route of ROUTES) {
-    for (const who of ['another provider', 'another client', 'the admin', 'no one signed in']) {
+    for (const who of outsidersFor(route)) {
       it(`${route.method} ${route.path}, ${who}`, async () => {
         await assertOutsiderRefused(env.DB, outsiders[who], route, { realId: id, missingId: id + 1000 });
       });

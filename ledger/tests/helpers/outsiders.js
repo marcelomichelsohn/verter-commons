@@ -3,9 +3,14 @@
 // records. Throws the openings rule's GuardError otherwise, so the wrong case runner
 // can tell this check from any other failure.
 import { GuardError } from '../../src/guards/index.js';
+import { ROUTE_MODULES } from '../../src/routes/index.js';
 
-// Every route of these modules whose path carries an agreement id.
-export const agreementIdRoutes = (modules) => modules.flatMap((m) => m.routes).filter((r) => r.path.includes(':id'));
+// Every route whose path carries an agreement id, from every module registered in
+// src/routes/index.js, so a module added later is walked without anyone remembering.
+// Each route carries the name of its module.
+export const agreementIdRoutes = (modules = ROUTE_MODULES) => Object.entries(modules)
+  .flatMap(([module, m]) => m.routes.map((r) => ({ ...r, module })))
+  .filter((r) => r.path.includes(':id'));
 
 const TABLES = ['agreement', 'agreement_version', 'signature', 'entry', 'report', 'opening'];
 async function counts(db) {

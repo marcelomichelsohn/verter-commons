@@ -9,20 +9,22 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 ## Commands
 | Action | Command |
 |---|---|
-| Run locally | copy `.dev.vars.example` to `.dev.vars`, then `npm run migrate:local`, then `npx wrangler dev`; sign-in links are printed in that terminal |
+| Run locally | copy `.dev.vars.example` to `.dev.vars`, then `npm run migrate:local`, then `npm run dev`; sign-in links are printed in that terminal |
 | All tests | npm test |
 | The `.wrong` cases (deliberately broken; each must fail) | npm run test:wrong |
 | One test | npx vitest run <file> |
 | Migrate the local database | npm run migrate:local |
-| Migrate the database | npx wrangler d1 migrations apply <db> |
-| Deploy | npx wrangler deploy |
+| Migrate the database | WRANGLER_SEND_METRICS=false npx wrangler d1 migrations apply <db> |
+| Deploy | WRANGLER_SEND_METRICS=false npx wrangler deploy |
+
+The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a computer's own wrangler setting overrides `send_metrics = false` in `wrangler.toml`. Run wrangler by hand the same way.
 
 ## How the code is laid out
-- `src/index.js`: the Worker. Every request: refuse live keys, refuse a POST from another site, find who is signed in, send them to /terms until they accept, then run the route.
+- `src/index.js`: the Worker. Every request: refuse live keys, refuse a POST from another site, find who is signed in, send them to /terms until they accept the terms as they read now, then run the route.
 - `src/routes/`: one module per area, each exporting its `routes`; all of them are registered in `src/routes/index.js`.
-- `src/pages/`: the page frame (with the alpha warning's short line), HTML escaping, forms, markdown, money and dates. `format.js` also holds the ledger's clock: `today(env)`, and dates and moments shown in `LEDGER_TIMEZONE` (stored moments stay UTC).
-- `src/accounts/`: people, sign-in links, sessions and tokens (only hashes are stored).
-- `src/agreements/`: what the agreement pages share. `read.js` is the one door to an agreement's records (through `openAgreement`; anyone but the two people gets the not-found page); `openForAdmin` lets the admin in only after `openAgreement` has written the opening; `terms-form.js` builds the form from ../commons/rules/each-agreement-decides.md and checks the hard lines; `page.js` and `reports.js` draw the agreement's page, and its read-only mode (no form, no button, no original) for the admin.
+- `src/pages/`: the page frame (with the alpha warning's short line), HTML escaping, forms, markdown, money and dates. `rules.js` shows a rule for people (no field key or default hint, the date with the month by name), on the homepage and on an agreement's page. `format.js` also holds the ledger's clock: `today(env)`, and dates and moments shown in `LEDGER_TIMEZONE` (stored moments stay UTC).
+- `src/accounts/`: people, sign-in links and invitation links (each with how long it lasts, in `links.js`), sessions and tokens (only hashes are stored). `terms-version.js`: the version of the terms, a short hash of the text the terms page shows; a person who accepted another version is asked again.
+- `src/agreements/`: what the agreement pages share. `read.js` is the one door to an agreement's records (through `openAgreement`; anyone but the two people gets the not-found page); `openForAdmin` lets the admin in only after `openAgreement` has written the opening; `terms-form.js` builds the form from ../commons/rules/each-agreement-decides.md and checks the hard lines, leaving out, for an agreement signed outside the system, every requirement and default dated after the day it was signed (`laterThan`); `page.js` and `reports.js` draw the agreement's page, and its read-only mode (no form, no button, no original) for the admin.
 - `src/guards/`: the checks for the rules; pages call these and never work around them.
 - `src/money/`: the money arithmetic, in integer cents (`paid-and-owed.js`: the block at the top of an agreement's page and each month's share).
 - `src/commons.js`: reads every file in ../commons/ the pages use; a missing word throws.
@@ -35,8 +37,11 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 - Each item of ../commons/rules/never-happens.md (tests/never/), with a deliberately broken .wrong case that must fail.
 - Money: the revenue share above the baseline; units left after a sale; totals on the homepage (never one agreement's amount); which rules an agreement predates. Made-up numbers only.
 - Every change to an agreement needs both signatures and produces a diff.
-- The agreement form's checks of the hard lines, signing, changing, entries, the original of an agreement signed outside the system, and the monthly share (tests/agreements/, tests/results/).
-- Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes (tests/agreements/outsiders.test.js), with a .wrong case.
+- The agreement form's checks of the hard lines, signing, changing, entries (never dated after today), the original of an agreement signed outside the system, an agreement signed outside before some rules existed (tests/agreements/older-agreement.test.js), and the monthly share (tests/agreements/, tests/results/).
+- Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes, taken from every module registered in `src/routes/index.js` (tests/agreements/outsiders.test.js), with a .wrong case.
+- The terms: a person who has not accepted them, or accepted an older version, is sent to /terms on every route (tests/accounts/terms-walk.test.js, tests/never/07-*).
+- Invitations expire (tests/accounts/invitations.test.js); the print switch for sign-in links prints nothing on a host that is not this computer (tests/never/11-*).
+- The homepage shows rules without a dd/mm/yyyy date or a field key (tests/pages/home-rules.test.js).
 - The admin's page (tests/admin/): only the admin reaches it; the list shows nothing from inside an agreement; a GET opens nothing; each POST writes one opening before the details, both people see it, and the original is never offered; a .wrong case for a read path that skips the opening.
 - The download (tests/download/): only your own agreements, no last name, no email, and no opening written.
 - The signing day is the ledger's local day (tests/agreements/signing-day.test.js).

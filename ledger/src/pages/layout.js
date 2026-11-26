@@ -12,6 +12,7 @@ nav a, nav form { margin-right: 1rem; display: inline; }
 .error { color: #a00000; }
 .made-up-label { font-size: .8em; border: 1px solid; padding: 0 .3em; }
 label small, p small { display: block; color: #555; }
+.muted { color: #555; font-size: .9em; }
 `;
 
 function nav(person) {

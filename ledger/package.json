@@ -8,8 +8,8 @@
   "scripts": {
     "test": "vitest run",
     "test:wrong": "node tests/run-wrong.js",
-    "dev": "wrangler dev",
-    "migrate:local": "wrangler d1 migrations apply verter-commons --local"
+    "dev": "WRANGLER_SEND_METRICS=false wrangler dev",
+    "migrate:local": "WRANGLER_SEND_METRICS=false wrangler d1 migrations apply verter-commons --local"
   },
   "devDependencies": {
     "vitest": "^5.1.2",

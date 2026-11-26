@@ -14,6 +14,8 @@ import {
 } from '../accounts/links.js';
 import { MailError } from '../mail.js';
 import { downloadLink } from '../pages/download-link.js';
+import { termsVersion } from '../accounts/terms-version.js';
+import { acceptedCurrentTerms } from '../guards/index.js';
 
 const t = words('accounts');
 
@@ -139,11 +141,12 @@ async function linkLanding(ctx) {
   });
 }
 
-// After signing in, a person who has not accepted the terms lands on /terms.
+// After signing in, a person who has not accepted the current terms lands on /terms.
 export async function signInAs(ctx, person) {
   const signedIn = await applyAdminFlag(ctx.db, ctx.env, person);
   const cookie = await startSession(ctx.db, ctx.request, signedIn.id);
-  return redirect(signedIn.terms_accepted_at ? '/me' : '/terms', { 'Set-Cookie': cookie });
+  const accepted = acceptedCurrentTerms(signedIn, await termsVersion());
+  return redirect(accepted ? '/me' : '/terms', { 'Set-Cookie': cookie });
 }
 
 async function useLink(ctx) {

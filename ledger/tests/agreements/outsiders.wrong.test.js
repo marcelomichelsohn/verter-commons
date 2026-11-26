@@ -6,8 +6,6 @@ import worker from '../../src/index.js';
 import { setup, captureLog, browser } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce } from '../helpers/agreements.js';
 import { agreementIdRoutes, assertOutsiderRefused } from '../helpers/outsiders.js';
-import * as agreements from '../../src/routes/agreements.js';
-import * as results from '../../src/routes/results.js';
 
 const leakRoute = { method: 'GET', path: '/agreements/:id/leak' };
 
@@ -30,7 +28,7 @@ describe('wrong case, must-never 1 at the page level', () => {
 
   it('a route that hands an agreement\'s details to someone not signed in', async () => {
     const outsider = browser(env, { handler: leakingWorker });
-    for (const route of [...agreementIdRoutes([agreements, results]), leakRoute]) {
+    for (const route of [...agreementIdRoutes(), leakRoute]) {
       await assertOutsiderRefused(env.DB, outsider, route, { realId: id, missingId: id + 1000 });
     }
     expect(true).toBe(true);

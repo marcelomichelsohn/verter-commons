@@ -1,4 +1,4 @@
-# Copy this file to .dev.vars to run the ledger on your own computer (npx wrangler dev).
+# Copy this file to .dev.vars to run the ledger on your own computer (npm run dev).
 # .dev.vars itself is never committed: git ignores it.
 
 # 1 = print sign-in and invitation links in the terminal instead of emailing them.

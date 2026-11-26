@@ -15,4 +15,5 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `error_title`: Something went wrong
 - `error_text`: The system could not finish this. Try again in a moment, and if it keeps happening, tell the admin.
 - `cross_site_title`: Form not accepted
+- `rule_in_force_since`: in force since {date}
 - `cross_site_text`: This form did not come from a page of this site, so it was not accepted. Open the page on this site and send it again.

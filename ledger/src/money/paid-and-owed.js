@@ -43,7 +43,8 @@ const startOfNextMonth = (period) => dueDay(period, 1);
 //   reports  [{ period: 'YYYY-MM', revenue, costs, taxes, net_profit }]
 //   entries  the agreement's entries (revenue-share payments count against the cap)
 // Returns [{ period, figure, baseline, share, above, due }], where due is null when
-// nothing is due for that month.
+// nothing is due for that month, or when the agreement sets no pay day (one signed
+// before that line existed).
 //
 // What counts as already paid for a month: the shares worked out for the months before
 // it, or, when the client paid more than those, the revenue-share payments made before
@@ -71,7 +72,7 @@ export function sharesByMonth({ version, reports, entries }) {
       baseline: version.baseline,
       share,
       above,
-      due: share > 0 ? dueDay(report.period, version.share_pay_day) : null,
+      due: share > 0 && version.share_pay_day != null ? dueDay(report.period, version.share_pay_day) : null,
     };
   });
 }
