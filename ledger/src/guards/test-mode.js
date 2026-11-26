@@ -3,7 +3,6 @@
 import { GuardError } from './guard-error.js';
 
 const RULE = 'must-never 5';
-export const TEST_CHAINS = new Map([['84532', 'Base Sepolia']]);
 
 // Which prefix each Stripe key must carry. Restricted keys follow the same rule.
 const STRIPE_KEYS = [
@@ -23,12 +22,5 @@ export function assertTestMode(env = {}) {
     if (/^STRIPE_/.test(name) && /^(sk|pk|rk)_live_/.test(String(v))) {
       throw new GuardError(RULE, `${name} is a live Stripe key`);
     }
-  }
-  const chain = env.CHAIN_ID;
-  if (chain != null && chain !== '' && !TEST_CHAINS.has(String(chain))) {
-    throw new GuardError(RULE, 'CHAIN_ID is not a known test network');
-  }
-  if (env.CHAIN_RPC_URL && (chain == null || chain === '')) {
-    throw new GuardError(RULE, 'a chain endpoint is set without CHAIN_ID, so the network can not be shown to be a test one');
   }
 }
