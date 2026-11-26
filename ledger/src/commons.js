@@ -10,6 +10,8 @@ import notDecidedMd from '../../commons/rules/not-decided.md';
 // The words on the pages, the alpha warning, the terms and the homepage texts.
 import commonPagesMd from '../../commons/pages/common.md';
 import accountsPagesMd from '../../commons/pages/accounts.md';
+import agreementsPagesMd from '../../commons/pages/agreements.md';
+import resultsPagesMd from '../../commons/pages/results.md';
 import alphaWarningMd from '../../commons/alpha-warning.md';
 import termsOfServiceMd from '../../commons/terms-of-service.md';
 import introMd from '../../commons/homepage/intro.md';
@@ -75,11 +77,15 @@ const lines = (md) => md.replace(/\r\n/g, '\n').split('\n');
 
 const FIELD_LINE = /^- \*\*(.+?)\*\* \(`([a-z_]+)`, ([^)]+)\):\s*(.*)$/;
 
+// Each field also carries the ## heading it sits under, so the form can group the
+// fields the way the file does.
 export function parseFields(md, file = 'each-agreement-decides.md') {
   const out = [];
   const seen = new Set();
+  let section = null;
   lines(md).forEach((raw, i) => {
     const lineNo = i + 1;
+    if (raw.startsWith('## ')) { section = raw.slice(3).trim(); return; }
     if (!LIST_ITEM.test(raw)) return;
     const dated = splitDate(raw, file, lineNo);
     if (!dated) throw new CommonsParseError(file, lineNo, 'a field line has no "in force since" date');
@@ -108,7 +114,7 @@ export function parseFields(md, file = 'each-agreement-decides.md') {
       help = rest.slice(0, ex).trim();
       example = rest.slice(ex).trim().slice('Example: '.length).trim();
     }
-    const field = { label, key, kind, optional, help, example, inForceSince: dated.date };
+    const field = { label, key, kind, optional, help, example, section, inForceSince: dated.date };
     if (choices) field.choices = choices;
     out.push(field);
   });
@@ -223,6 +229,8 @@ export const versionFields = () => fields().filter((f) => !AGREEMENT_LEVEL_FIELD
 export const PAGE_FILES = {
   'common.md': commonPagesMd,
   'accounts.md': accountsPagesMd,
+  'agreements.md': agreementsPagesMd,
+  'results.md': resultsPagesMd,
 };
 
 // The homepage drawers, in the order of their file names; a test compares this list

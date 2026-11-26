@@ -55,7 +55,7 @@ describe('sending a link by email through Resend', () => {
     stubFetch();
     const res = await browser(env).post('/sign-up', { first_name: 'Plimby', last_name: 'Ploffington', email: 'plimby@example.test' });
     expect(res.status).toBe(503);
-    expect(await res.text()).toContain('Email is not set up on this ledger yet');
+    expect(await res.text()).toContain('Email is not set up in this system yet');
     expect(calls).toHaveLength(0);
     expect(await db.prepare('SELECT * FROM person').first()).toBeNull();
     expect(await db.prepare('SELECT * FROM sign_in_token').first()).toBeNull();

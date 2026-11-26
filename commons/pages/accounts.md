@@ -4,7 +4,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 
 ## Sign up
 - `sign_up_title`: Sign up as a provider
-- `sign_up_intro`: Anyone can sign up as a provider. Clients and buyers come in when a provider invites them.
+- `sign_up_intro`: Anyone can sign up as a provider. Clients and buyers join when a provider invites them.
 - `first_name_label`: First name
 - `last_name_label`: Last name
 - `last_name_help`: Your last name is never shown on the public homepage.
@@ -19,14 +19,14 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `sign_in_button`: Send me a link
 - `check_title`: Check your email
 - `check_text`: If that email has an account here, a sign-in link is on its way. The link works once, and only for {minutes} minutes.
-- `check_text_local`: This ledger is running on your own computer, so the link is printed where it runs instead of being emailed.
-- `mail_not_set_up`: Email is not set up on this ledger yet, so no link can be sent. The admin has to set it up first.
+- `check_text_local`: The system is running on your own computer, so the link is shown in the window where it runs instead of being emailed.
+- `mail_not_set_up`: Email is not set up in this system yet, so no link can be sent. The admin has to set it up first.
 - `mail_failed`: The email could not be sent. Try again in a moment.
 - `link_title`: Sign in
 - `link_text`: Press the button to sign in. The link works once, and only for {minutes} minutes after it was sent.
 - `link_button`: Sign in
 - `link_refused_title`: This link doesn't work
-- `link_refused_text`: The link was already used, it ran out of time, or part of it is missing. You can ask for a new one.
+- `link_refused_text`: The link was already used, it has expired, or part of it is missing. You can ask for a new one.
 - `link_ask_again`: Ask for a new link
 - `sign_in_email_subject`: Your sign-in link for Verter Commons
 - `sign_in_email_body`: Open this link to sign in: {link}
@@ -34,20 +34,23 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 
 ## Terms
 - `terms_title`: The alpha warning and the terms of service
-- `terms_intro`: Read both before you go on. You can use the ledger only after you accept them.
+- `terms_intro`: Read both before you go on. You can use the system only after you accept them.
 - `terms_button`: I accept the terms
 - `terms_accepted_on`: You accepted these terms on {date}.
 
 ## Your page
 - `me_title`: Your page
 - `me_hello`: Signed in as {name}.
-- `me_roles`: You are here as: {roles}.
+- `me_roles`: Your roles here: {roles}.
 - `role_provider`: provider
 - `role_client`: client
 - `role_market`: buyer
-- `me_let_in_by`: You were let in by {name}.
-- `me_signed_up_alone`: You signed up on your own, so no one let you in.
+- `me_let_in_by`: You were invited by {name}.
+- `me_signed_up_alone`: You signed up on your own, without an invitation.
 - `me_admin`: You are this ledger's admin.
+- `me_agreements_link`: Your agreements
+- `me_become_provider_text`: A client can also be a provider and write agreements with clients of their own.
+- `me_become_provider_button`: Become a provider
 - `me_invitations_title`: Invitations you sent
 - `me_invitations_none`: You haven't sent any invitations.
 - `invitation_line`: {email}, {kind}, sent on {date}: {status}
@@ -67,10 +70,10 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `invite_yourself`: You can't invite yourself.
 - `invite_only_providers`: Only providers can send invitations.
 - `invite_sent`: The invitation to {email} is on its way.
-- `invite_sent_local`: This ledger is running on your own computer, so the invitation link is printed where it runs instead of being emailed.
+- `invite_sent_local`: The system is running on your own computer, so the invitation link is shown in the window where it runs instead of being emailed.
 - `invitation_title`: You were invited
 - `invitation_text`: {name} invited you {kind}. Fill in your name to join.
-- `invitation_text_existing`: {name} invited you {kind}. You already have an account with this email, so joining adds this to it.
+- `invitation_text_existing`: {name} invited you {kind}. You already have an account with this email, so joining adds this role to your account.
 - `invited_as_client`: to record agreements with them, as their client
 - `invited_to_marketplace`: to the marketplace, to buy the goods and services offered there
 - `invitation_button`: Join

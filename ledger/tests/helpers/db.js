@@ -35,7 +35,8 @@ export async function applySchema(db) {
   }
 }
 
-// A fresh database with the schema applied. Call dispose() when done.
+// A fresh database with the schema applied, and a file bucket like the Worker's FILES.
+// Call dispose() when done.
 export async function freshDb({ withSchema = true } = {}) {
   // The Miniflare that comes with this wrangler takes a new options shape; wrangler
   // itself passes the documented one through convertV4MiniflareOptions, and so do we.
@@ -44,8 +45,10 @@ export async function freshDb({ withSchema = true } = {}) {
     script: 'export default { fetch() { return new Response(null, { status: 204 }); } };',
     compatibilityDate: '2026-11-20',
     d1Databases: { DB: 'test-ledger' },
+    r2Buckets: { FILES: 'test-files' },
   }));
   const db = await mf.getD1Database('DB');
+  const files = await mf.getR2Bucket('FILES');
   if (withSchema) await applySchema(db);
-  return { db, dispose: () => mf.dispose() };
+  return { db, files, dispose: () => mf.dispose() };
 }

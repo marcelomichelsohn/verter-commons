@@ -2,9 +2,12 @@
 import { html } from './html.js';
 
 //   field({ name, label, type = 'text', value, help, required = true, options })
-// options (for type 'radio'): [{ value, label }]
+// options (for type 'radio'): [{ value, label }]; type 'textarea' gives a text box.
 export function field({ name, label, type = 'text', value = '', help = null, required = true, options = null }) {
   const helpLine = help ? html`<small>${help}</small>` : '';
+  if (type === 'textarea') {
+    return html`<label>${label}<br><textarea name="${name}" rows="3" cols="50"${required ? html` required` : ''}>${value}</textarea></label>${helpLine}`;
+  }
   if (type === 'radio') {
     return html`<fieldset><legend>${label}</legend>${options.map((o) => html`
       <label><input type="radio" name="${name}" value="${o.value}"${o.value === value ? html` checked` : ''}${required ? html` required` : ''}> ${o.label}</label>`)}
@@ -26,8 +29,18 @@ export function form({ action, button, fields = [], error = null }) {
 
 // Reads a posted form into a plain object of trimmed strings.
 export async function readForm(request) {
+  return (await readFormWithFiles(request)).values;
+}
+
+// The same, plus the files: { values, files: { name: File } }. An empty file input
+// (nothing chosen) is left out.
+export async function readFormWithFiles(request) {
   const data = await request.formData();
-  const out = {};
-  for (const [k, v] of data.entries()) if (typeof v === 'string') out[k] = v.trim();
-  return out;
+  const values = {};
+  const files = {};
+  for (const [k, v] of data.entries()) {
+    if (typeof v === 'string') values[k] = v.trim();
+    else if (v && v.size > 0) files[k] = v;
+  }
+  return { values, files };
 }

@@ -6,7 +6,7 @@ import { page, redirect } from '../pages/layout.js';
 import { field, form, hidden, readForm } from '../pages/form.js';
 import { formatDate } from '../pages/format.js';
 import {
-  normalizeEmail, looksLikeEmail, findByEmail, findById, createPerson, applyAdminFlag,
+  normalizeEmail, looksLikeEmail, findByEmail, findById, createPerson, applyAdminFlag, addRole,
 } from '../accounts/people.js';
 import { startSession, endSession } from '../accounts/sessions.js';
 import {
@@ -188,9 +188,18 @@ async function me(ctx) {
       ${roles ? html`<p>${say(t, 'me_roles', { roles })}</p>` : ''}
       <p>${inviter ? say(t, 'me_let_in_by', { name: name(inviter) }) : say(t, 'me_signed_up_alone')}</p>
       ${p.is_admin === 1 ? html`<p>${say(t, 'me_admin')}</p>` : ''}
+      <p><a href="/agreements">${say(t, 'me_agreements_link')}</a></p>
+      ${p.is_provider === 1 ? '' : html`<p>${say(t, 'me_become_provider_text')}</p>
+        ${form({ action: '/me/provider', button: t('me_become_provider_button') })}`}
       ${invitations}
       <form method="post" action="/sign-out"><button type="submit">${words('common')('nav_sign_out')}</button></form>`,
   });
+}
+
+// The rules let a client become a provider too: anyone can sign up as a provider.
+async function becomeProvider(ctx) {
+  await addRole(ctx.db, ctx.person.id, 'provider');
+  return redirect('/me');
 }
 
 export const routes = [
@@ -203,4 +212,5 @@ export const routes = [
   { method: 'POST', path: '/sign-in/link', handler: useLink },
   { method: 'POST', path: '/sign-out', handler: signOut },
   { method: 'GET', path: '/me', handler: me, signedIn: true },
+  { method: 'POST', path: '/me/provider', handler: becomeProvider, signedIn: true },
 ];

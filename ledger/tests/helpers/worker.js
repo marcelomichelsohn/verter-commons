@@ -13,24 +13,28 @@ export const ADMIN_EMAIL = 'admin@example.test';
 
 // A fresh database and the env the Worker sees on this machine.
 export async function setup(envChanges = {}) {
-  const { db, dispose } = await freshDb();
+  const { db, files, dispose } = await freshDb();
   const env = {
-    DB: db, LEDGER_CURRENCY: 'BRL', LOCAL_PRINT_SIGNIN_LINK: '1', ADMIN_EMAIL, ...envChanges,
+    DB: db, FILES: files, LEDGER_CURRENCY: 'BRL', LOCAL_PRINT_SIGNIN_LINK: '1', ADMIN_EMAIL, ...envChanges,
   };
   return { db, env, dispose };
 }
 
-export function browser(env, { origin = ORIGIN } = {}) {
+// handler: what answers the requests; the Worker's own fetch unless a test stands in.
+// A form given as FormData (with a file, say) is sent as multipart.
+export function browser(env, { origin = ORIGIN, handler = worker.fetch } = {}) {
   let cookie = null;
   async function send(method, path, { form = null, headers = {} } = {}) {
     const h = { ...headers };
     if (cookie) h.Cookie = cookie;
     let body;
-    if (form) {
+    if (form instanceof FormData) {
+      body = form;
+    } else if (form) {
       body = new URLSearchParams(form).toString();
       h['content-type'] = 'application/x-www-form-urlencoded';
     }
-    const res = await worker.fetch(new Request(origin + path, { method, headers: h, body }), env);
+    const res = await handler(new Request(origin + path, { method, headers: h, body }), env);
     const set = res.headers.get('Set-Cookie');
     if (set) {
       const value = set.split(';')[0];

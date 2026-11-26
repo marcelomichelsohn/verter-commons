@@ -1,0 +1,97 @@
+// The one door to an agreement's records for its pages. openForParty goes through
+// openAgreement (src/guards/), which lets in only the two people; everything else here
+// takes what openForParty returned, so no record is read before that check has run.
+import { openAgreement, listOpenings, GuardError } from '../guards/index.js';
+import { findById } from '../accounts/people.js';
+import { today } from '../pages/format.js';
+
+// The rule openAgreement names when it refuses a reader (src/guards/openings.js).
+const OPENINGS_RULE = 'must-never 1';
+
+const agreementId = (text) => (/^[1-9]\d{0,15}$/.test(text ?? '') ? Number(text) : null);
+
+// For one of the two people: { agreement, inForce, provider, client, me, other, role }.
+// For anyone else, signed in or not, and for an agreement that doesn't exist: null,
+// so the page can't tell the two apart. The id is the route's :id unless given.
+export async function openForParty(ctx, idText = ctx.params.id) {
+  const id = agreementId(String(idText ?? ''));
+  if (id === null || !ctx.person) return null;
+  let opened;
+  try {
+    opened = await openAgreement(ctx.db, { personId: ctx.person.id, agreementId: id });
+  } catch (e) {
+    if (e instanceof GuardError && e.rule === OPENINGS_RULE) return null;
+    throw e;
+  }
+  const { agreement, version } = opened;
+  const provider = await findById(ctx.db, agreement.provider_id);
+  const client = await findById(ctx.db, agreement.client_id);
+  const role = agreement.provider_id === ctx.person.id ? 'provider' : 'client';
+  return {
+    agreement,
+    inForce: version,
+    provider,
+    client,
+    role,
+    me: role === 'provider' ? provider : client,
+    other: role === 'provider' ? client : provider,
+  };
+}
+
+// Every version, oldest first, each with its signatures: [{ ...row, signatures: [{ person_id, signed_at }] }].
+export async function versionsOf(db, opened) {
+  const { results: versions } = await db.prepare(
+    'SELECT * FROM agreement_version WHERE agreement_id = ? ORDER BY version',
+  ).bind(opened.agreement.id).all();
+  const { results: signatures } = await db.prepare(
+    `SELECT s.version_id, s.person_id, s.signed_at FROM signature s
+       JOIN agreement_version v ON v.id = s.version_id
+      WHERE v.agreement_id = ? ORDER BY s.signed_at, s.id`,
+  ).bind(opened.agreement.id).all();
+  return versions.map((v) => ({ ...v, signatures: signatures.filter((s) => s.version_id === v.id) }));
+}
+
+// The version waiting for signatures (newer than the one in force), or null. Only one
+// can wait at a time.
+export const waitingVersion = (opened, versions) => {
+  const inForceNumber = opened.inForce ? opened.inForce.version : 0;
+  return versions.filter((v) => v.version > inForceNumber).at(-1) ?? null;
+};
+
+export async function entriesOf(db, opened) {
+  const { results } = await db.prepare(
+    'SELECT * FROM entry WHERE agreement_id = ? ORDER BY on_date, id',
+  ).bind(opened.agreement.id).all();
+  return results;
+}
+
+export async function reportsOf(db, opened) {
+  const { results } = await db.prepare(
+    'SELECT * FROM report WHERE agreement_id = ? ORDER BY period',
+  ).bind(opened.agreement.id).all();
+  return results;
+}
+
+export const openingsOf = (db, opened, person) =>
+  listOpenings(db, { personId: person.id, agreementId: opened.agreement.id });
+
+// 'withdrawn' | 'waiting' | 'waiting_outside' | 'change_waiting' | 'ended' | 'in_force'.
+// An agreement ends on its end date; the ledger has no other record of an ending.
+export function stateOf(opened, versions) {
+  if (versions.length === 0) return 'withdrawn';
+  if (!opened.inForce) return opened.agreement.signed_outside_on ? 'waiting_outside' : 'waiting';
+  if (waitingVersion(opened, versions)) return 'change_waiting';
+  if (opened.inForce.end_date && opened.inForce.end_date < today()) return 'ended';
+  return 'in_force';
+}
+
+// Wraps a route handler for /agreements/:id/...: one of the two people gets
+// handler(ctx, opened); anyone else gets the not-found page, the same page an
+// agreement that doesn't exist gives.
+export function forParty(handler, notFound) {
+  return async (ctx) => {
+    const opened = await openForParty(ctx);
+    if (!opened) return notFound(ctx);
+    return handler(ctx, opened);
+  };
+}

@@ -6,7 +6,9 @@ import * as home from './home.js';
 import * as accounts from './accounts.js';
 import * as terms from './terms.js';
 import * as invitations from './invitations.js';
+import * as agreements from './agreements.js';
+import * as results from './results.js';
 
-export const ROUTE_MODULES = { home, accounts, terms, invitations };
+export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results };
 
 export const ROUTES = Object.values(ROUTE_MODULES).flatMap((m) => m.routes);

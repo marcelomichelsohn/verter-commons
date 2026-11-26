@@ -13,6 +13,12 @@ database_name = "verter-commons"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "schema"
 
+# The originals of agreements signed outside the system. Local runs (wrangler dev,
+# the tests) use a simulated bucket on this computer.
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "verter-commons-files"
+
 # The pages read their words from ../commons/*.md, imported as plain text.
 [[rules]]
 type = "Text"

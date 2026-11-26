@@ -7,6 +7,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_sign_up`: Sign up as a provider
 - `nav_sign_in`: Sign in
 - `nav_me`: Your page
+- `nav_agreements`: Your agreements
 - `nav_invite`: Invite someone
 - `nav_sign_out`: Sign out
 - `not_found_title`: Page not found
@@ -14,4 +15,4 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `error_title`: Something went wrong
 - `error_text`: The system could not finish this. Try again in a moment, and if it keeps happening, tell the admin.
 - `cross_site_title`: Form not accepted
-- `cross_site_text`: This form was sent from another site, so it was not accepted. Open the page on this site and send it again.
+- `cross_site_text`: This form did not come from a page of this site, so it was not accepted. Open the page on this site and send it again.

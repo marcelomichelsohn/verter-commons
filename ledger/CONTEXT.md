@@ -4,7 +4,7 @@
 The code that runs one ledger: a Cloudflare Worker with its database (D1), file storage (R2) and a scheduled check. Pages read their words from ../commons/ and their look from ../style/.
 
 ## Where the data lives
-Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2. The repo holds the shapes (schema/), never the records. Backup: admin/runbooks/restore.md. Each person can download their own agreements from their page.
+Everything people do (accounts, agreements and their versions, signatures, entries, reports, listings, sales, messages, impressions, openings, contributions) lives only in this ledger's D1 database. Pictures and attached originals live in R2 (the binding `FILES`; on your own computer, wrangler keeps a local copy). The repo holds the shapes (schema/), never the records. Backup: admin/runbooks/restore.md. Each person can download their own agreements from their page.
 
 ## Commands
 | Action | Command |
@@ -22,17 +22,20 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 - `src/routes/`: one module per area, each exporting its `routes`; all of them are registered in `src/routes/index.js`.
 - `src/pages/`: the page frame (with the alpha warning's short line), HTML escaping, forms, markdown, money and dates.
 - `src/accounts/`: people, sign-in links, sessions and tokens (only hashes are stored).
+- `src/agreements/`: what the agreement pages share. `read.js` is the one door to an agreement's records (through `openAgreement`; anyone but the two people gets the not-found page); `terms-form.js` builds the form from ../commons/rules/each-agreement-decides.md and checks the hard lines; `page.js` and `reports.js` draw the agreement's page.
 - `src/guards/`: the checks for the rules; pages call these and never work around them.
-- `src/money/`: the money arithmetic, in integer cents.
+- `src/money/`: the money arithmetic, in integer cents (`paid-and-owed.js`: the block at the top of an agreement's page and each month's share).
 - `src/commons.js`: reads every file in ../commons/ the pages use; a missing word throws.
 - `src/mail.js`: sends email through Resend.
 - `schema/`: the database, one file per change.
-- `tests/`: `never/` for what never happens, `accounts/` and `pages/` through the Worker, `money/`.
+- `tests/`: `never/` for what never happens, `accounts/`, `agreements/`, `results/` and `pages/` through the Worker, `money/`.
 
 ## What must have tests
 - Each item of ../commons/rules/never-happens.md (tests/never/), with a deliberately broken .wrong case that must fail.
 - Money: the revenue share above the baseline; units left after a sale; totals on the homepage (never one agreement's amount); which rules an agreement predates. Made-up numbers only.
 - Every change to an agreement needs both signatures and produces a diff.
+- The agreement form's checks of the hard lines, signing, changing, entries, the original of an agreement signed outside the system, and the monthly share (tests/agreements/, tests/results/).
+- Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes (tests/agreements/outsiders.test.js), with a .wrong case.
 
 ## What does NOT need tests
 Page layout; the words (they come from commons/); the look; emails' wording.

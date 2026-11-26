@@ -13,7 +13,7 @@ describe('a POST from another site is refused', () => {
   it('with another Origin', async () => {
     const res = await browser(env).post('/sign-up', form, { origin: 'https://other.example.test' });
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain('This form was sent from another site');
+    expect(await res.text()).toContain('This form did not come from a page of this site');
     expect(await personByEmail(form.email)).toBeNull();
     expect(log.lines()).toHaveLength(0);
   });

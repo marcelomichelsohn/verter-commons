@@ -48,7 +48,7 @@ describe('invitations', () => {
 
     await client.post('/terms');
     const me = await (await client.get('/me')).text();
-    expect(me).toContain('You were let in by Plimby.');
+    expect(me).toContain('You were invited by Plimby.');
     expect(me).toContain('You are here as: client.');
 
     // The provider's page lists the invitation as accepted.
