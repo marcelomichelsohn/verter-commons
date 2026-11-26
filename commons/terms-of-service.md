@@ -6,7 +6,7 @@ Written in plain English, and not reviewed by a lawyer. You accept these terms b
 A ledger where providers record agreements with their clients, a marketplace where providers sell the goods and services their clients pay them with, and a public page that shows the network. It has no owner. Whoever keeps a ledger running is called the admin. In this ledger the admin is Marcelo.
 
 ## It is an alpha test
-- No real money moves: card payments run in Stripe's test mode, crypto on a test network with test coins, and contributions and the 5% in test mode.
+- No real money moves: card payments, contributions and the 5% all run in Stripe's test mode.
 - Don't use it with real clients or buyers yet.
 - The system can fail, and it can change or lose what you recorded. Keep your own copy of anything you can't afford to lose: you can download your own agreements at any time.
 
@@ -27,7 +27,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 
 ## The marketplace
 - Buyers get into the marketplace by a provider's invitation. Each listing shows who let the seller in; for a provider who signed up on their own, it shows no one.
-- A buyer pays the seller directly, by card or in crypto. The money never passes through anyone in the middle.
+- A buyer pays by card. The rule is that the money goes straight to the seller, with no one in the middle. During the alpha every test payment lands in one test account. With real money, each seller is paid directly; that part isn't built yet.
 - A complaint about something bought goes to the seller. Verter Commons doesn't refund, replace or judge.
 - What a provider lists comes from an agreement with a client, and the client is the one who delivers it. A provider can sell it for less than the client charges for it.
 
