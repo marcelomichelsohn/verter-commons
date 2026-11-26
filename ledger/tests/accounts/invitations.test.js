@@ -49,7 +49,7 @@ describe('invitations', () => {
     await client.post('/terms');
     const me = await (await client.get('/me')).text();
     expect(me).toContain('You were invited by Plimby.');
-    expect(me).toContain('You are here as: client.');
+    expect(me).toContain('Your roles here: client.');
 
     // The provider's page lists the invitation as accepted.
     expect(await (await provider.get('/me')).text()).toMatch(new RegExp(`${CLIENT}, as your client, sent on \\d+ \\w{3} \\d{4}: accepted on`));
