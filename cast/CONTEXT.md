@@ -1,7 +1,7 @@
 # cast/: the made-up people and agreements
 
 ## What this is
-The people and agreements invented to show how the commons works. Nobody here exists. They are typed into the live system by hand, they appear in the video, and after the made-up records are erased from the live system the labelled network on the homepage is drawn from these files.
+The people and agreements invented to show how the commons works. Nobody here exists. They are typed into the live system by hand, to show it working. After they are erased from the live system, the homepage draws the network, labeled as made up, from these files.
 
 ## Files
 | File | Holds |
@@ -11,13 +11,13 @@ The people and agreements invented to show how the commons works. Nobody here ex
 | tools/generate.py ⏳ | writes the people and agreement files from a seed |
 | tools/check.py ⏳ | compares the totals on the live homepage with these files |
 
-> ⏳ = forward-ref (L034): born in use, does not exist yet.
+> ⏳ = not written yet: it is created when the work first needs it.
 
 ## Changing the cast
 - **Working inputs:** the seed in tools/generate.py.
 - **Reference:** ../commons/rules/ (an agreement in the cast follows every rule a real one follows).
 - **Do NOT load:** ../ledger/src/.
-- **The one check:** whoever keeps the ledger running approves the cast list before anyone types it in.
+- **The one check:** the admin approves the cast list before anyone types it in.
 
 ## Never
 - A real person's name or business.
