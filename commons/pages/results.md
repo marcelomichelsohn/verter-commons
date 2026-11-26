@@ -12,7 +12,7 @@ The monthly report on an agreement with a revenue share, and the share each mont
 - `report_form_title`: Send a month's report
 - `report_intro_client`: {client} sends the report by day {day} of each month, for the month before. {provider} reads it here.
 - `report_intro_provider`: {provider} keeps {client}'s books and sends the report by day {day} of each month, for the month before. {client} reads it here.
-- `report_again_note`: Sending a month again keeps the earlier figures, shown under the new ones.
+- `report_again_note`: To change a month, send it again with the new figure. The earlier one stays, crossed out. Sending 0 means nothing came in that month, so no share is due.
 - `report_period_label`: The month
 - `report_period_help`: The month the figures are for.
 - `revenue_label`: Revenue
