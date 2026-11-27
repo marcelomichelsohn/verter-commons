@@ -1,6 +1,6 @@
 # Terms of service
 
-Written in plain English, and not reviewed by a lawyer. You accept these terms before you use anything in Verter Commons.
+Written in plain English, and not reviewed by a lawyer. You accept these terms before you use Verter Commons.
 
 ## What Verter Commons is
 A ledger where providers record agreements with their clients, a marketplace where providers sell the goods and services their clients pay them with, and a public page that shows the network. It has no owner. Whoever keeps a ledger running is called the admin. In this ledger the admin is Marcelo.
@@ -27,7 +27,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 - Don't put personal information about the people your own business serves (health notes, for example) into the ledger.
 
 ## The marketplace
-- Providers and clients can use the marketplace from their first day. Anyone else gets in by a provider's invitation. Each listing shows who let the seller in; for a provider who signed up on their own, it shows no one.
+- Providers and clients can use the marketplace from their first day. Anyone else gets in by a provider's invitation. Each listing shows who invited the seller; for a provider who signed up on their own, it shows no one.
 - A buyer pays by card. The rule is that the money goes straight to the seller, with no one in the middle. During the alpha every test payment lands in one test account. With real money, each seller is paid directly; that part isn't built yet.
 - A complaint about something bought goes to the seller. Verter Commons doesn't refund, replace or judge.
 - What a provider lists comes from an agreement with a client, and the client is the one who delivers it. A provider can sell it for less than the client charges for it.

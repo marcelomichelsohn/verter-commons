@@ -9,7 +9,7 @@
 7. Nobody uses the platform before accepting the terms of service. in force since: 2026-11-23
 8. The system never steps into a dispute between the two people. in force since: 2026-11-23
 
-One limit on rule 1: whoever maintains the system can also read the stored data directly, and the two people aren't shown that it happened.
+One limit on rule 1: Whoever maintains the system can also read the stored data directly, and the two people aren't shown that it happened.
 
 On rule 3: During the alpha every test payment lands in one test account. With real money, each seller is paid directly; that part isn't built yet. in force since: 2026-11-26
 
