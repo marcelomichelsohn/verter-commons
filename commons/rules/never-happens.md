@@ -13,4 +13,4 @@ One limit on rule 1: Whoever maintains the system can also read the stored data 
 
 On rule 3: During the alpha every test payment lands in one test account. With real money, each seller is paid directly; that part isn't built yet. in force since: 2026-11-26
 
-On rule 7: Contributing isn't using the platform; anyone can contribute without an account. in force since: 2026-11-26
+On rule 7: Contributing isn't using the platform; anyone can contribute once without an account. Contributing every month asks for one, so it can be stopped. in force since: 2026-11-27
