@@ -24,6 +24,7 @@ function nav(ctx) {
   if (!person) {
     return html`${tab(ctx, '/', say(common, 'nav_home'))}
       ${tab(ctx, '/providers', say(common, 'nav_providers'))}
+      ${tab(ctx, '/docs', say(common, 'nav_docs'))}
       ${tab(ctx, '/sign-up', say(common, 'nav_sign_up'))}
       ${tab(ctx, '/sign-in', say(common, 'nav_sign_in'))}`;
   }
@@ -34,6 +35,7 @@ function nav(ctx) {
     ${tab(ctx, '/messages', html`${say(common, 'nav_messages')}${unread > 0 ? html`<span class="unread-dot" title="${common('nav_unread', { count: unread })}"></span><span class="unread-words"> ${say(common, 'nav_unread', { count: unread })}</span>` : ''}`)}
     ${tab(ctx, '/providers', say(common, 'nav_providers'))}
     ${person.is_provider === 1 ? tab(ctx, '/invite', say(common, 'nav_invite')) : ''}
+    ${tab(ctx, '/docs', say(common, 'nav_docs'))}
     <form method="post" action="/sign-out"><button type="submit" class="k tab">${KNOT}${say(common, 'nav_sign_out')}</button></form>`;
 }
 

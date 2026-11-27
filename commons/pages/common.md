@@ -12,6 +12,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_messages`: Messages
 - `nav_unread`: {count} unread
 - `nav_providers`: Providers
+- `nav_docs`: Docs
 - `bar_cost_label`: Running this ledger costs
 - `bar_cost_value`: {cost} a month
 - `bar_given_label`: Contributed by everyone so far
