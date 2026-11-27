@@ -8,7 +8,8 @@ The page behind the line at the top of every page: what running the ledger costs
 - `costs_title`: What running it costs each month
 - `cost_line`: {label}: {amount}
 - `costs_total`: In all: {total} a month.
-- `contributed`: Contributed so far: {total}.
+- `contributed`: So far, everyone together has contributed {total}.
+- `contributed_yours`: Of that, {amount} came from you.
 - `where`: Until a foundation exists to hold them, contributions go to Marcelo's Stripe account. They are shown here, in the open.
 - `once_title`: Contribute once
 - `monthly_title`: Contribute every month

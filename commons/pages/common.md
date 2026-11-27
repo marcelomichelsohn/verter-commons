@@ -12,7 +12,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_messages`: Messages
 - `nav_unread`: {count} unread
 - `nav_providers`: Providers
-- `bar_costs`: Running this ledger costs {cost} a month. Contributed so far: {total} in test money.
+- `bar_costs`: Running this ledger costs {cost} a month. So far, everyone together has contributed {total} in test money.
 - `bar_link`: See the costs and contribute
 - `nav_invite`: Invite someone
 - `nav_sign_out`: Sign out

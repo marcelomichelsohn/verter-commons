@@ -43,6 +43,9 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
   const m = (c) => formatMoney(c, ctx.env);
   const c = costs();
   const total = (await ctx.db.prepare('SELECT COALESCE(SUM(amount), 0) AS n FROM contribution').first()).n;
+  // What this person gave, kept apart from everyone's total so the two can't be confused.
+  const mine = ctx.person
+    ? (await ctx.db.prepare('SELECT COALESCE(SUM(amount), 0) AS n FROM contribution WHERE person_id = ?').bind(ctx.person.id).first()).n : 0;
   const ready = cardsAreSetUp(ctx.env);
   const monthly = ctx.person
     ? (await ctx.db.prepare('SELECT * FROM monthly_contribution WHERE person_id = ? ORDER BY id DESC').bind(ctx.person.id).all()).results : [];
@@ -59,7 +62,7 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
     status,
     body: html`${notice ? html`<p role="note">${notice}</p>` : ''}
       <p>${say(t, 'intro')}</p>
-      <p>${say(t, 'contributed', { total: m(total) })} ${say(t, 'where')}</p>
+      <p>${say(t, 'contributed', { total: m(total) })}${mine > 0 ? html` ${say(t, 'contributed_yours', { amount: m(mine) })}` : ''} ${say(t, 'where')}</p>
       <details><summary>${say(t, 'costs_title')}</summary>
         <ul>${c.lines.map((l) => html`<li>${say(t, 'cost_line', { label: l.label, amount: m(l.amount) })}</li>`)}</ul>
         <p>${say(t, 'costs_total', { total: m(c.total) })}</p></details>
