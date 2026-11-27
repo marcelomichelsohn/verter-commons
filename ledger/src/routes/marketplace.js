@@ -11,10 +11,10 @@ import { parseMoney, formatMoney, formatAmount, formatDate, today } from '../pag
 import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
 import { personNameText } from '../guards/index.js';
-import { inMarketplace, findListing, withRealPerson, availableUnits, OPEN_HOLD } from '../marketplace/listings.js';
+import { inMarketplace, findListing, withRealPerson, availableUnits, heldUnits, OPEN_HOLD } from '../marketplace/listings.js';
 import { buyBox } from './checkout.js';
 import { freePictures, freePicture, freeKey, fromFreeKey, FREE_PICTURES_PATH } from '../marketplace/free-pictures.js';
-import { forParty, entriesOf, liveEntries, listedUnitsOf } from '../agreements/read.js';
+import { forParty, openForParty, entriesOf, liveEntries, listedUnitsOf } from '../agreements/read.js';
 import { pagesNav } from '../agreements/page.js';
 import { hasGoods } from '../money/paid-and-owed.js';
 import { unitCount } from '../money/units.js';
@@ -113,6 +113,7 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
       description: l.description, price: m(l.price), left: l.units_left, listed: l.units_listed,
     })}</a>
       ${isSeller ? html`
+        <a href="/listings/${l.id}/edit">${say(t, 'edit_link')}</a>
         <form method="post" action="/listings/${l.id}/close"><button type="submit">${t('close_button')}</button></form>
         ${asked ? html`<small>${say(t, 'asked_note', { client: name(opened.client), date: formatDate(asked, ctx.env) })}</small>` : html`
         <form method="post" action="/listings/${l.id}/ask"><button type="submit">${say(t, 'ask_button', { client: name(opened.client) })}</button></form>`}` : html`
@@ -250,6 +251,90 @@ async function closeListing(ctx) {
   return redirect(`/agreements/${found.agreement.id}/listings#listings`);
 }
 
+// ---------- the seller changes an open listing ----------
+
+// The description is what a buyer bought, so it stops changing once something was sold
+// from the listing or while someone is paying for it.
+const DESCRIPTION_LOCKED = `(EXISTS (SELECT 1 FROM sale s WHERE s.listing_id = ?1)
+  OR EXISTS (SELECT 1 FROM hold h WHERE h.listing_id = ?1 AND ${OPEN_HOLD}))`;
+const descriptionLocked = async (db, listingId) => (await db.prepare(`SELECT ${DESCRIPTION_LOCKED} AS locked`).bind(listingId).first()).locked === 1;
+
+// The seller's open listing with its agreement opened for them, or null.
+async function listingToChange(ctx) {
+  const found = await sellersListing(ctx);
+  if (!found) return null;
+  const opened = await openForParty(ctx, found.agreement.id);
+  return opened && opened.inForce ? { found, opened } : null;
+}
+
+async function editPage(ctx, { found, opened }, { values = {}, error = null, status = 200 } = {}) {
+  const { listing: l } = found;
+  const back = html`<p><a href="/agreements/${found.agreement.id}/listings">${say(words('agreements'), 'listings_link')}</a></p>`;
+  if (l.closed_at) return page(ctx, { title: t('edit_title'), status: 409, body: html`<p>${say(t, 'listing_closed')}</p>${back}` });
+  const most = l.units_left + (await countFor(ctx, opened)).left;
+  const locked = await descriptionLocked(ctx.db, l.id);
+  return page(ctx, {
+    title: t('edit_title'),
+    status,
+    body: html`<p>${say(t, 'listing_line', { description: l.description, price: formatMoney(l.price, ctx.env), left: l.units_left, listed: l.units_listed })}</p>
+      <form method="post" action="/listings/${l.id}/edit">
+        ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
+        <p>${field({ name: 'units', label: t('edit_units_label'), value: values.units ?? String(l.units_left), inputmode: 'numeric', help: t('edit_units_help', { most }) })}</p>
+        <p>${field({ name: 'price', label: t('price_label'), value: values.price ?? formatAmount(l.price), inputmode: 'decimal', help: t('edit_price_help') })}</p>
+        ${locked ? html`<p>${say(t, 'edit_description_locked')}</p>`
+    : html`<p>${field({ name: 'description', label: t('description_label'), value: values.description ?? l.description, help: t('description_help') })}</p>`}
+        <p><button type="submit">${t('edit_button')}</button></p>
+      </form>${back}`,
+  });
+}
+
+async function showEdit(ctx) {
+  const mine = await listingToChange(ctx);
+  return mine ? editPage(ctx, mine) : notFound(ctx);
+}
+
+async function saveEdit(ctx) {
+  const mine = await listingToChange(ctx);
+  if (!mine) return notFound(ctx);
+  const { found, opened } = mine;
+  const { listing: l } = found;
+  const values = await readForm(ctx.request);
+  const refuse = (error, status = 400) => editPage(ctx, mine, { values, error, status });
+  if (l.closed_at) return refuse(t('error_closed'), 409);
+
+  const price = parseMoney(values.price);
+  if (price === null || price <= 0) return refuse(t('error_price'));
+  const units = /^\d+$/.test(values.units ?? '') ? Number(values.units) : 0;
+  if (!Number.isSafeInteger(units) || units < 1) return refuse(t('error_units'));
+  // Raising goes through the one count, like listing: what this listing still has plus
+  // what the agreement has left. Lowering stops at what someone is paying for now.
+  const count = await countFor(ctx, opened);
+  const most = l.units_left + count.left;
+  if (units > most) return refuse(t('error_edit_units_most', { most }));
+  const held = await heldUnits(ctx.db, l.id);
+  if (units < held) return refuse(t('error_units_paying', { held }), 409);
+  const description = values.description === undefined ? l.description : values.description.slice(0, DESCRIPTION_MAX);
+  if (!description) return refuse(t('error_description'));
+  const newWords = description !== l.description;
+  if (newWords && await descriptionLocked(ctx.db, l.id)) return refuse(t('edit_description_locked'), 409);
+
+  // One statement, written only if nothing moved since it was read: the listing's own
+  // units, what the agreement has in open listings, what is being paid for, and, when
+  // the description changes, that nothing was sold and nobody is paying.
+  const saved = await ctx.db.prepare(
+    `UPDATE listing SET units_listed = units_listed + (?2 - units_left), units_left = ?2, price = ?3, description = ?4
+      WHERE id = ?1 AND closed_at IS NULL AND units_left = ?5
+        AND COALESCE((SELECT SUM(x.units_left) FROM listing x WHERE x.agreement_id = ?6 AND x.closed_at IS NULL), 0) = ?7
+        AND ?2 >= COALESCE((SELECT SUM(h.units) FROM hold h WHERE h.listing_id = ?1 AND ${OPEN_HOLD}), 0)
+        AND (?8 = 0 OR NOT ${DESCRIPTION_LOCKED})`,
+  ).bind(l.id, units, price, description, l.units_left, found.agreement.id, count.listed, newWords ? 1 : 0).run();
+  if (saved.meta.changes !== 1) {
+    const again = await listingToChange(ctx);
+    return again ? editPage(ctx, again, { error: t('error_edit_moved'), status: 409 }) : notFound(ctx);
+  }
+  return redirect(`/agreements/${found.agreement.id}/listings#listings`);
+}
+
 async function askClient(ctx) {
   const found = await sellersListing(ctx);
   if (!found || found.listing.closed_at) return notFound(ctx);
@@ -328,6 +413,8 @@ export const routes = [
   { method: 'GET', path: '/listings/:listing', handler: (ctx) => listingPage(ctx), signedIn: true },
   { method: 'GET', path: '/listings/:listing/picture', handler: picture, signedIn: true },
   { method: 'POST', path: '/listings/:listing/close', handler: closeListing, signedIn: true },
+  { method: 'GET', path: '/listings/:listing/edit', handler: showEdit, signedIn: true },
+  { method: 'POST', path: '/listings/:listing/edit', handler: saveEdit, signedIn: true },
   { method: 'POST', path: '/listings/:listing/ask', handler: askClient, signedIn: true },
   { method: 'GET', path: '/listings/:listing/details', handler: showDetails, signedIn: true },
   { method: 'POST', path: '/listings/:listing/details', handler: saveDetails, signedIn: true },

@@ -40,6 +40,16 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `picture_credit`: Picture by {author} ({licence}), from {source}.
 - `error_free_picture`: Pick one of the free pictures in the list.
 - `list_button`: List them
+- `edit_link`: Change this listing
+- `edit_title`: Change a listing
+- `edit_units_label`: How many are for sale now
+- `edit_units_help`: At most {most}. To offer none, close the listing.
+- `edit_price_help`: A new price is for the next buyer. Someone who is already paying keeps the price they started with.
+- `edit_description_locked`: The description can't change any more: something was sold from this listing, or someone is paying for it right now. To say it another way, close this listing and list again.
+- `edit_button`: Save the changes
+- `error_edit_units_most`: Only {most} fit: what this listing still has, plus what the agreement has left. Write a number from 1 to {most}.
+- `error_units_paying`: Someone is paying for {held} right now. Write {held} or more.
+- `error_edit_moved`: This listing changed while you were saving. Look at it again and save once more.
 - `close_button`: Close this listing
 - `close_note`: Closing gives the unsold units back to the agreement.
 - `ask_button`: Ask {client} for a picture and a description

@@ -352,6 +352,51 @@ describe('the 5% for the commons', () => {
   });
 });
 
+describe('changing a listing while someone pays, and after a sale', () => {
+  let listing;
+  const edit = (form) => seller.post(`/listings/${listing}/edit`, form);
+  const row = () => env.DB.prepare('SELECT * FROM listing WHERE id = ?').bind(listing).first();
+
+  it('the units can\'t go below what is being paid for, and the description is locked meanwhile', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A jar to change', price: '10.00', units: '3' });
+    listing = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    expect((await buy(buyer, { units: '2' }, listing)).status).toBe(303);
+    const low = await edit({ units: '1', price: '10.00', description: 'A jar to change' });
+    expect(low.status).toBe(409);
+    expect(await low.text()).toContain(shown(t, 'error_units_paying', { held: 2 }));
+    const words_ = await edit({ units: '3', price: '10.00', description: 'Something else' });
+    expect(words_.status).toBe(409);
+    expect(await words_.text()).toContain(shown(t, 'edit_description_locked'));
+    expect(await row()).toMatchObject({ units_left: 3, description: 'A jar to change' });
+  });
+
+  it('a new price is for the next buyer: the one already paying is recorded at the price they started with', async () => {
+    expect((await edit({ units: '3', price: '25.00', description: 'A jar to change' })).status).toBe(303);
+    expect((await row()).price).toBe(2500);
+    const hold = await lastHold();
+    expect(hold.price).toBe(2000);
+    pay(hold.payment_session);
+    const saleUrl = (await buyer.get(`/checkout/${hold.id}/done`)).headers.get('Location');
+    const sale = await env.DB.prepare('SELECT * FROM sale ORDER BY id DESC').first();
+    expect(sale).toMatchObject({ listing_id: listing, units: 2, price: 2000 });
+    expect(await (await buyer.get(saleUrl)).text()).toContain('R$ 20.00');
+    expect(await row()).toMatchObject({ units_left: 1, units_listed: 3 });
+  });
+
+  it('after a sale the form no longer offers the description, and a change to it is refused; units and price still change', async () => {
+    const html = await (await seller.get(`/listings/${listing}/edit`)).text();
+    expect(html).not.toContain('name="description"');
+    expect(html).toContain(shown(t, 'edit_description_locked'));
+    const res = await edit({ units: '1', price: '25.00', description: 'Not what was sold' });
+    expect(res.status).toBe(409);
+    expect((await row()).description).toBe('A jar to change');
+    expect(await (await buyer.get('/purchases')).text()).toContain('A jar to change');
+    expect((await edit({ units: '1', price: '30.00' })).status).toBe(303);
+    expect(await row()).toMatchObject({ units_left: 1, units_listed: 3, price: 3000, description: 'A jar to change' });
+    await seller.post(`/listings/${listing}/close`);
+  });
+});
+
 describe('a listing from an agreement with a real person', () => {
   it('can\'t be bought during the alpha', async () => {
     const real = await providerAndClient(env, log, { providerFirst: 'Plimby', clientFirst: 'Vostra' });

@@ -253,7 +253,11 @@ describe('two listings sent at the same moment', () => {
     for (const r of both) await r.text();
     const listed = (await env.DB.prepare('SELECT COALESCE(SUM(units_left), 0) AS n FROM listing WHERE agreement_id = ? AND closed_at IS NULL').bind(agreement).first()).n;
     expect(listed).toBeLessThanOrEqual(5);
-    expect(both.map((r) => r.status).sort()).toEqual([303, 409]);
+    // One goes through. The other is refused: 409 if it lost at the moment of writing,
+    // 400 if it read the count after the first was already written.
+    const statuses = both.map((r) => r.status).sort();
+    expect(statuses[0]).toBe(303);
+    expect([400, 409]).toContain(statuses[1]);
   });
 });
 
@@ -281,5 +285,84 @@ describe('when the agreement ends', () => {
     expect(await res.text()).toContain(shown(t, 'listings_ended'));
     // A listing of an agreement that is still running is untouched.
     expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM listing WHERE closed_at IS NULL AND agreement_id != ?').bind(agreement).first()).n).toBeGreaterThan(0);
+  });
+});
+
+describe('the seller changes an open listing', () => {
+  let q, agreement, l;
+  const edit = (b, form, listing = l.id) => b.post(`/listings/${listing}/edit`, form);
+  const row = () => env.DB.prepare('SELECT * FROM listing WHERE id = ?').bind(l.id).first();
+  beforeAll(async () => {
+    q = await providerAndClient(env, log, { providerFirst: 'Isaura', clientFirst: 'Benno' });
+    agreement = await agreementInForce(q, { goods_units: '8' });
+    await list(q.provider, { ...good, units: '3' }, agreement);
+    l = await lastListing();
+  });
+
+  it('the listings page links to it for the seller, and the form starts from what the listing has', async () => {
+    expect(await (await q.provider.get(`/agreements/${agreement}/listings`)).text()).toContain(`href="/listings/${l.id}/edit"`);
+    expect(await (await q.client.get(`/agreements/${agreement}/listings`)).text()).not.toContain(`/listings/${l.id}/edit`);
+    const html = await (await q.provider.get(`/listings/${l.id}/edit`)).text();
+    expect(html).toContain('name="units" value="3"');
+    expect(html).toContain('name="price" value="40.00"');
+    expect(html).toContain('name="description"');
+    expect(html).toContain(shown(t, 'edit_units_help', { most: 8 }));
+  });
+
+  it('raises the units within what the agreement has left, and the count follows', async () => {
+    expect((await edit(q.provider, { units: '5', price: '40.00', description: good.description })).status).toBe(303);
+    expect(await row()).toMatchObject({ units_left: 5, units_listed: 5 });
+    const paid = section(await (await q.client.get(`/agreements/${agreement}`)).text(), 'paid');
+    expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 8, used: 0, given: 0, sold: 0, listed: 5, left: 3 }));
+  });
+
+  it('refuses to raise past what is left, also counting the agreement\'s other listings', async () => {
+    await list(q.provider, { ...good, description: 'Another jar', units: '2' }, agreement);
+    const res = await edit(q.provider, { units: '7', price: '40.00', description: good.description });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(shown(t, 'error_edit_units_most', { most: 6 }));
+    expect((await row()).units_left).toBe(5);
+  });
+
+  it('lowers the units, and they go back to the agreement', async () => {
+    expect((await edit(q.provider, { units: '2', price: '40.00', description: good.description })).status).toBe(303);
+    expect(await row()).toMatchObject({ units_left: 2, units_listed: 2 });
+    expect(await (await q.provider.get(`/agreements/${agreement}/listings`)).text()).toContain(shown(t, 'listings_left', { left: 4, agreed: 8 }));
+  });
+
+  it('refuses none at all, a price of zero and an empty description', async () => {
+    for (const [form, key] of [
+      [{ units: '0', price: '40.00', description: 'A jar' }, 'error_units'],
+      [{ units: '2', price: '0.00', description: 'A jar' }, 'error_price'],
+      [{ units: '2', price: '40.00', description: '' }, 'error_description'],
+    ]) {
+      const res = await edit(q.provider, form);
+      expect(res.status).toBe(400);
+      expect(await res.text()).toContain(shown(t, key));
+    }
+    expect(await row()).toMatchObject({ units_left: 2, price: 4000, description: good.description });
+  });
+
+  it('changes the price and, while nothing was sold, the description', async () => {
+    expect((await edit(q.provider, { units: '2', price: '55.50', description: 'A jar of plum jam' })).status).toBe(303);
+    expect(await row()).toMatchObject({ units_left: 2, price: 5550, description: 'A jar of plum jam' });
+  });
+
+  it('only the seller: the client, a stranger and someone not signed in get nothing', async () => {
+    const stranger = await signUpAndIn(env, log, { first: 'Odalys', email: 'odalys@example.test' });
+    for (const b of [q.client, stranger]) {
+      expect((await b.get(`/listings/${l.id}/edit`)).status).toBe(404);
+      expect((await edit(b, { units: '1', price: '1.00', description: 'Taken over' })).status).toBe(404);
+    }
+    expect((await browser(env).get(`/listings/${l.id}/edit`)).status).toBe(303);
+    expect(await row()).toMatchObject({ units_left: 2, price: 5550, description: 'A jar of plum jam' });
+  });
+
+  it('a closed listing can\'t be changed', async () => {
+    await q.provider.post(`/listings/${l.id}/close`);
+    expect((await q.provider.get(`/listings/${l.id}/edit`)).status).toBe(409);
+    const res = await edit(q.provider, { units: '3', price: '40.00', description: 'Back again' });
+    expect(res.status).toBe(409);
+    expect(await row()).toMatchObject({ units_left: 2, description: 'A jar of plum jam' });
   });
 });
