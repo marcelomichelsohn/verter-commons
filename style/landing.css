@@ -6,14 +6,14 @@
 /* ---------- the cover: the name across the page; the two sentences and one button below on
    the left, the art on the right. The name is sized to the cover's own width, so VERTER runs
    margin to margin, and COMMONS spreads its letters to the same width. ---------- */
-.vc-land-cover{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);grid-template-areas:"nm nm" "say art";gap:0 clamp(28px,4vw,64px);align-items:start;padding-top:var(--s-40)}
+.vc-land-cover{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"nm nm" "say art";gap:0 clamp(28px,4vw,64px);align-items:start;padding-top:var(--s-40)}
 .vc-land-cover .nm{grid-area:nm;width:max-content;max-width:100%}
 .vc-land-cover .name{margin:0;font-family:var(--f-display);font-weight:400;font-size:30.2cqi;line-height:.86;letter-spacing:-.005em;white-space:nowrap}
 .vc-land-cover .commons{display:flex;justify-content:space-between;margin:clamp(6px,1cqi,14px) 0 0;padding:0 .04em 0 .06em;font-size:clamp(15px,2.6cqi,30px);font-weight:500;letter-spacing:0}
 .vc-land-cover .say{grid-area:say;display:flex;flex-direction:column;gap:var(--s-24);padding-top:clamp(28px,4cqi,48px)}
 .vc-land-cover .say p{margin:0;font-family:var(--f-text);font-size:clamp(22px,2.4cqi,30px);line-height:1.3;max-width:24em}
 .vc-land-cover .pk-cta{margin:0;padding-left:24px;flex-direction:column;align-items:flex-start;gap:var(--s-16)}
-.vc-land-cover .art{grid-area:art;position:relative;min-height:clamp(240px,36cqi,400px);margin-top:clamp(16px,2cqi,28px)}
+.vc-land-cover .art{grid-area:art;position:relative;min-height:clamp(260px,42cqi,440px);margin-top:clamp(16px,2cqi,28px)}
 .vc-land-cover .art svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 @media (max-width:760px){
   .vc-land-cover{grid-template-columns:minmax(0,1fr);grid-template-areas:"nm" "say" "art"}

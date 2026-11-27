@@ -22,7 +22,7 @@ function splitHeading(md) {
 }
 
 // The pack's cover art: the red sun, the fall pouring down it, the floor with its caps.
-const ART = raw(`<svg viewBox="220 0 400 360" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
+const ART = raw(`<svg viewBox="90 0 550 420" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
   <circle class="f-verm s-ink" cx="400" cy="170" r="138" stroke-width="1"/>
   <path class="f-teal" d="M372 0H428V286H372Z"/>
   <path class="s-paper f-no" d="M380 0C378 80 383 160 380 286M392 0C394 90 389 170 392 286M404 0C402 70 406 180 403 286M416 0C418 100 414 190 417 286" stroke-width="1.6"/>
