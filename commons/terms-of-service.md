@@ -40,7 +40,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 
 ## Paying for the commons
 - Using Verter Commons costs nothing. Everyone who uses it is asked to help keep it running, and every contribution is voluntary.
-- Contributing isn't using the platform; anyone can contribute without an account.
+- Contributing isn't using the platform; anyone can contribute once without an account. Contributing every month asks for one, so it can be stopped.
 - Providers are asked for 2% of what they received through the ledger. A buyer can add 5% to a purchase, charged separately. Anyone can make a one-time or a monthly contribution.
 - Until a foundation exists to hold them, contributions go to Marcelo's Stripe account, and they are shown openly: the top of every page shows what running the system costs and how much has been contributed. During the alpha these are test amounts.
 
