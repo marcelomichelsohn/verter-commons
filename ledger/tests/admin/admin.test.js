@@ -8,7 +8,7 @@ import {
   setup, captureLog, browser, signUpAndIn, tokenOf, ADMIN_EMAIL, shown,
 } from '../helpers/worker.js';
 import {
-  providerAndClient, agreementWithEverything, agreementInForce, termsForm, section,
+  providerAndClient, agreementWithEverything, agreementInForce, termsForm, section, changes,
 } from '../helpers/agreements.js';
 import { seedAgreement } from '../helpers/fixtures.js';
 import { words } from '../../src/commons.js';
@@ -117,7 +117,7 @@ describe('opening an agreement', () => {
     expect(html).toContain('R$ 8,400.00');
     expect(section(html, 'entries')).toContain('560.00');
     expect(section(html, 'reports')).toContain('13,300.00');
-    expect(section(html, 'waiting')).toContain('from 66 to 70');
+    expect(changes(section(html, 'waiting')).goods_units).toEqual({ was: '66', becomes: '70' });
     // No form, no button, no link to change it.
     expect(html).not.toContain('<form');
     expect(html).not.toContain('<button');

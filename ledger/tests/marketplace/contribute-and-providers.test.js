@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import {
   setup, browser, captureLog, shown, signUpAndIn, sessionFor, tokenOf, ADMIN_EMAIL,
 } from '../helpers/worker.js';
-import { agreementInForce } from '../helpers/agreements.js';
+import { agreementInForce, figures } from '../helpers/agreements.js';
 import { person } from '../helpers/fixtures.js';
 import { words, costs } from '../../src/commons.js';
 import { STRIPE_API } from '../../src/stripe.js';
@@ -65,9 +65,10 @@ const pay = (id) => { pages.get(id).payment_status = 'paid'; };
 
 describe('contributing', () => {
   it('the top of every page shows the cost and the total, signed in or not', async () => {
-    const bar = shown(common, 'bar_costs', { cost: 'R$ 0.00', total: 'R$ 0.00' });
-    expect(await (await browser(env).get('/')).text()).toContain(bar);
-    expect(await (await provider.get('/me')).text()).toContain(bar);
+    for (const html of [await (await browser(env).get('/')).text(), await (await provider.get('/me')).text()]) {
+      expect(html).toContain(`<b>${shown(common, 'bar_cost_value', { cost: 'R$ 0.00' })}</b>`);
+      expect(html).toContain(`${shown(common, 'bar_given_label')} <b>R$ 0.00</b>`);
+    }
     expect(costs().lines.length).toBeGreaterThan(0);
   });
 
@@ -86,7 +87,7 @@ describe('contributing', () => {
     for (let i = 0; i < 2; i += 1) expect(await (await visitor.get(`/contribute/done?page=${id}`)).text()).toContain(shown(t, 'thanks', { amount: 'R$ 20.00' }));
     expect(await total()).toBe(2000);
     expect(await env.DB.prepare('SELECT person_id, kind, test_mode FROM contribution').first()).toEqual({ person_id: null, kind: 'one-off', test_mode: 1 });
-    expect(await (await browser(env).get('/')).text()).toContain(shown(common, 'bar_costs', { cost: 'R$ 0.00', total: 'R$ 20.00' }));
+    expect(await (await browser(env).get('/')).text()).toContain(`${shown(common, 'bar_given_label')} <b>R$ 20.00</b>`);
   });
 
   it('a person who has not accepted the terms can still contribute', async () => {
@@ -147,7 +148,7 @@ describe('the 2% a provider is asked for', () => {
     await provider.post(`/agreements/${agreementId}/payments`, { kind: 'unit given', units: '2', on_date: day });
     const html = await (await provider.get('/contribute')).text();
     // 560.00 + 2 jars at 47.00 = 654.00; 2% = 13.08.
-    expect(html).toContain(shown(t, 'two_percent_text', { total: 'R$ 654.00', suggested: 'R$ 13.08', given: 'R$ 0.00' }));
+    expect(figures(html)).toMatchObject({ 'two.received': 'R$ 654.00', 'two.suggested': 'R$ 13.08', 'two.given': 'R$ 0.00' });
     // The amount is worked out by the system: whatever the form carries is ignored.
     expect(html).not.toContain('name="amount" value="13.08"');
     expect((await provider.post('/contribute', { kind: 'two', amount: '0.01' })).status).toBe(303);

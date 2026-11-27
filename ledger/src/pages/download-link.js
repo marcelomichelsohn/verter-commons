@@ -5,5 +5,5 @@ import { html, say } from './html.js';
 
 export const downloadLink = () => {
   const t = words('download');
-  return html`<p><a href="/me/agreements.json" download>${say(t, 'link')}</a><small>${say(t, 'link_note')}</small></p>`;
+  return html`<p><a href="/me/agreements.json" download>${say(t, 'link')}</a> <small>${say(t, 'link_note')}</small></p>`;
 };

@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import {
   setup, browser, captureLog, shown, signUpAndIn, tokenOf, ADMIN_EMAIL, ORIGIN,
 } from '../helpers/worker.js';
-import { agreementInForce, providerAndClient, section } from '../helpers/agreements.js';
+import { agreementInForce, providerAndClient, section, figures, installmentRows, entryRowsOf } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { signPayload, WEBHOOK_PATH, STRIPE_API } from '../../src/stripe.js';
 import worker from '../../src/index.js';
@@ -146,13 +146,13 @@ describe('a confirmed payment', () => {
       const payments = await b.get(`/agreements/${agreementId}/payments`);
       expect(payments.status).toBe(200);
       const text = await payments.text();
-      expect(text).toContain(shown(a, 'entry_line_sale', { date: text.match(/(\d{1,2} \w{3} \d{4}): units sold/)?.[1], kind: a('kind_sale'), units: 2, amount: 'R$ 80.00', entered: text.match(/Entered by the marketplace on ([^.<]+)\./)?.[1] }));
+      expect(entryRowsOf(text)).toEqual([expect.objectContaining({ what: a('kind_sale'), figure: a('entry_units_for', { units: 2, amount: 'R$ 80.00' }), by: a('entry_by_marketplace') })]);
       expect(text).not.toContain(`/payments/1/remove`);
       // The download of their own agreements says the marketplace recorded it.
       const file = await (await b.get('/me/agreements.json')).text();
       expect(file).toContain('"entered by": "the marketplace"');
       const paid = section(await (await b.get(`/agreements/${agreementId}`)).text(), 'paid');
-      expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 12, used: 0, given: 0, sold: 2, listed: 1, left: 9 }));
+      expect(figures(paid)).toMatchObject({ 'goods.agreed': '12', 'goods.used': '0', 'goods.given': '0', 'goods.sold': '2', 'goods.listed': '1', 'goods.left': '9' });
     }
   });
 

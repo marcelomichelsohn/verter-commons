@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, alphaShortHtml, shown } from '../helpers/worker.js';
 import {
-  providerAndClient, writeAgreement, sign, termsForm, section,
+  providerAndClient, writeAgreement, sign, termsForm, section, changes,
 } from '../helpers/agreements.js';
 import { words, fields } from '../../src/commons.js';
 import { today, formatDate } from '../../src/pages/format.js';
@@ -77,8 +77,7 @@ describe('an agreement from writing to a change in force', () => {
     expect(res.status).toBe(303);
     const html = await (await p.provider.get(`/agreements/${id}`)).text();
     const waiting = section(html, 'waiting');
-    expect(waiting).toContain(shown(t, 'change_line', { label: label('goods_units'), from: 66, to: 72 }));
-    expect(waiting).toContain(shown(t, 'change_line', { label: label('share_pay_day'), from: 15, to: 20 }));
+    expect(changes(waiting)).toMatchObject({ goods_units: { was: '66', becomes: '72' }, share_pay_day: { was: '15', becomes: '20' } });
     const day = formatDate(today(env), env);
     expect(section(html, 'in-force')).toContain(shown(t, 'version_written', { number: 1, name: 'Plimby', date: day }));
     expect(await (await p.provider.get('/agreements')).text()).toContain(t('state_change_waiting'));

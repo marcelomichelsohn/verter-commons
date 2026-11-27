@@ -29,7 +29,7 @@ function invitePage(ctx, { values = {}, error = null, notice = null, status = 20
   return page(ctx, {
     title: t('invite_title'),
     status,
-    body: html`${notice}<p>${say(t, 'invite_intro', { days: INVITATION_DAYS })}</p>
+    body: html`${notice}
       ${form({
         action: '/invite',
         button: t('invite_button'),
@@ -44,7 +44,7 @@ function invitePage(ctx, { values = {}, error = null, notice = null, status = 20
             ],
           }),
         ],
-      })}`,
+      })}<p class="help-under">${say(t, 'invite_intro', { days: INVITATION_DAYS })}</p>`,
   });
 }
 

@@ -4,7 +4,7 @@
 // bought during the alpha; closing gives the units back.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser, captureLog, shown, signUpAndIn, ADMIN_EMAIL, ORIGIN } from '../helpers/worker.js';
-import { providerAndClient, agreementInForce, termsForm, section } from '../helpers/agreements.js';
+import { providerAndClient, agreementInForce, termsForm, section, figures, installmentRows } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml, assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
 import { today } from '../../src/pages/format.js';
@@ -62,7 +62,7 @@ describe('listing from an agreement', () => {
     const l = await lastListing();
     expect(l).toMatchObject({ agreement_id: id, price: 4000, units_listed: 4, units_left: 4, picture_source: null, closed_at: null });
     const paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
-    expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 10, used: 0, given: 0, sold: 0, listed: 4, left: 6 }));
+    expect(figures(paid)).toMatchObject({ 'goods.agreed': '10', 'goods.used': '0', 'goods.given': '0', 'goods.sold': '0', 'goods.listed': '4', 'goods.left': '6' });
   });
 
   it('listed units can\'t be listed twice, used or given', async () => {
@@ -313,7 +313,7 @@ describe('the seller changes an open listing', () => {
     expect((await edit(q.provider, { units: '5', price: '40.00', description: good.description })).status).toBe(303);
     expect(await row()).toMatchObject({ units_left: 5, units_listed: 5 });
     const paid = section(await (await q.client.get(`/agreements/${agreement}`)).text(), 'paid');
-    expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 8, used: 0, given: 0, sold: 0, listed: 5, left: 3 }));
+    expect(figures(paid)).toMatchObject({ 'goods.agreed': '8', 'goods.used': '0', 'goods.given': '0', 'goods.sold': '0', 'goods.listed': '5', 'goods.left': '3' });
   });
 
   it('refuses to raise past what is left, also counting the agreement\'s other listings', async () => {

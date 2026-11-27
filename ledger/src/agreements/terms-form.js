@@ -575,7 +575,8 @@ export function showDiff(diff, env) {
   const fields = byKey();
   const label = (key) => (fields.get(key)?.label ?? (key === 'added_percent' ? t('added_percent_label') : key));
   const kindOf = (key) => fields.get(key) ?? (key === 'added_percent' ? { kind: 'percent' } : { kind: 'text' });
-  return html`<ul>${Object.entries(diff).map(([key, { from, to }]) => html`<li>${say(t, 'change_line', {
-    label: label(key), from: showValue(kindOf(key), from, env), to: showValue(kindOf(key), to, env),
-  })}</li>`)}</ul>`;
+  return html`<table class="tbl vc-table" data-table="changes"><thead><tr><th scope="col">${t('change_col_what')}</th>
+    <th scope="col">${t('change_col_was')}</th><th scope="col">${t('change_col_becomes')}</th></tr></thead>
+    <tbody>${Object.entries(diff).map(([key, { from, to }]) => html`<tr data-change="${key}"><td>${label(key)}</td>
+      <td>${showValue(kindOf(key), from, env)}</td><td class="new">${showValue(kindOf(key), to, env)}</td></tr>`)}</tbody></table>`;
 }

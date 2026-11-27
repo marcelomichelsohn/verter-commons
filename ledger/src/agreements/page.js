@@ -53,23 +53,69 @@ export function pagesNav(opened, here) {
 // An agreement signed before the money part was a rule can have none.
 const noMoneyPart = (p) => p.money.part === 0 && p.money.installments.length === 0 && p.money.paid === 0;
 
+// One figure on a plate: its label and its value, marked with data-fig so a test reads the
+// number, not the sentence around it.
+export const fig = (key, label, value, { lead = false } = {}) => html`<div class="vc-fig-row${lead ? ' lead' : ''}" data-fig="${key}"><dt>${label}</dt><dd>${value}</dd></div>`;
+
+// A plate: one part of the agreement (money, revenue share, goods, fees) and its figures,
+// with a line that fills as it is paid when there is a whole to fill.
+export function plate(key, title, rows, done = null) {
+  return html`<div class="vc-plate" data-plate="${key}"><span class="caps">${title}</span>
+    <dl>${rows}</dl>
+    ${done == null ? '' : html`<i class="vc-progress" style="--t:${Math.max(0, Math.min(1, done)).toFixed(3)}" aria-hidden="true"></i>`}</div>`;
+}
+
 export function paidSection(opened, entries, reports, env, listed = 0) {
   if (!opened.inForce) return html`<section id="paid"><h2>${t('paid_title')}</h2><p>${say(t, 'paid_not_in_force')}</p></section>`;
   const p = paidAndOwed({ version: opened.inForce, entries: liveEntries(entries), reports, listed });
   const m = (c) => formatMoney(c, env);
+  const plates = [];
+  if (!noMoneyPart(p)) {
+    plates.push(plate('money', t('fig_money'), [
+      fig('money.paid', t('fig_paid'), m(p.money.paid)),
+      fig('money.agreed', t('fig_agreed'), m(p.money.part)),
+      fig('money.left', t('fig_left'), m(p.money.left), { lead: true }),
+    ], p.money.part ? p.money.paid / p.money.part : null));
+  }
+  if (p.share && p.share.cap != null) {
+    plates.push(plate('share', t('fig_share'), [
+      fig('share.paid', t('fig_paid'), m(p.share.paid)),
+      fig('share.agreed', t('fig_agreed'), m(p.share.cap)),
+      fig('share.left', t('fig_left'), m(p.share.left), { lead: true }),
+    ], p.share.cap ? p.share.paid / p.share.cap : null));
+  }
+  if (p.share && p.share.cap == null) {
+    plates.push(plate('share', t('fig_share'), [
+      fig('share.paid', t('fig_paid'), m(p.share.paid)),
+      fig('share.months', t('fig_months_counted'), t('fig_of', { part: p.share.counted, whole: p.share.months })),
+      fig('share.left', t('fig_months_left'), String(p.share.left), { lead: true }),
+    ], p.share.months ? p.share.counted / p.share.months : null));
+  }
+  if (p.goods) {
+    const g = p.goods;
+    plates.push(plate('goods', g.unit, [
+      fig('goods.agreed', t('fig_agreed'), String(g.agreed)),
+      fig('goods.used', t('fig_used'), String(g.used)),
+      fig('goods.given', t('fig_given'), String(g.given)),
+      fig('goods.sold', t('fig_sold'), String(g.sold)),
+      fig('goods.listed', t('fig_listed'), String(g.listed)),
+      fig('goods.left', t('fig_left'), String(g.left), { lead: true }),
+    ], g.agreed ? (g.agreed - g.left) / g.agreed : null));
+  }
+  if (opened.inForce.monthly_fee != null) {
+    plates.push(plate('fees', t('fig_fees'), [fig('fees.paid', t('fig_paid'), m(p.fees.paid), { lead: true })]));
+  }
+  const installments = p.money.installments.length && !noMoneyPart(p) ? html`<table class="tbl vc-table" data-table="installments">
+      <caption class="caps">${t('installments_title')}</caption>
+      <thead><tr><th scope="col">${t('installment_due_label')}</th><th scope="col" class="n">${t('installment_amount_label')}</th><th scope="col">${t('installment_status_label')}</th></tr></thead>
+      <tbody>${p.money.installments.map((i) => html`<tr data-installment="${i.due}"><td>${formatDate(i.due)}</td><td class="n">${m(i.amount)}</td>
+        <td><span class="vc-tag${i.covered ? ' done' : ''}">${t(i.covered ? 'installment_covered' : 'installment_open')}</span></td></tr>`)}</tbody>
+    </table>` : '';
   return html`<section id="paid">
     <h2>${t('paid_title')}</h2>
-    ${noMoneyPart(p) ? html`<p>${say(t, 'paid_money_none')}</p>` : html`
-    <p>${say(t, 'paid_money', { paid: m(p.money.paid), part: m(p.money.part), left: m(p.money.left) })}</p>
-    <ul>${p.money.installments.map((i) => html`<li>${say(t, 'paid_installment', {
-      amount: m(i.amount), date: formatDate(i.due), status: t(i.covered ? 'installment_covered' : 'installment_open'),
-    })}</li>`)}</ul>`}
-    ${p.share && p.share.cap != null ? html`<p>${say(t, 'paid_share_cap', { paid: m(p.share.paid), left: m(p.share.left), cap: m(p.share.cap) })}</p>` : ''}
-    ${p.share && p.share.cap == null ? html`<p>${say(t, 'paid_share_months', {
-      paid: m(p.share.paid), counted: p.share.counted, months: p.share.months, left: p.share.left,
-    })}</p>` : ''}
-    ${p.goods ? html`<p>${say(t, 'paid_goods', p.goods)}</p>` : ''}
-    ${opened.inForce.monthly_fee != null ? html`<p>${say(t, 'paid_fees', { paid: m(p.fees.paid) })}</p>` : ''}
+    ${noMoneyPart(p) ? html`<p>${say(t, 'paid_money_none')}</p>` : ''}
+    <div class="vc-plates">${plates}</div>
+    ${installments}
   </section>`;
 }
 
@@ -114,9 +160,9 @@ function signButton(opened, version) {
 
 function withdrawButton(opened, version) {
   if (version.written_by !== opened.me.id) return '';
-  return html`<p>${say(t, 'withdraw_note')}</p>${form({
+  return html`${form({
     action: `/agreements/${opened.agreement.id}/withdraw`, button: t('withdraw_button'), fields: [hidden('version_id', version.id)], look: 'bark',
-  })}`;
+  })}<p class="help-under">${say(t, 'withdraw_note')}</p>`;
 }
 
 const writtenLine = (version, people, env) => say(t, 'version_written', {
@@ -212,7 +258,6 @@ export async function agreementPage(ctx, opened, {
         ${readOnly ? '' : html`<a href="/agreements/${id}/original">${say(t, 'outside_download')}</a>`}</p>` : ''}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
-      ${paidSection(opened, entries, reports, env, listed)}
 
       ${readOnly ? '' : nextStep(ctx, opened, waiting)}
       ${readOnly ? '' : pagesNav(opened, 'agreement')}
@@ -224,6 +269,7 @@ export async function agreementPage(ctx, opened, {
         ${signaturesBlock(opened, waiting, env)}
         ${readOnly ? '' : withdrawButton(opened, waiting)}
       </section>` : ''}
+      ${paidSection(opened, entries, reports, env, listed)}
 
 
       <section id="in-force">
@@ -242,7 +288,7 @@ export async function agreementPage(ctx, opened, {
         })}${v.diff ? showDiff(JSON.parse(v.diff), env) : ''}</li>`)}</ul>`)}
       </section>
       ${readOnly ? html`<section id="entries">${drawer(t('payments_title'), html`
-        ${entries.length ? html`<ul>${entryLines(opened, entries, people, env, false)}</ul>` : html`<p>${say(t, 'entries_none')}</p>`}`)}</section>
+        ${entries.length ? entriesTable(opened, entries, people, env, false) : html`<p>${say(t, 'entries_none')}</p>`}`)}</section>
         ${inForce && hasRevenueShare(inForce) ? html`<section id="reports">${drawer(t('reports_link'), html`
           ${reportsList(ctx, opened, { reports, entries, earlier: await earlierReportsOf(db, opened), people })}`)}</section>` : ''}` : ''}`,
   });
@@ -267,22 +313,40 @@ function entryText(e, people, env) {
 }
 
 // Every line, oldest first; a replaced line is crossed out with who corrected it.
-function entryLines(opened, entries, people, env, canCorrect) {
+// What one line moved, as a figure: an amount, a number of units, or both for a sale.
+function entryFigure(e, env) {
+  if (e.kind === 'sale') return e.units === 1 ? t('entry_unit_one_for', { amount: formatMoney(e.amount, env) }) : t('entry_units_for', { units: e.units, amount: formatMoney(e.amount, env) });
+  if (!UNIT_KINDS.has(e.kind)) return formatMoney(e.amount, env);
+  return e.units === 1 ? t('entry_unit_one') : t('entry_units', { units: e.units });
+}
+
+// Every line, oldest first, as a table: the day, what happened, the amount or units, who
+// entered it. A replaced line is crossed out, with who corrected or removed it.
+function entryRows(opened, entries, people, env, canCorrect) {
   const byCorrected = new Map(entries.filter((e) => e.corrects_id != null).map((e) => [e.corrects_id, e]));
   const id = opened.agreement.id;
   return entries.filter((e) => e.removed !== 1).map((e) => {
     const by = byCorrected.get(e.id);
-    const text = entryText(e, people, env);
+    const who = e.kind === 'sale' ? t('entry_by_marketplace') : name(people[e.entered_by]);
+    const cells = html`<td>${formatDate(e.on_date)}</td><td>${kindWord(e.kind)}</td><td class="n">${entryFigure(e, env)}</td><td>${who}<br><small>${formatDate(e.entered_at, env)}</small></td>`;
     if (by) {
-      return html`<li><del>${text}</del> ${say(t, by.removed === 1 ? 'entry_removed' : 'entry_corrected', {
-        name: name(people[by.entered_by]), date: formatDate(by.entered_at, env),
-      })}</li>`;
+      return html`<tr class="replaced" data-entry="${e.id}">${raw(String(cells).replace(/<td([^>]*)>/g, '<td$1><del>').replace(/<\/td>/g, '</del></td>'))}
+        <td>${say(t, by.removed === 1 ? 'entry_removed' : 'entry_corrected', { name: name(people[by.entered_by]), date: formatDate(by.entered_at, env) })}</td></tr>`;
     }
     // Only the link here: removing can't be undone, so its button lives with the line's own
     // correction (style/CONTEXT.md, the second rule).
-    const tools = canCorrect && e.kind !== 'sale' ? html` <a href="/agreements/${id}/payments?correct=${e.id}#correct">${say(t, 'correct_button')}</a>` : '';
-    return html`<li>${text}${e.corrects_id != null ? html` <small>${say(t, 'entry_is_correction')}</small>` : ''}${tools}</li>`;
+    const tools = canCorrect && e.kind !== 'sale' ? html`<a href="/agreements/${id}/payments?correct=${e.id}#correct">${say(t, 'correct_button')}</a>` : '';
+    return html`<tr data-entry="${e.id}">${cells}<td>${e.corrects_id != null ? html`<small>${say(t, 'entry_is_correction')}</small> ` : ''}${tools}</td></tr>`;
   });
+}
+
+function entriesTable(opened, entries, people, env, canCorrect) {
+  const rows = entryRows(opened, entries, people, env, canCorrect);
+  if (rows.length === 0) return '';
+  return html`<div class="vc-scroll"><table class="tbl vc-table wide" data-table="entries"><thead><tr>
+    <th scope="col">${t('entries_col_day')}</th><th scope="col">${t('entries_col_what')}</th><th scope="col" class="n">${t('entries_col_amount')}</th>
+    <th scope="col">${t('entries_col_by')}</th><th scope="col"><span class="unread-words">${t('correct_button')}</span></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
 }
 
 // A payment has an amount and no units; units used or given have units and no amount.
@@ -333,21 +397,19 @@ export async function paymentsPage(ctx, opened, {
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const version = opened.inForce;
   const id = opened.agreement.id;
-  const lines = entryLines(opened, entries, people, env, Boolean(version));
+  const lines = entriesTable(opened, entries, people, env, Boolean(version));
   const fromEntry = (e) => ({
     kind: e.kind, amount: e.amount != null ? (e.amount / 100).toFixed(2) : '', units: e.units != null ? String(e.units) : '', on_date: e.on_date,
   });
   return page(ctx, {
     title: t('payments_title'),
     status,
+    // What to do now comes first (a correction being made, or a new line); then where the
+    // agreement stands, in figures; the lines already recorded sit closed (style/CONTEXT.md,
+    // the first law). How the page works is help under the button, not a paragraph on top.
     body: html`<p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
       ${pagesNav(opened, 'payments')}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      <p>${say(t, 'payments_intro')}</p>
-      ${paidSection(opened, entries, reports, env, listed)}
-      <section id="entries">
-        ${lines.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${lines}</ul>`}
-      </section>
       ${version && correcting ? html`<section id="correct"><h2>${t('correct_title')}</h2>
         <p>${entryText(correcting, people, env)}</p><p>${say(t, 'correct_intro')}</p>
         ${form({
@@ -361,6 +423,10 @@ export async function paymentsPage(ctx, opened, {
         action: `/agreements/${id}/payments`,
         button: t('entry_button'),
         fields: entryFields(version, correcting ? {} : values),
-      })}</section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}`,
+      })}<p class="help-under">${say(t, 'payments_intro')}</p></section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}
+      ${paidSection(opened, entries, reports, env, listed)}
+      <section id="entries">
+        ${!lines ? html`<p>${say(t, 'entries_none')}</p>` : drawer(t('entries_title'), lines)}
+      </section>`,
   });
 }

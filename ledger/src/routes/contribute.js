@@ -10,6 +10,7 @@ import { field, readForm } from '../pages/form.js';
 import { parseMoney, formatMoney, formatDate } from '../pages/format.js';
 import { idFrom } from '../marketplace/listings.js';
 import { liveEntries } from '../agreements/read.js';
+import { plate, fig } from '../agreements/page.js';
 import { receivedThroughLedger, twoPercentOf } from '../money/received.js';
 import { acceptedCurrentTerms } from '../guards/index.js';
 import { termsVersion } from '../accounts/terms-version.js';
@@ -68,8 +69,8 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
         <ul>${c.lines.map((l) => html`<li>${say(t, 'cost_line', { label: l.label, amount: m(l.amount) })}</li>`)}</ul>
         <p>${say(t, 'costs_total', { total: m(c.total) })}</p>`, { level: 3 })}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${ready ? html`<p><small>${say(t, 'alpha_note')}</small></p>
-        <section id="once"><h2>${t('once_title')}</h2>${amountForm('once', t('once_button'))}</section>
+      ${ready ? html`<section id="once"><h2>${t('once_title')}</h2>${amountForm('once', t('once_button'))}
+          <p class="help-under">${say(t, 'alpha_note')}</p></section>
         <section id="monthly"><h2>${t('monthly_title')}</h2>
           ${monthly.map((s) => (s.stopped_at
     ? html`<p>${say(t, 'monthly_stopped', { amount: m(s.amount), date: formatDate(s.stopped_at, ctx.env) })}</p>`
@@ -77,7 +78,11 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
             <form method="post" class="only-button" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}">${button(t('monthly_stop'), { look: 'bark', small: true })}</form>`))}
           ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p>${say(t, 'monthly_sign_in')}</p><div class="actions">${linkButton('/sign-in', say(words('common'), 'nav_sign_in'), { look: 'bark', small: true })}</div>`}</section>` : html`<p>${say(t, 'not_set_up')}</p>`}
       ${two ? html`<section id="two-percent"><h2>${t('two_percent_title')}</h2>
-        ${two.received > 0 ? html`<p>${say(t, 'two_percent_text', { total: m(two.received), suggested: m(two.suggested), given: m(two.given) })}</p>
+        ${two.received > 0 ? html`<div class="vc-plates one">${plate('two', t('two_percent_title'), [
+          fig('two.received', t('fig_received'), m(two.received)),
+          fig('two.suggested', t('fig_two_percent'), m(two.suggested)),
+          fig('two.given', t('fig_given'), m(two.given), { lead: true }),
+        ], two.suggested ? two.given / two.suggested : null)}</div><p class="help-under">${say(t, 'two_percent_what')}</p>
           ${ready && two.suggested > two.given ? html`<form method="post" class="only-button" action="/contribute">
             <input type="hidden" name="kind" value="two">
             ${button(say(t, 'two_percent_button', { amount: m(two.suggested - two.given) }))}</form>` : ''}` : html`<p>${say(t, 'two_percent_none')}</p>`}

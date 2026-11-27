@@ -101,15 +101,25 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `withdrawn_note`: The first version of this agreement was withdrawn before the provider and the client both signed it, so nothing in it is in force.
 - `paid_title`: Paid so far and still owed
 - `paid_not_in_force`: These numbers are worked out once a version is in force.
-- `paid_money`: The part paid in money: {paid} of {part} paid, {left} left.
 - `paid_money_none`: This agreement has no part paid in money: it was signed before the rule that requires one came into force.
-- `paid_installment`: {amount}, due on {date}: {status}
-- `installment_covered`: covered by the entries
-- `installment_open`: not covered yet
-- `paid_share_cap`: The revenue share: {paid} of {cap} paid, {left} left.
-- `paid_share_months`: The revenue share: {paid} paid. Months above the baseline: {counted} of {months} counted, {left} left.
-- `paid_goods`: {unit}: agreed {agreed}, used by the provider {used}, given away {given}, sold {sold}, listed in the marketplace {listed}, left {left}.
-- `paid_fees`: Monthly fees entered: {paid}.
+- `fig_money`: Paid in money
+- `fig_share`: Revenue share
+- `fig_fees`: Monthly fees
+- `fig_paid`: Paid
+- `fig_agreed`: Agreed
+- `fig_left`: Left
+- `fig_used`: Used by the provider
+- `fig_given`: Given away
+- `fig_sold`: Sold
+- `fig_listed`: In the marketplace now
+- `fig_months_counted`: Months above the baseline
+- `fig_months_left`: Months left
+- `fig_of`: {part} of {whole}
+- `installments_title`: When the money is due
+- `installment_status_label`: Status
+- `entries_title`: Every line recorded
+- `installment_covered`: Covered
+- `installment_open`: Not covered yet
 - `in_force_title`: The version in force
 - `none_in_force`: No version is in force yet. A version is in force once the provider and the client both sign it.
 - `version_written`: Version {number}, written by {name} on {date}.
@@ -129,7 +139,6 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `rules_after_none`: This agreement was signed on {date}, and no rule has come into force since.
 - `waiting_title`: A version waiting for signatures
 - `waiting_intro`: Until the provider and the client both sign it, the version in force stays as it is. What this version changes:
-- `change_line`: {label}: from {from} to {to}
 - `withdraw_note`: You wrote this version, so you can withdraw it while it is not in force.
 - `withdraw_button`: Withdraw this version
 - `history_title`: Every version
@@ -189,9 +198,6 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `correct_intro`: The line stays in the history, crossed out, and the corrected one takes its place.
 - `correct_save_button`: Save the correction
 - `remove_note`: Removing a line keeps it in the history, crossed out.
-- `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
-- `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
-- `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Entered by the marketplace on {entered}.
 - `entry_form_title`: Record a payment or units
 - `entry_kind_label`: What happened
 - `entry_amount_label`: Amount
@@ -218,3 +224,18 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `error_entry_share_over`: That is more than what is left of the revenue share, {left}.
 - `error_entry_date_before`: The date can't be before {date}, when the agreement was signed.
 - `error_entry_cant_correct`: This line can't be corrected: it was already corrected, or it is a marketplace sale.
+- `change_col_what`: What
+- `change_col_was`: Before
+- `change_col_becomes`: After
+- `entries_col_day`: Date
+- `entries_col_what`: What happened
+- `entries_col_amount`: Amount or units
+- `entries_col_by`: Entered by
+- `entry_units`: {units} units
+- `entry_units_for`: {units} units, {amount}
+- `entry_unit_one`: 1 unit
+- `entry_unit_one_for`: 1 unit, {amount}
+- `entry_by_marketplace`: The marketplace
+- `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
+- `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
+- `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Entered by the marketplace on {entered}.

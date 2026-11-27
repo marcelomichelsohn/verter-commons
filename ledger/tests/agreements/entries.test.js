@@ -4,7 +4,7 @@
 // correction keeps the line it replaces.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
-import { providerAndClient, agreementInForce, writeAgreement, section } from '../helpers/agreements.js';
+import { providerAndClient, agreementInForce, writeAgreement, section, figures, installmentRows, entryRowsOf } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
 import { formatDate, today } from '../../src/pages/format.js';
@@ -31,12 +31,11 @@ describe('payments and units', () => {
     expect((await entry(p.provider, { kind: 'unit used', units: '2', on_date: day })).status).toBe(303);
     const html = section(await paymentsHtml(p.provider), 'entries');
     const entered = formatDate(day, env);
-    expect(html).toContain(shown(t, 'entry_line_amount', {
-      date: formatDate(day), kind: t('kind_money_installment'), amount: 'R$ 560.00', name: 'Vostra', entered,
-    }));
-    expect(html).toContain(shown(t, 'entry_line_units', {
-      date: formatDate(day), kind: t('kind_unit_used'), units: 2, name: 'Plimby', entered,
-    }));
+    expect(entryRowsOf(html)).toEqual([
+      { day: formatDate(day), what: t('kind_money_installment'), figure: 'R$ 560.00', by: 'Vostra' },
+      { day: formatDate(day), what: t('kind_unit_used'), figure: t('entry_units', { units: 2 }), by: 'Plimby' },
+    ]);
+    expect(html).toContain(`<small>${entered}</small>`);
   });
 
   it('the agreement\'s page no longer lists the lines; it links to them', async () => {
@@ -52,9 +51,7 @@ describe('payments and units', () => {
     expect((await entry(p.provider, { kind: 'unit given', units: '3', on_date: day })).status).toBe(303);
     expect((await entry(p.provider, { kind: 'unit used', units: '1', on_date: day })).status).toBe(400);
     const left = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
-    expect(left).toContain(shown(t, 'paid_goods', {
-      unit: 'a jar of moonberry jam', agreed: 5, used: 2, given: 3, sold: 0, listed: 0, left: 0,
-    }));
+expect(figures(left)).toMatchObject({ 'goods.agreed': '5', 'goods.used': '2', 'goods.given': '3', 'goods.sold': '0', 'goods.listed': '0', 'goods.left': '0' });
   });
 
   it('a payment can\'t be more than what is left of its part', async () => {
@@ -108,7 +105,7 @@ describe('payments and units', () => {
     html = section(await paymentsHtml(p.client), 'entries');
     expect(html).toContain(shown(t, 'entry_removed', { name: 'Vostra', date: formatDate(day, env) }));
     paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
-    expect(paid).toContain(shown(t, 'paid_money', { paid: 'R$ 0.00', part: 'R$ 1,680.00', left: 'R$ 1,680.00' }));
+    expect(figures(paid)).toMatchObject({ 'money.paid': 'R$ 0.00', 'money.agreed': 'R$ 1,680.00', 'money.left': 'R$ 1,680.00' });
     // Nothing was deleted.
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM entry WHERE agreement_id = ? AND (id = ? OR corrects_id IS NOT NULL)').bind(id, first.id).first()).toEqual({ n: 3 });
   });

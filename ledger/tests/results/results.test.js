@@ -2,16 +2,17 @@
 // show the same numbers. Made-up amounts.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
-import { providerAndClient, agreementInForce, section } from '../helpers/agreements.js';
+import { providerAndClient, agreementInForce, section, figures, installmentRows } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
 import { formatDate, formatMonth, today } from '../../src/pages/format.js';
 
 const r = words('results');
 const a = words('agreements');
-// The share line for a month with a share due, worked out by hand.
-const shareLine = (vars) => shown(r, 'report_share', {
-  counted_on: 'revenue', baseline: 'R$ 11,300.00', percent: 20, ...vars,
+// A month with a share due, as the figures on its plate, worked out by hand.
+const shareFigs = (period, { figure, share, due }) => ({
+  [`report.${period}.figure`]: figure, [`report.${period}.baseline`]: 'R$ 11,300.00',
+  [`report.${period}.share`]: share, [`report.${period}.due`]: due,
 });
 
 // The report has one figure: revenue, or net profit when the agreement counts the share on it.
@@ -39,7 +40,7 @@ describe('monthly reports and the share', () => {
     expect((await sendReport(p.client, id, '2026-10', '13,300.00')).status).toBe(303);
     const html = await reportsOf(p.provider, id);
     // (13,300.00 - 11,300.00) x 20% = 400.00, due on the 15th of November.
-    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Nov 2026' }));
+    expect(figures(html)).toMatchObject(shareFigs('2026-10', { figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Nov 2026' }));
     expect(html).toContain(shown(r, 'report_sent_by', { name: 'Vostra', date: formatDate(today(env), env) }));
   });
 
@@ -64,7 +65,7 @@ describe('monthly reports and the share', () => {
     const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM report WHERE agreement_id = ? AND period = '2026-10'").bind(id).first()).n;
     expect(n).toBe(1);
     const html = await reportsOf(p.provider, id);
-    expect(html).toContain(shareLine({ figure: 'R$ 12,300.00', share: 'R$ 200.00', due: '15 Nov 2026' }));
+    expect(figures(html)).toMatchObject(shareFigs('2026-10', { figure: 'R$ 12,300.00', share: 'R$ 200.00', due: '15 Nov 2026' }));
     expect(html).toContain('<del>');
     expect(html).toContain(shown(r, 'report_earlier', {
       counted_on: 'revenue', figure: 'R$ 13,300.00',
@@ -128,8 +129,11 @@ describe('across months', () => {
     await sendReport(p.client, id, '2026-10', '13,300.00');
     const html = await reportsOf(p.provider, id);
     // 400.00, then the 70.00 left of the cap, then nothing.
-    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Sep 2026' }));
-    expect(html).toContain(shareLine({ figure: 'R$ 13,300.00', share: 'R$ 70.00', due: '15 Oct 2026' }));
+    expect(figures(html)).toMatchObject({
+      ...shareFigs('2026-08', { figure: 'R$ 13,300.00', share: 'R$ 400.00', due: '15 Sep 2026' }),
+      ...shareFigs('2026-09', { figure: 'R$ 13,300.00', share: 'R$ 70.00', due: '15 Oct 2026' }),
+    });
+    expect(figures(html)['report.2026-10.share']).toBeUndefined();
     expect(html).toContain(escapeHtml(r('report_nothing_due_done', {
       counted_on: 'revenue', figure: 'R$ 13,300.00', baseline: 'R$ 11,300.00',
     })));
@@ -141,17 +145,17 @@ describe('across months', () => {
     await sendReport(p.client, id, '2026-09', '13,300.00');
     await sendReport(p.client, id, '2026-10', '13,300.00');
     const html = await reportsOf(p.provider, id);
-    expect(html.match(/comes to R\$/g)).toHaveLength(1);
-    expect(await paidOf(p.client, id)).toContain(shown(a, 'paid_share_months', { paid: 'R$ 0.00', counted: 1, months: 1, left: 0 }));
+    expect(Object.keys(figures(html)).filter((k) => k.endsWith('.share'))).toHaveLength(1);
+    expect(figures(await paidOf(p.client, id))).toMatchObject({ 'share.paid': 'R$ 0.00', 'share.months': '1 of 1', 'share.left': '0' });
   });
 
   it('net profit as the basis', async () => {
     const id = await inForceSince({ share_counted_on: 'net profit' });
     await sendReport(p.client, id, '2026-10', '12,400.00');
     // (12,400.00 - 11,300.00) x 20% = 220.00.
-    expect(await reportsOf(p.client, id)).toContain(shareLine({
-      counted_on: 'net profit', figure: 'R$ 12,400.00', share: 'R$ 220.00', due: '15 Nov 2026',
-    }));
+    const html = await reportsOf(p.client, id);
+    expect(figures(html)).toMatchObject(shareFigs('2026-10', { figure: 'R$ 12,400.00', share: 'R$ 220.00', due: '15 Nov 2026' }));
+    expect(html).toContain('<dt>Net profit</dt>');
   });
 });
 
@@ -165,14 +169,15 @@ describe('the paid-and-owed block, against figures worked out by hand', () => {
     await enter(p.provider, { kind: 'unit used', units: '3', on_date: '2026-11-01' });
     await enter(p.provider, { kind: 'unit given', units: '2', on_date: '2026-11-02' });
     const html = await paidOf(p.provider, id);
-    expect(html).toContain(shown(a, 'paid_money', { paid: 'R$ 860.00', part: 'R$ 1,680.00', left: 'R$ 820.00' }));
-    expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Dec 2026', status: a('installment_covered') }));
-    expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Jan 2027', status: a('installment_open') }));
-    expect(html).toContain(shown(a, 'paid_share_cap', { paid: 'R$ 470.00', left: 'R$ 4,730.00', cap: 'R$ 5,200.00' }));
-    expect(html).toContain(shown(a, 'paid_goods', {
-      unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 0, listed: 0, left: 61,
-    }));
-    expect(html).not.toContain(escapeHtml(a('paid_fees', { paid: 'R$ 0.00' })));
+    const f = figures(html);
+    expect(f).toMatchObject({ 'money.paid': 'R$ 860.00', 'money.agreed': 'R$ 1,680.00', 'money.left': 'R$ 820.00' });
+    expect(installmentRows(html)).toEqual(expect.arrayContaining([
+      { due: '5 Dec 2026', amount: 'R$ 560.00', status: a('installment_covered') },
+      { due: '5 Jan 2027', amount: 'R$ 560.00', status: a('installment_open') },
+    ]));
+    expect(f).toMatchObject({ 'share.paid': 'R$ 470.00', 'share.agreed': 'R$ 5,200.00', 'share.left': 'R$ 4,730.00' });
+    expect(f).toMatchObject({ 'goods.agreed': '66', 'goods.used': '3', 'goods.given': '2', 'goods.sold': '0', 'goods.listed': '0', 'goods.left': '61' });
+    expect(f['fees.paid']).toBeUndefined();
     expect(await paidOf(p.client, id)).toBe(html);
   });
 });

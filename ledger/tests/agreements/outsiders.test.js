@@ -4,7 +4,7 @@
 // id, in every module, so a route or a module added later is walked too.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, browser, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
-import { providerAndClient, agreementWithEverything, section } from '../helpers/agreements.js';
+import { providerAndClient, agreementWithEverything, section, changes } from '../helpers/agreements.js';
 import { agreementIdRoutes, assertOutsiderRefused } from '../helpers/outsiders.js';
 
 const ROUTES = agreementIdRoutes();
@@ -34,7 +34,7 @@ afterAll(async () => { log.stop(); await dispose(); });
 describe('the agreement has something behind every route', () => {
   it('its two people see it', async () => {
     const html = await (await parties.client.get(`/agreements/${id}`)).text();
-    expect(section(html, 'waiting')).toContain('from 66 to 70');
+    expect(changes(section(html, 'waiting')).goods_units).toEqual({ was: '66', becomes: '70' });
     expect(section(await (await parties.client.get(`/agreements/${id}/payments`)).text(), 'entries')).toContain('560.00');
     expect(section(await (await parties.client.get(`/agreements/${id}/reports`)).text(), 'reports')).toContain('13,300.00');
     expect((await parties.provider.get(`/agreements/${id}/original`)).status).toBe(200);

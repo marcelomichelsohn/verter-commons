@@ -113,3 +113,27 @@ export async function agreementWithEverything(parties) {
   await parties.provider.post(`/agreements/${id}/change`, termsForm({ goods_units: '70' }));
   return id;
 }
+
+// The figures on the paid-so-far plates, as { 'money.paid': 'R$ 0.00', 'goods.left': '9', ... }
+// (data-fig marks each one), and the installments as [{ due, amount, status }].
+export function figures(html) {
+  const out = {};
+  for (const m of html.matchAll(/data-fig="([a-z0-9.-]+)"><dt>[^<]*<\/dt><dd>([^<]*)<\/dd>/g)) out[m[1]] = m[2];
+  return out;
+}
+export function installmentRows(html) {
+  return [...html.matchAll(/<tr data-installment="[^"]+"><td>([^<]*)<\/td><td class="n">([^<]*)<\/td>\s*<td><span class="vc-tag[^"]*">([^<]*)<\/span>/g)]
+    .map((m) => ({ due: m[1], amount: m[2], status: m[3] }));
+}
+
+// A version's changes, as { key: { was, becomes } } (data-change marks each row).
+export function changes(html) {
+  const out = {};
+  for (const m of html.matchAll(/<tr data-change="([a-z_]+)"><td>[^]*?<\/td>\s*<td>([^<]*)<\/td><td class="new">([^<]*)<\/td>/g)) out[m[1]] = { was: m[2], becomes: m[3] };
+  return out;
+}
+// The recorded lines, as [{ day, what, figure }] (data-entry marks each row; crossed-out ones left out).
+export function entryRowsOf(html) {
+  return [...html.matchAll(/<tr data-entry="\d+"><td>([^<]*)<\/td><td>([^<]*)<\/td><td class="n">([^<]*)<\/td><td>([^]*?)<br>/g)]
+    .map((m) => ({ day: m[1], what: m[2], figure: m[3], by: m[4].replace(/<[^>]+>/g, '').trim() }));
+}

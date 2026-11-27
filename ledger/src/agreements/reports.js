@@ -9,7 +9,7 @@ import { field, form } from '../pages/form.js';
 import { formatMoney, formatDate, formatMonth } from '../pages/format.js';
 import { hasRevenueShare, sharesByMonth } from '../money/paid-and-owed.js';
 import { entriesOf, reportsOf, earlierReportsOf, liveEntries } from './read.js';
-import { pagesNav } from './page.js';
+import { pagesNav, plate, fig, drawer } from './page.js';
 
 const t = words('results');
 const ta = words('agreements');
@@ -27,20 +27,25 @@ export const canSendReport = (opened) => {
   return by === null || by === opened.role;
 };
 
-function shareLine(version, s, env) {
-  const vars = {
-    counted_on: version.share_counted_on,
-    figure: formatMoney(s.figure, env),
-    baseline: formatMoney(s.baseline, env),
-  };
-  if (!s.above) return say(t, 'report_nothing_due_baseline', vars);
-  if (s.share === 0) return say(t, 'report_nothing_due_done', vars);
-  if (s.due == null) {
-    return say(t, 'report_share_no_due_day', { ...vars, percent: version.share_percent, share: formatMoney(s.share, env) });
+// One month's share as figures on a plate: what was reported, the baseline, the share and
+// when it is due. Why nothing is due, when nothing is, is a short note under them.
+function sharePlate(version, s, period, env, sentBy) {
+  const k = (part) => `report.${period}.${part}`;
+  const m = (c) => formatMoney(c, env);
+  const counted = version.share_counted_on ?? 'revenue';
+  const rows = [
+    fig(k('figure'), counted.charAt(0).toUpperCase() + counted.slice(1), m(s.figure)),
+    fig(k('baseline'), t('fig_baseline'), m(s.baseline)),
+  ];
+  let why = '';
+  if (!s.above) why = say(t, 'report_nothing_due_baseline');
+  else if (s.share === 0) why = say(t, 'report_nothing_due_done');
+  else {
+    rows.push(fig(k('share'), t('fig_share_due', { percent: version.share_percent }), m(s.share), { lead: true }));
+    rows.push(fig(k('due'), t('fig_due_by'), s.due == null ? t('fig_no_due_day') : formatDate(s.due, env)));
   }
-  return say(t, 'report_share', {
-    ...vars, percent: version.share_percent, share: formatMoney(s.share, env), due: formatDate(s.due, env),
-  });
+  return html`<div class="vc-plate" data-plate="${k('plate')}"><span class="caps">${formatMonth(period)}</span>
+    <dl>${rows}</dl>${why ? html`<p class="plate-note">${why}</p>` : ''}<p class="plate-note">${sentBy}</p></div>`;
 }
 
 // The report's figure, in the words of the agreement ("revenue" or "net profit").
@@ -56,14 +61,15 @@ export function reportsList(ctx, opened, { reports, entries, earlier, people }) 
   const shares = new Map(sharesByMonth({ version, reports, entries: liveEntries(entries) }).map((s) => [s.period, s]));
   const list = [...reports].sort((a, b) => (a.period < b.period ? 1 : -1));
   if (list.length === 0) return html`<p>${say(t, 'reports_none')}</p>`;
-  return list.map((r) => html`<article>
-    <h3>${formatMonth(r.period)}</h3>
-    <p>${shareLine(version, shares.get(r.period), env)}</p>
-    <p><small>${say(t, 'report_sent_by', { name: name(people[r.uploaded_by]), date: formatDate(r.uploaded_at, env) })}</small></p>
-    ${(earlier[r.id] ?? []).map((e) => html`<p><small><del>${say(t, 'report_earlier', {
+  // The newest month open; the months before it closed under their own heading.
+  const plates = list.map((r) => html`<div class="vc-report">${sharePlate(version, shares.get(r.period), r.period, env,
+    say(t, 'report_sent_by', { name: name(people[r.uploaded_by]), date: formatDate(r.uploaded_at, env) }))}
+    ${(earlier[r.id] ?? []).map((e) => html`<p class="plate-note"><del>${say(t, 'report_earlier', {
       ...figureOf(version, e, env), name: name(people[e.uploaded_by]), date: formatDate(e.uploaded_at, env),
-    })}</del></small></p>`)}
-  </article>`);
+    })}</del></p>`)}</div>`);
+  return html`<div class="vc-plates one">${plates[0]}</div>
+    ${plates.length > 1 ? drawer(t('reports_earlier_title'), html`<div class="vc-plates">${plates.slice(1)}</div>`, { level: 3 }) : ''}
+    <p class="help-under">${say(t, 'report_pay_more')}</p>`;
 }
 
 export async function reportsPage(ctx, opened, { error = null, values = {}, status = 200 } = {}) {
@@ -79,18 +85,23 @@ export async function reportsPage(ctx, opened, { error = null, values = {}, stat
   const earlier = await earlierReportsOf(ctx.db, opened);
   const by = reportSender(version);
   const vars = { provider: name(opened.provider), client: name(opened.client), day: version.report_day ?? '' };
-  const intro = by === 'provider' ? say(t, 'report_intro_provider', vars) : by === 'client' ? say(t, 'report_intro_client', vars) : '';
   const sender = by === 'provider' ? opened.provider : opened.client;
+  const reader = by === 'provider' ? opened.client : opened.provider;
+  // Who sends the report and by when, as figures rather than a sentence.
+  const intro = by ? plate('report', t('fig_report_title'), [
+    fig('report.by', t('fig_report_by'), name(sender)),
+    fig('report.reads', t('fig_report_reads'), name(reader)),
+    fig('report.day', t('fig_report_day'), t('fig_report_day_value', { day: vars.day })),
+  ]) : '';
   return page(ctx, {
     title: t('reports_title'),
     status,
     body: html`<p>${say(ta, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
       ${pagesNav(opened, 'reports')}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${intro ? html`<p>${intro}</p>` : ''}
+      ${intro ? html`<div class="vc-plates one">${intro}</div>` : ''}
       <section id="reports">${reportsList(ctx, opened, { reports, entries, earlier, people })}</section>
       ${canSendReport(opened) ? html`<section id="send"><h2>${t('report_form_title')}</h2>
-        <p>${say(t, 'report_again_note')}</p>
         ${form({
           action: `/agreements/${opened.agreement.id}/reports`,
           button: t('report_button'),
@@ -102,6 +113,6 @@ export async function reportsPage(ctx, opened, { error = null, values = {}, stat
               inputmode: 'decimal',
             }),
           ],
-        })}</section>` : html`<p>${say(t, 'report_not_yours', { name: name(sender) })}</p>`}`,
+        })}<p class="help-under">${say(t, 'report_again_note')}</p></section>` : html`<p>${say(t, 'report_not_yours', { name: name(sender) })}</p>`}`,
   });
 }

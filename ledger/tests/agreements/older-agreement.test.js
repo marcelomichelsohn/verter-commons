@@ -5,8 +5,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
 import {
-  providerAndClient, termsForm, formWithOriginal, idFrom, sign, section,
-} from '../helpers/agreements.js';
+  providerAndClient, termsForm, formWithOriginal, idFrom, sign, section, figures, installmentRows,
+}  from '../helpers/agreements.js';
 import { words, fields, rules } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
 import { today } from '../../src/pages/format.js';
@@ -71,7 +71,7 @@ describe('signed outside the system before those rules', () => {
   it('shows no money part owed', async () => {
     const paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
     expect(paid).toContain(shown(t, 'paid_money_none'));
-    expect(paid).not.toContain(escapeHtml(t('paid_money', { paid: 'R$ 0.00', part: 'R$ 0.00', left: 'R$ 0.00' })));
+    expect(figures(paid)['money.paid']).toBeUndefined();
   });
 
   it('lists the rules it was signed without as newer than it', async () => {
@@ -97,9 +97,10 @@ describe('signed outside the system before those rules', () => {
     expect(res.status).toBe(303);
     const reports = section(await (await p.provider.get(`/agreements/${id}/reports`)).text(), 'reports');
     // (13,300.00 - 11,300.00) x 20% = 400.00.
-    expect(reports).toContain(shown(r, 'report_share_no_due_day', {
-      counted_on: 'revenue', figure: 'R$ 13,300.00', baseline: 'R$ 11,300.00', percent: 20, share: 'R$ 400.00',
-    }));
+    expect(figures(reports)).toMatchObject({
+      'report.2026-10.figure': 'R$ 13,300.00', 'report.2026-10.baseline': 'R$ 11,300.00',
+      'report.2026-10.share': 'R$ 400.00', 'report.2026-10.due': r('fig_no_due_day'),
+    });
   });
 
   it('a later change to it is still that agreement, so the same rules still don\'t apply', async () => {

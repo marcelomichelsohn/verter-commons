@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
 import {
-  providerAndClient, writeAgreement, termsForm, section, sign,
+  providerAndClient, writeAgreement, termsForm, section, sign, changes,
 } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 
@@ -53,7 +53,7 @@ describe('what happens next', () => {
     const res = await p.client.post(`/agreements/${id}/change`, termsForm({ share_pay_day: '20' }));
     expect(res.status).toBe(303);
     const waiting = section(await (await p.provider.get(`/agreements/${id}`)).text(), 'waiting');
-    expect(waiting).toContain('from 15 to 20');
+    expect(changes(waiting).share_pay_day).toEqual({ was: '15', becomes: '20' });
     expect(await next(p.provider)).toContain(t('sign_button'));
     await sign(p.provider, id);
     await sign(p.client, id);

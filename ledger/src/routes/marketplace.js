@@ -119,13 +119,13 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
         <a href="/listings/${l.id}/details">${say(t, 'details_link')}</a>`}</li>`;
   };
   return frame(html`
-    <p>${isSeller ? say(t, 'listings_intro_provider') : say(t, 'listings_intro_client', { provider: name(opened.provider) })}</p>
+    ${isSeller ? '' : html`<p>${say(t, 'listings_intro_client', { provider: name(opened.provider) })}</p>`}
     <p>${say(t, 'listings_left', { left: count.left, agreed: count.agreed })}</p>
     <section id="listings">
       ${listings.length === 0 ? html`<p>${say(t, 'listings_none')}</p>` : html`<ul>${listings.map(line)}</ul>`}
     </section>
     ${ended ? html`<p>${say(t, 'listings_ended')}</p>` : ''}
-    ${isSeller && !ended && count.left > 0 ? newListingForm(ctx, opened, count, values, error) : (error ? html`<p class="error" role="alert">${error}</p>` : '')}`);
+    ${isSeller && !ended && count.left > 0 ? html`${newListingForm(ctx, opened, count, values, error)}<p class="help-under">${say(t, 'listings_intro_provider')}</p>` : (error ? html`<p class="error" role="alert">${error}</p>` : '')}`);
 }
 
 async function createListing(ctx, opened) {

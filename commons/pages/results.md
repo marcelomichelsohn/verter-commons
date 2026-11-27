@@ -4,14 +4,8 @@ The monthly report on an agreement with a revenue share, and the share each mont
 
 - `reports_title`: Monthly reports
 - `reports_none`: No report has been sent yet.
-- `report_share`: The share is calculated on the {counted_on}: {figure}, which is above the baseline of {baseline}. {percent}% of the part above it comes to {share}, due by {due}. The client can pay more, never less.
-- `report_share_no_due_day`: The share is calculated on the {counted_on}: {figure}, which is above the baseline of {baseline}. {percent}% of the part above it comes to {share}. This agreement sets no day for paying it. The client can pay more, never less.
-- `report_nothing_due_baseline`: The {counted_on} of {figure} is at or below the baseline of {baseline}, so no share is due for this month.
-- `report_nothing_due_done`: The {counted_on} of {figure} is above the baseline of {baseline}, and the revenue share's total is already paid, so no share is due for this month.
 - `report_sent_by`: Sent by {name} on {date}.
 - `report_form_title`: Send a month's report
-- `report_intro_client`: {client} sends the report by day {day} of each month, for the month before. {provider} reads it here.
-- `report_intro_provider`: {provider} keeps {client}'s books and sends the report by day {day} of each month, for the month before. {client} reads it here.
 - `report_again_note`: To change a month, send it again with the new figure. The earlier one stays, crossed out. Sending 0 means nothing came in that month, so no share is due.
 - `report_period_label`: The month
 - `report_period_help`: The month the figures are for.
@@ -27,3 +21,16 @@ The monthly report on an agreement with a revenue share, and the share each mont
 - `report_not_yours`: For this agreement, {name} sends the report.
 - `report_earlier`: Sent earlier by {name} on {date}: {counted_on} of {figure}.
 - `error_amount`: {label}: write an amount like 1,500.00.
+- `fig_report_title`: The monthly report
+- `fig_report_by`: Sent by
+- `fig_report_reads`: Read by
+- `fig_report_day`: Due
+- `fig_report_day_value`: by day {day} of each month, covering the month before
+- `report_nothing_due_baseline`: This month's figure is at or below the baseline, so no share is due.
+- `report_nothing_due_done`: The revenue share has been paid in full, so nothing is due this month.
+- `fig_baseline`: Baseline
+- `fig_share_due`: Share due ({percent}%)
+- `fig_due_by`: Due by
+- `fig_no_due_day`: No due date
+- `reports_earlier_title`: Earlier months
+- `report_pay_more`: The client can pay more than the share, never less.

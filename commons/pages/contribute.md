@@ -30,6 +30,9 @@ The page behind the line at the top of every page: what running the ledger costs
 - `error_page`: The payment page could not be opened, so nothing was charged. Try again in a moment.
 - `error_stop`: Your monthly contribution could not be stopped, so it is still on. Try again in a moment.
 - `two_percent_title`: The 2% suggestion
-- `two_percent_text`: Through this ledger you received {total}: money installments, revenue-share payments, and the goods and services you sold, used or gave away. Providers are asked for 2% of it, which comes to {suggested}. You have contributed {given} so far.
 - `two_percent_none`: Providers are asked for 2% of what they receive through this ledger. Nothing you received through it is recorded yet.
 - `two_percent_button`: Contribute {amount}
+- `fig_received`: You received through this ledger
+- `fig_two_percent`: 2% of it
+- `fig_given`: You have contributed
+- `two_percent_what`: What you received includes money installments, revenue-share payments, and the goods and services you sold, used, or gave away.
