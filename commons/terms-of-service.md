@@ -22,11 +22,12 @@ A ledger where providers record agreements with their clients, a marketplace whe
 - The admin can open an agreement they are not part of. The system records who opened it and when. Emailing both of you each time this happens is planned, not built yet.
 - One limit: whoever maintains the system can also read the stored data directly, and you aren't shown that it happened.
 - The public homepage shows first names, connections and totals. It never shows a last name, an amount from a single agreement, or a specific good or service. When a total is made of only a few agreements, someone can still work out the amounts behind it.
-- What you put up for sale shows in the marketplace, to everyone who was let in.
+- What you put up for sale shows in the marketplace, to everyone there.
+- The providers page is public. It shows what each provider wrote in their own entry, and a provider appears there only once they have written it.
 - Don't put personal information about the people your own business serves (health notes, for example) into the ledger.
 
 ## The marketplace
-- Buyers get into the marketplace by a provider's invitation. Each listing shows who let the seller in; for a provider who signed up on their own, it shows no one.
+- Providers and clients can use the marketplace from their first day. Anyone else gets in by a provider's invitation. Each listing shows who let the seller in; for a provider who signed up on their own, it shows no one.
 - A buyer pays by card. The rule is that the money goes straight to the seller, with no one in the middle. During the alpha every test payment lands in one test account. With real money, each seller is paid directly; that part isn't built yet.
 - A complaint about something bought goes to the seller. Verter Commons doesn't refund, replace or judge.
 - What a provider lists comes from an agreement with a client, and the client is the one who delivers it. A provider can sell it for less than the client charges for it.
@@ -39,6 +40,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 
 ## Paying for the commons
 - Using Verter Commons costs nothing. Everyone who uses it is asked to help keep it running, and every contribution is voluntary.
+- Contributing isn't using the platform; anyone can contribute without an account.
 - Providers are asked for 2% of what they received through the ledger. A buyer can add 5% to a purchase, charged separately. Anyone can make a one-time or a monthly contribution.
 - Until a foundation exists to hold them, contributions go to Marcelo's Stripe account, and they are shown openly: the top of every page shows what running the system costs and how much has been contributed. During the alpha these are test amounts.
 

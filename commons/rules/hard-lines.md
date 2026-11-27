@@ -13,7 +13,7 @@ The three conditions of the commons.
 - No one outside an agreement sees its money payments or its revenue share on any page, except the admin who opens the agreement (see the next line). Only the goods and services put up for sale are seen by others. in force since: 2026-11-13
 - The admin can open an agreement they are not part of. The system records who opened it and when. Emailing the two people each time this happens is planned, not built yet. in force since: 2026-11-26
 - What is put up for sale shows in the marketplace, to everyone there. Everyone who joins agrees up front that what they put up for sale shows there and can be sold to people they never made a deal with. Anyone who doesn't want that should not join. in force since: 2026-11-19
-- Anyone can sign up as a provider. Clients join when their provider invites them, and buyers join when a provider invites them. There is no limit on how many people a provider can invite. in force since: 2026-11-24
+- Anyone can sign up as a provider. Clients come in when their provider invites them. Providers and clients can use the marketplace from their first day; anyone else gets in when a provider invites them. There is no limit on how many people a provider can invite. in force since: 2026-11-26
 - Everything bought in the marketplace is paid for with money, by card, never through barter or a revenue share. That is how providers and clients turn the goods and services they hold into income for everyday bills. in force since: 2026-11-26
 - Personal information about a client's own customers (health notes, for example) never goes into the ledger. in force since: 2026-11-13
 
