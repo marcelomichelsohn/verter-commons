@@ -11,6 +11,16 @@ const isAdminEmail = (env, email) => {
   return admin !== '' && admin === email;
 };
 
+// A made-up person's account is made with an address in the plus form of the admin's
+// email (admin+name@...): the label is set when the account is made, so nobody has to
+// remember to mark it.
+export const isMadeUpEmail = (env, email) => {
+  const [local, domain] = normalizeEmail(env.ADMIN_EMAIL).split('@');
+  if (!local || !domain) return false;
+  const e = normalizeEmail(email);
+  return e.startsWith(`${local}+`) && e.endsWith(`@${domain}`) && e.length > local.length + domain.length + 2;
+};
+
 export const findByEmail = (db, email) =>
   db.prepare('SELECT * FROM person WHERE email = ?').bind(normalizeEmail(email)).first();
 
@@ -21,12 +31,12 @@ export const findById = (db, id) =>
 export async function createPerson(db, env, { firstName, lastName, email, role, letInBy = null }) {
   const e = normalizeEmail(email);
   const res = await db.prepare(
-    `INSERT INTO person (first_name, last_name, email, is_provider, is_client, is_market, is_admin, let_in_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO person (first_name, last_name, email, is_provider, is_client, is_market, is_admin, let_in_by, made_up)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     firstName, lastName, e,
     role === 'provider' ? 1 : 0, role === 'client' ? 1 : 0, role === 'market' ? 1 : 0,
-    isAdminEmail(env, e) ? 1 : 0, letInBy,
+    isAdminEmail(env, e) ? 1 : 0, letInBy, isMadeUpEmail(env, e) ? 1 : 0,
   ).run();
   return findById(db, res.meta.last_row_id);
 }

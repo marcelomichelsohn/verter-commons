@@ -1,0 +1,201 @@
+// Listings: a provider puts units of an agreement up for sale, never more than are left
+// by the one count; listed units can't be used, given or agreed away; the client adds a
+// picture and a description; a listing from an agreement with a real person can't be
+// bought during the alpha; closing gives the units back.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { setup, browser, captureLog, shown, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
+import { providerAndClient, agreementInForce, termsForm, section } from '../helpers/agreements.js';
+import { words } from '../../src/commons.js';
+import { escapeHtml, assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
+import { today } from '../../src/pages/format.js';
+import { isMadeUpEmail } from '../../src/accounts/people.js';
+
+const t = words('marketplace');
+const a = words('agreements');
+
+let env, dispose, log, p, id, day;
+beforeAll(async () => {
+  ({ env, dispose } = await setup());
+  log = captureLog();
+  p = await providerAndClient(env, log);
+  id = await agreementInForce(p, { goods_units: '10' });
+  day = today(env);
+});
+afterAll(async () => { log.stop(); await dispose(); });
+
+const list = (b, form, agreement = id) => b.post(`/agreements/${agreement}/listings`, form);
+const listingCount = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM listing').first()).n;
+const lastListing = () => env.DB.prepare('SELECT * FROM listing ORDER BY id DESC').first();
+const good = { description: 'A jar of moonberry jam', price: '40.00', units: '4' };
+
+describe('listing from an agreement', () => {
+  it('the form starts at the client\'s own price and says how many can be listed', async () => {
+    const html = await (await p.provider.get(`/agreements/${id}/listings`)).text();
+    expect(html).toContain('value="47.00"');
+    expect(html).toContain(shown(t, 'listings_left', { left: 10, agreed: 10 }));
+  });
+
+  it('refuses a listing with no description, a price of zero, or no whole number of units', async () => {
+    for (const [change, key] of [[{ description: '' }, 'error_description'], [{ price: '0.00' }, 'error_price'], [{ units: '1.5' }, 'error_units'], [{ units: '0' }, 'error_units']]) {
+      const res = await list(p.provider, { ...good, ...change });
+      expect(res.status).toBe(400);
+      expect(await res.text()).toContain(shown(t, key));
+    }
+    expect(await listingCount()).toBe(0);
+  });
+
+  it('refuses more units than are left', async () => {
+    const res = await list(p.provider, { ...good, units: '11' });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(shown(t, 'error_units_left', { left: 10 }));
+    expect(await listingCount()).toBe(0);
+  });
+
+  it('only the provider lists; the client is refused', async () => {
+    const res = await list(p.client, good);
+    expect(res.status).toBe(403);
+    expect(await listingCount()).toBe(0);
+  });
+
+  it('a listing below the client\'s price is kept, and the agreement shows the units listed', async () => {
+    expect((await list(p.provider, good)).status).toBe(303);
+    const l = await lastListing();
+    expect(l).toMatchObject({ agreement_id: id, price: 4000, units_listed: 4, units_left: 4, picture_source: 'free', closed_at: null });
+    const paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
+    expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 10, used: 0, given: 0, sold: 0, listed: 4, left: 6 }));
+  });
+
+  it('listed units can\'t be listed twice, used or given', async () => {
+    const res = await list(p.provider, { ...good, units: '7' });
+    expect(await res.text()).toContain(shown(t, 'error_units_left', { left: 6 }));
+    const used = await p.provider.post(`/agreements/${id}/payments`, { kind: 'unit used', units: '7', on_date: day });
+    expect(used.status).toBe(400);
+    expect(await used.text()).toContain(escapeHtml(a('error_entry_units_left', { left: 6, units: 7 })));
+  });
+
+  it('a change can\'t take the units below what is listed', async () => {
+    const res = await p.provider.post(`/agreements/${id}/change`, termsForm({ goods_units: '3' }));
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(shown(a, 'error_goods_below_moved', { moved: 4 }));
+  });
+});
+
+describe('the marketplace', () => {
+  it('shows the listing to anyone signed in, with who invited the seller', async () => {
+    const market = await (await p.client.get('/marketplace')).text();
+    expect(market).toContain('A jar of moonberry jam');
+    const l = await lastListing();
+    const html = await (await p.client.get(`/listings/${l.id}`)).text();
+    expect(html).toContain(shown(t, 'listing_units', { units: 4 }));
+    expect(html).toContain('signed up without an invitation');
+    expect((await (await p.client.get(`/listings/${l.id}/picture`)).headers.get('content-type'))).toBe('image/svg+xml');
+  });
+
+  it('sends someone who is not signed in to sign in', async () => {
+    const res = await browser(env).get('/marketplace');
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/sign-in');
+  });
+
+  it('a listing from an agreement with a real person can\'t be bought during the alpha', async () => {
+    const l = await lastListing();
+    const html = await (await p.client.get(`/listings/${l.id}`)).text();
+    expect(html).toContain(shown(t, 'listing_buying_closed'));
+  });
+
+  it('a provider who just signed up is in the marketplace without an invitation', async () => {
+    const stranger = await signUpAndIn(env, log, { first: 'Quillon', email: 'quillon@example.test' });
+    expect(await (await stranger.get('/marketplace')).text()).toContain('A jar of moonberry jam');
+  });
+});
+
+describe('the client adds a picture and a description', () => {
+  const picture = (type = 'image/png') => {
+    const fd = new FormData();
+    fd.append('client_description', 'Made on Saturdays, in small batches.');
+    fd.append('picture', new File(['made-up picture bytes'], 'jam.png', { type }));
+    return fd;
+  };
+
+  it('the provider asks, and the client sees the request on the agreement\'s listings', async () => {
+    const l = await lastListing();
+    expect((await p.provider.post(`/listings/${l.id}/ask`)).status).toBe(303);
+    const m = await env.DB.prepare("SELECT * FROM message WHERE about = 'picture request'").first();
+    expect(m).toMatchObject({ to_id: p.clientId, from_id: p.providerId, about_listing_id: l.id });
+    expect(m.text).toContain(`/listings/${l.id}/details`);
+    const html = await (await p.client.get(`/agreements/${id}/listings`)).text();
+    expect(html).toContain(`/listings/${l.id}/details`);
+  });
+
+  it('only that agreement\'s client reaches the page: the provider and a stranger get the not-found page', async () => {
+    const l = await lastListing();
+    expect((await p.provider.get(`/listings/${l.id}/details`)).status).toBe(404);
+    const other = await providerAndClient(env, log, { providerFirst: 'Brindle', clientFirst: 'Oswin' });
+    expect((await other.client.get(`/listings/${l.id}/details`)).status).toBe(404);
+    expect((await other.client.post(`/listings/${l.id}/details`, picture())).status).toBe(404);
+    expect((await other.provider.post(`/listings/${l.id}/close`)).status).toBe(404);
+    expect((await lastListing()).closed_at).toBeNull();
+  });
+
+  it('refuses a file that is not a picture', async () => {
+    const l = await lastListing();
+    const res = await p.client.post(`/listings/${l.id}/details`, picture('application/pdf'));
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(shown(t, 'error_picture_type'));
+  });
+
+  it('keeps the client\'s picture and words, and the listing shows them', async () => {
+    const l = await lastListing();
+    expect((await p.client.post(`/listings/${l.id}/details`, picture())).status).toBe(303);
+    expect(await lastListing()).toMatchObject({ picture_source: 'client', picture_type: 'image/png', client_description: 'Made on Saturdays, in small batches.' });
+    const html = await (await p.provider.get(`/listings/${l.id}`)).text();
+    expect(html).toContain('Made on Saturdays, in small batches.');
+    const pic = await p.provider.get(`/listings/${l.id}/picture`);
+    expect(pic.headers.get('content-type')).toBe('image/png');
+    expect(await pic.text()).toBe('made-up picture bytes');
+  });
+});
+
+describe('closing a listing', () => {
+  it('gives its unsold units back to the agreement and takes it off the marketplace', async () => {
+    const l = await lastListing();
+    expect((await p.provider.post(`/listings/${l.id}/close`)).status).toBe(303);
+    expect((await lastListing()).closed_at).not.toBeNull();
+    const html = await (await p.provider.get(`/agreements/${id}/listings`)).text();
+    expect(html).toContain(shown(t, 'listings_left', { left: 10, agreed: 10 }));
+    expect(await (await p.client.get('/marketplace')).text()).toContain(shown(t, 'market_none'));
+  });
+});
+
+describe('made-up people: the label comes with the address', () => {
+  it('an address in the plus form of the admin\'s email is made up; the admin\'s own is not', () => {
+    const [local, domain] = ADMIN_EMAIL.split('@');
+    expect(isMadeUpEmail(env, `${local}+debora@${domain}`)).toBe(true);
+    expect(isMadeUpEmail(env, ADMIN_EMAIL)).toBe(false);
+    expect(isMadeUpEmail(env, `${local}+@${domain}`)).toBe(false);
+    expect(isMadeUpEmail(env, `someone+${local}@${domain}`)).toBe(false);
+    expect(isMadeUpEmail({}, `${local}+debora@${domain}`)).toBe(false);
+  });
+
+  it('an account made with such an address carries the label, and its listing shows it; buying is not closed for it', async () => {
+    const [local, domain] = ADMIN_EMAIL.split('@');
+    const sellerEmail = `${local}+seller@${domain}`;
+    const clientEmail = `${local}+maker@${domain}`;
+    const seller = await signUpAndIn(env, log, { first: 'Thessaly', email: sellerEmail });
+    await seller.post('/invite', { email: clientEmail, kind: 'client' });
+    const client = browser(env);
+    const { tokenOf } = await import('../helpers/worker.js');
+    await client.post('/invitation', { token: tokenOf(log.linkFor(clientEmail)), first_name: 'Corwen', last_name: 'Maker' });
+    await client.post('/terms');
+    const made = await env.DB.prepare('SELECT id, made_up FROM person WHERE email IN (?, ?) ORDER BY id').bind(sellerEmail, clientEmail).all();
+    expect(made.results.map((r) => r.made_up)).toEqual([1, 1]);
+    const madeUpId = await agreementInForce({ provider: seller, client, clientId: made.results[1].id }, { goods_units: '5' });
+    expect((await list(seller, good, madeUpId)).status).toBe(303);
+    const l = await lastListing();
+    const html = await (await p.client.get(`/listings/${l.id}`)).text();
+    assertMadeUpLabelled(html, ['Thessaly']);
+    expect(html).toContain(shown(t, 'listing_buy_not_yet'));
+    expect(html).not.toContain(shown(t, 'listing_buying_closed'));
+    assertMadeUpLabelled(await (await p.client.get('/marketplace')).text(), ['Thessaly']);
+  });
+});

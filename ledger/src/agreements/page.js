@@ -42,6 +42,7 @@ export function pagesNav(opened, here) {
   const id = opened.agreement.id;
   const links = [['agreement', `/agreements/${id}`, 'agreement_link'], ['payments', `/agreements/${id}/payments`, 'payments_link']];
   if (opened.inForce && hasRevenueShare(opened.inForce)) links.push(['reports', `/agreements/${id}/reports`, 'reports_link']);
+  if (opened.inForce && hasGoods(opened.inForce)) links.push(['listings', `/agreements/${id}/listings`, 'listings_link']);
   return html`<nav aria-label="${t('page_title')}"><p>${links.filter(([k]) => k !== here)
     .map(([, href, key], i) => html`${i ? ' · ' : ''}<a href="${href}">${say(t, key)}</a>`)}</p></nav>`;
 }

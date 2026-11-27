@@ -106,7 +106,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `installment_open`: not covered yet
 - `paid_share_cap`: The revenue share: {paid} of {cap} paid, {left} left.
 - `paid_share_months`: The revenue share: {paid} paid. Months above the baseline: {counted} of {months} counted, {left} left.
-- `paid_goods`: {unit}: agreed {agreed}, used by the provider {used}, given away {given}, sold {sold}, left {left}.
+- `paid_goods`: {unit}: agreed {agreed}, used by the provider {used}, given away {given}, sold {sold}, listed in the marketplace {listed}, left {left}.
 - `paid_fees`: Monthly fees entered: {paid}.
 - `in_force_title`: The version in force
 - `none_in_force`: No version is in force yet. A version is in force once the provider and the client both sign it.
@@ -156,6 +156,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `link_copied`: Link copied
 - `payments_link`: Payments and units
 - `reports_link`: Monthly reports
+- `listings_link`: Listings in the marketplace
 - `agreement_link`: Back to the agreement
 
 ## Signing, changing and withdrawing
@@ -208,6 +209,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `error_entry_date_future`: An entry records something that already happened, so its day can't be after today.
 - `error_entry_amount`: A payment needs an amount above zero, like 1,500.00.
 - `error_entry_units`: Units used or given away need a whole number above zero.
+- `error_goods_below_moved`: {moved} units are already sold, used, given away or listed in the marketplace. Write {moved} or more, or close a listing first.
 - `error_entry_units_left`: Only {left} left. Enter {left} or fewer.
 - `error_entry_money_over`: That is more than what is left of the part paid in money, {left}.
 - `error_entry_share_over`: That is more than what is left of the revenue share, {left}.

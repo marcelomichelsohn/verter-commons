@@ -1,0 +1,59 @@
+# Words on the marketplace
+
+Listings: what a provider puts up for sale from an agreement, the page each listing has, and the page where the client adds a picture and a description. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
+
+- `market_title`: The marketplace
+- `market_intro`: The goods and services clients pay their providers with. Each one comes from an agreement, and the client is the one who delivers it.
+- `market_none`: Nothing is listed yet.
+- `listing_price`: {price} each
+- `listing_units`: {units} available
+- `listing_seller`: Sold by {name}.
+- `listing_invited_by`: {seller} was invited by {name}.
+- `listing_signed_up_alone`: {seller} signed up without an invitation.
+- `listing_client_words`: From the person who delivers it: {text}
+- `listing_picture_alt`: Picture: {description}
+- `listing_closed`: This listing is closed.
+- `listing_buying_closed`: Buying opens when real money does.
+- `listing_buy_not_yet`: Buying: not working yet.
+- `listing_back`: Back to the marketplace
+- `listings_title`: Listings from this agreement
+- `listings_intro_provider`: Put units of this agreement up for sale in the marketplace. Listed units can't be used or given away until you close the listing.
+- `listings_intro_client`: What {provider} put up for sale from this agreement. You are the one who delivers what is sold.
+- `listings_left`: {left} of {agreed} units can still be listed.
+- `listings_none`: Nothing from this agreement is listed.
+- `listings_not_in_force`: Nothing can be listed until both of you have signed.
+- `listings_no_goods`: This agreement has no goods or services to list.
+- `listing_line`: {description}: {price} each, {left} of {listed} available.
+- `listing_line_closed`: {description}: closed on {date}.
+- `new_title`: List in the marketplace
+- `description_label`: What is for sale
+- `description_help`: A few words a buyer will understand, like "A tray of fresh pasta for two".
+- `price_label`: Price of one
+- `price_help`: In the agreement, one is worth {price}. You can ask a different price.
+- `units_label`: How many to list
+- `units_help`: At most {left}.
+- `picture_label`: A picture (optional)
+- `picture_help`: A JPEG, PNG or WebP file up to {size} MB. Without one, the listing shows a plain drawing instead.
+- `list_button`: List them
+- `close_button`: Close this listing
+- `close_note`: Closing gives the unsold units back to the agreement.
+- `ask_button`: Ask {client} for a picture and a description
+- `asked_note`: You asked {client} on {date}.
+- `ask_message`: {provider} listed "{description}" in the marketplace and is asking you for a picture and a description of it: {link}
+- `ask_email_subject`: A picture for the marketplace
+- `request_note`: {provider} asked you for a picture and a description.
+- `details_link`: Add a picture or a description
+- `details_title`: A picture and a description
+- `details_intro`: {provider} listed "{description}" in the marketplace. Add a picture, a description in your own words, or both. Buyers will see them.
+- `details_description_label`: In your own words
+- `details_picture_label`: A picture
+- `details_button`: Save
+- `error_description`: Say what is for sale.
+- `error_price`: Write the price of one, like 47.00. It must be above zero.
+- `error_units`: Write how many to list: a whole number, 1 or more.
+- `error_units_left`: Only {left} can still be listed. Write {left} or fewer.
+- `error_picture_type`: The picture must be a JPEG, PNG or WebP file.
+- `error_picture_big`: The picture is larger than {size} MB. Choose a smaller one.
+- `error_only_provider`: Only {provider} can list from this agreement.
+- `error_details_empty`: Add a picture, a description, or both.
+- `error_closed`: This listing is closed.

@@ -30,6 +30,7 @@ The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a compu
 - `src/commons.js`: reads every file in ../commons/ the pages use; a missing word throws.
 - `src/mail.js`: sends email through Resend.
 - `schema/`: the database, one file per change.
+- `src/routes/marketplace.js`: listings. A provider lists units of an agreement (through `forParty`, never more than the one count leaves), closes a listing (its unsold units go back) and asks the client for a picture; the client of that agreement adds a picture and a description; anyone signed in sees the marketplace and each listing's page. During the alpha a listing from an agreement with a real person (either of the two not labelled made up) can't be bought. Paying is not built yet.
 - `src/routes/admin.js`: the admin's page (every agreement without anything from inside it, and the openings recorded) and opening one, by POST only. The two people aren't shown openings; an email to them is planned, not built. `src/routes/download.js`: the download of your own agreements.
 - `tests/`: `never/` for what never happens, `accounts/`, `agreements/`, `results/`, `admin/`, `download/` and `pages/` through the Worker, `money/`. Tests take the words they expect from `words('<area>')`, never typed in, so rewording a line in commons/pages/ doesn't break them.
 
@@ -45,6 +46,7 @@ The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a compu
 - The admin's page (tests/admin/): only the admin reaches it; the list shows nothing from inside an agreement; a GET opens nothing; each POST writes one opening before the details, the admin's page lists it, the two people aren't shown it, and the original is never offered; a .wrong case for a read path that skips the opening.
 - The download (tests/download/): only your own agreements, no last name, no email, and no opening written.
 - The signing day is the ledger's local day (tests/agreements/signing-day.test.js).
+- Listings (tests/marketplace/): never more units than are left; listed units can't be used, given or agreed away; only the provider lists and closes; only that agreement's client adds a picture; a made-up seller carries the label; an account made with a plus address of the admin's email is labelled made up.
 
 ## What does NOT need tests
 Page layout; the words (they come from commons/); the look; emails' wording.
@@ -52,7 +54,7 @@ Page layout; the words (they come from commons/); the look; emails' wording.
 ## Secrets
 Stripe test keys and the Resend key are Worker secrets, typed by the admin into Cloudflare. A live Stripe key is refused at startup (tests/never/).
 
-By name: `RESEND_API_KEY` (the Resend key) and `MAIL_FROM` (the address emails come from); without both, the pages say email is not set up. `ADMIN_EMAIL` is the admin's email, whose account gets the admin flag. Not secret, in `wrangler.toml` `[vars]`: `LEDGER_CURRENCY` and `LEDGER_TIMEZONE` (an IANA zone like `America/Sao_Paulo`; "today" and every date and moment on a page are in it, and without it the Worker refuses to work out a day). On your own computer, `.dev.vars` holds `LOCAL_PRINT_SIGNIN_LINK` and `ADMIN_EMAIL` (see `.dev.vars.example`); it is never committed.
+By name: `RESEND_API_KEY` (the Resend key) and `MAIL_FROM` (the address emails come from); without both, the pages say email is not set up. `ADMIN_EMAIL` is the admin's email, whose account gets the admin flag. An account made with an address in its plus form (the admin's name, a plus sign and a word, at the same domain) is labelled made up. Not secret, in `wrangler.toml` `[vars]`: `LEDGER_CURRENCY` and `LEDGER_TIMEZONE` (an IANA zone like `America/Sao_Paulo`; "today" and every date and moment on a page are in it, and without it the Worker refuses to work out a day). On your own computer, `.dev.vars` holds `LOCAL_PRINT_SIGNIN_LINK` and `ADMIN_EMAIL` (see `.dev.vars.example`); it is never committed.
 
 ## Do NOT
 - Write a sentence the public reads in code: put it in commons/.

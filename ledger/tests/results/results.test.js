@@ -170,7 +170,7 @@ describe('the paid-and-owed block, against figures worked out by hand', () => {
     expect(html).toContain(shown(a, 'paid_installment', { amount: 'R$ 560.00', date: '5 Jan 2027', status: a('installment_open') }));
     expect(html).toContain(shown(a, 'paid_share_cap', { paid: 'R$ 470.00', left: 'R$ 4,730.00', cap: 'R$ 5,200.00' }));
     expect(html).toContain(shown(a, 'paid_goods', {
-      unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 0, left: 61,
+      unit: 'a jar of moonberry jam', agreed: 66, used: 3, given: 2, sold: 0, listed: 0, left: 61,
     }));
     expect(html).not.toContain(escapeHtml(a('paid_fees', { paid: 'R$ 0.00' })));
     expect(await paidOf(p.client, id)).toBe(html);

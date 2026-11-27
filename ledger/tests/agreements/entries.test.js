@@ -53,7 +53,7 @@ describe('payments and units', () => {
     expect((await entry(p.provider, { kind: 'unit used', units: '1', on_date: day })).status).toBe(400);
     const left = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
     expect(left).toContain(shown(t, 'paid_goods', {
-      unit: 'a jar of moonberry jam', agreed: 5, used: 2, given: 3, sold: 0, left: 0,
+      unit: 'a jar of moonberry jam', agreed: 5, used: 2, given: 3, sold: 0, listed: 0, left: 0,
     }));
   });
 

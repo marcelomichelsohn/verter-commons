@@ -8,6 +8,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_sign_in`: Sign in
 - `nav_me`: Your page
 - `nav_agreements`: Your agreements
+- `nav_marketplace`: Marketplace
 - `nav_invite`: Invite someone
 - `nav_sign_out`: Sign out
 - `not_found_title`: Page not found

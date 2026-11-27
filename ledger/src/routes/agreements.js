@@ -20,6 +20,7 @@ import {
   agreementPage, paymentsPage, kindsFor, UNIT_KINDS, mustWaitForProvider,
 } from '../agreements/page.js';
 import { paidAndOwed } from '../money/paid-and-owed.js';
+import { unitCount } from '../money/units.js';
 import { downloadLink } from '../pages/download-link.js';
 
 const t = words('agreements');
@@ -268,6 +269,15 @@ async function change(ctx, opened) {
   // rules dated after the day it was signed still don't apply to it.
   const { row, errors } = readTerms(values, { signedOutsideOn: opened.agreement.signed_outside_on });
   if (errors.length) return changePage(ctx, opened, { values, errors, status: 400 });
+
+  // The units can't go below what already moved or sits in an open listing.
+  if (opened.inForce && opened.inForce.goods_units != null) {
+    const c = unitCount(opened.inForce.goods_units, liveEntries(await entriesOf(ctx.db, opened)), await listedUnitsOf(ctx.db, opened));
+    const moved = c.sold + c.used + c.given + c.listed;
+    if ((row.goods_units ?? 0) < moved) {
+      return changePage(ctx, opened, { values, errors: [{ key: 'goods_units', message: t('error_goods_below_moved', { moved }) }], status: 400 });
+    }
+  }
 
   const base = await changeBase(ctx, opened);
   const stored = rowForStorage(row);

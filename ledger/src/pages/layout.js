@@ -24,6 +24,7 @@ function nav(person) {
   return html`<a href="/">${say(common, 'nav_home')}</a>
     <a href="/me">${say(common, 'nav_me')}</a>
     ${person.is_provider === 1 || person.is_client === 1 ? html`<a href="/agreements">${say(common, 'nav_agreements')}</a>` : ''}
+    <a href="/marketplace">${say(common, 'nav_marketplace')}</a>
     ${person.is_provider === 1 ? html`<a href="/invite">${say(common, 'nav_invite')}</a>` : ''}
     <form method="post" action="/sign-out"><button type="submit">${say(common, 'nav_sign_out')}</button></form>`;
 }
