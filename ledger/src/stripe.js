@@ -55,18 +55,27 @@ async function call(env, method, path, body = null) {
 // in the one account the key belongs to.
 //   metadata   what this Worker needs to recognise the payment when it is confirmed
 //   expiresAt  a Date; Stripe closes the page then (at least 30 minutes ahead)
+//   monthly    true for a payment that repeats every month until it is stopped
 export function createPaymentPage(env, {
-  name, unitAmount, quantity, currency, successUrl, cancelUrl, metadata, expiresAt,
+  name, unitAmount, quantity, currency, successUrl, cancelUrl, metadata, expiresAt, monthly = false,
 }) {
+  const priceData = { currency: currency.toLowerCase(), unit_amount: unitAmount, product_data: { name } };
+  if (monthly) priceData.recurring = { interval: 'month' };
   return call(env, 'POST', '/checkout/sessions', {
-    mode: 'payment',
-    line_items: [{ quantity, price_data: { currency: currency.toLowerCase(), unit_amount: unitAmount, product_data: { name } } }],
+    mode: monthly ? 'subscription' : 'payment',
+    line_items: [{ quantity, price_data: priceData }],
     success_url: successUrl,
     cancel_url: cancelUrl,
     metadata,
     expires_at: Math.floor(expiresAt.getTime() / 1000),
   });
 }
+
+// Stops a monthly payment.
+export const stopMonthly = (env, subscription) => call(env, 'DELETE', `/subscriptions/${encodeURIComponent(subscription)}`);
+
+// Closes a payment page that hasn't been paid, so it can't be paid later.
+export const closePaymentPage = (env, id) => call(env, 'POST', `/checkout/sessions/${encodeURIComponent(id)}/expire`);
 
 export const readPaymentPage = (env, id) => call(env, 'GET', `/checkout/sessions/${encodeURIComponent(id)}`);
 

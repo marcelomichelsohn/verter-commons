@@ -15,7 +15,10 @@ import resultsPagesMd from '../../commons/pages/results.md';
 import adminPagesMd from '../../commons/pages/admin.md';
 import downloadPagesMd from '../../commons/pages/download.md';
 import marketplacePagesMd from '../../commons/pages/marketplace.md';
+import contributePagesMd from '../../commons/pages/contribute.md';
+import providersPagesMd from '../../commons/pages/providers.md';
 import alphaWarningMd from '../../commons/alpha-warning.md';
+import costsMd from '../../commons/costs.md';
 import termsOfServiceMd from '../../commons/terms-of-service.md';
 import introMd from '../../commons/homepage/intro.md';
 import drawerAgreementMd from '../../commons/homepage/drawers/how-an-agreement-works.md';
@@ -290,6 +293,8 @@ export const PAGE_FILES = {
   'admin.md': adminPagesMd,
   'download.md': downloadPagesMd,
   'marketplace.md': marketplacePagesMd,
+  'contribute.md': contributePagesMd,
+  'providers.md': providersPagesMd,
 };
 
 // The homepage drawers, in the order of their file names; a test compares this list
@@ -407,3 +412,21 @@ export const alphaWarning = () => texts().alpha;
 export const termsOfService = () => termsOfServiceMd;
 export const homepageIntro = () => introMd;
 export const drawers = () => texts().drawers;
+
+// ---------- what running it costs ----------
+
+// commons/costs.md: one line per cost, "- what it is (who is paid): R$ 12.34". Returns
+// { lines: [{ label, amount }], total } in integer cents. A line it can't read throws.
+let costsCache;
+export function costs() {
+  if (!costsCache) {
+    const list = lines(costsMd).filter((l) => l.startsWith('- ')).map((l, i) => {
+      const m = l.match(/^- (.+): (?:[A-Z]{1,3}\$? ?)(\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})$/);
+      if (!m) throw new PageWordsError('costs.md', `cost line ${i + 1} is not "- what it is: R$ 0.00"`);
+      return { label: m[1], amount: Number(m[2].replace(/,/g, '')) * 100 + Number(m[3]) };
+    });
+    if (list.length === 0) throw new PageWordsError('costs.md', 'no cost lines found');
+    costsCache = { lines: list, total: list.reduce((t, l) => t + l.amount, 0) };
+  }
+  return costsCache;
+}

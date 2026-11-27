@@ -60,7 +60,7 @@ describe('listing from an agreement', () => {
   it('a listing below the client\'s price is kept, and the agreement shows the units listed', async () => {
     expect((await list(p.provider, good)).status).toBe(303);
     const l = await lastListing();
-    expect(l).toMatchObject({ agreement_id: id, price: 4000, units_listed: 4, units_left: 4, picture_source: 'free', closed_at: null });
+    expect(l).toMatchObject({ agreement_id: id, price: 4000, units_listed: 4, units_left: 4, picture_source: null, closed_at: null });
     const paid = section(await (await p.client.get(`/agreements/${id}`)).text(), 'paid');
     expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 10, used: 0, given: 0, sold: 0, listed: 4, left: 6 }));
   });
@@ -223,5 +223,9 @@ describe('made-up people: the label comes with the address', () => {
     expect(html).toContain(shown(t, 'buy_not_set_up'));
     expect(html).not.toContain(shown(t, 'listing_buying_closed'));
     assertMadeUpLabelled(await (await p.client.get('/marketplace')).text(), ['Thessaly']);
+    // The picture request names the made-up seller with the label, as plain text.
+    await seller.post(`/listings/${l.id}/ask`);
+    const asked = await env.DB.prepare("SELECT text FROM message WHERE about_listing_id = ?").bind(l.id).first();
+    expect(asked.text).toContain('Thessaly (made up)');
   });
 });

@@ -63,7 +63,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `error_closed`: This listing is closed.
 - `buy_units_label`: How many
 - `buy_five_label`: Also give 5% of what you pay to the commons. It is a separate payment, right after this one.
-- `buy_test_card`: This is an alpha test: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any date in the future and any three digits.
+- `buy_test_card`: This is an alpha test: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any expiry date in the future and any three-digit security code.
 - `buy_button`: Pay by card
 - `buy_own`: This is your own listing, so you can't buy from it.
 - `buy_not_set_up`: Card payments aren't set up here yet, so nothing can be bought for now.
@@ -80,6 +80,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `purchase_delivered`: Delivered on {date}.
 - `purchase_waiting`: The payment isn't confirmed yet. Reload this page in a moment: it shows your voucher once the payment is confirmed.
 - `purchase_cancelled`: You left the payment page, so nothing was charged.
+- `purchase_late`: Your payment arrived after these units were gone, so there is no voucher. Write to the admin to have the payment returned.
 - `purchases_link`: Your purchases
 - `purchases_title`: Your purchases
 - `purchases_none`: You haven't bought anything yet.
@@ -94,3 +95,46 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `deliver_email_subject`: Something to deliver
 - `voucher_email_subject`: Your voucher
 - `voucher_email`: You bought {units} of "{description}" for {total}. Your voucher code is {code}: show it to the person who delivers it. Your voucher: {link}
+- `back`: Back
+- `messages_title`: Messages
+- `messages_none`: You have no messages.
+- `message_from_system`: From Verter Commons
+- `message_from_you`: You
+- `message_from`: {name}
+- `thread_title`: {units} of "{description}", with {name}
+- `message_label`: Your message
+- `message_button`: Send
+- `error_message_empty`: Write the message first.
+- `message_email_subject`: A message in Verter Commons
+- `message_email`: {name} wrote to you in Verter Commons. Read it and answer here: {link}
+- `purchase_write_seller`: Write to {name} to arrange the delivery
+- `sales_title`: Your sales
+- `sales_none`: Nothing of yours has been sold yet.
+- `sale_line`: {units} of "{description}" to {buyer} for {total}, on {date}.
+- `deliveries_title`: To deliver
+- `deliveries_intro`: What was sold from your goods and services. Check the buyer's voucher code, deliver it, then mark it delivered.
+- `deliveries_none`: Nothing to deliver right now.
+- `delivery_line`: {units} of "{description}" for {buyer}, sold by {seller} on {date}. Voucher code: {code}.
+- `delivered_button`: Mark delivered
+- `delivered_title`: Already delivered
+- `delivered_line`: {units} of "{description}" for {buyer}, delivered on {date}.
+- `error_delivered_already`: This one was already marked delivered.
+- `impressions_heading`: Impressions
+- `impressions_title`: What people wrote about {name} after a sale. No scores, only words.
+- `impressions_none`: Nobody has written about {name} yet.
+- `impressions_link`: What people wrote about {name}
+- `impression_by_buyer`: {author} bought "{description}", delivered by {client}, and wrote on {date}:
+- `impression_by_seller`: {author} sold "{description}" and wrote on {date}:
+- `impression_edited`: edited
+- `impression_removed`: Removed by the admin on {date}.
+- `reply_by`: {name} replied:
+- `impressions_report`: To report an abusive impression, write to the admin at {address}.
+- `impression_label`: Your impression of {name}
+- `impression_help`: A few words about how it went. You can edit it later, and it will show as edited.
+- `impression_button`: Save
+- `reply_label`: Your reply
+- `reply_help`: You get one reply. You can edit it later, and it will show as edited.
+- `reply_button`: Save the reply
+- `remove_button`: Remove as abusive
+- `error_impression_empty`: Write a few words first.
+

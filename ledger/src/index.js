@@ -10,7 +10,7 @@
 //   7. run the route, or show the not-found page.
 // Routes live in src/routes/, one module per area, registered in src/routes/index.js.
 import { assertTestMode, requireTerms, TermsRequired, GuardError } from './guards/index.js';
-import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words } from './commons.js';
+import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words, costs } from './commons.js';
 import { createRouter } from './router.js';
 import { ROUTES } from './routes/index.js';
 import { sessionPerson } from './accounts/sessions.js';
@@ -22,8 +22,8 @@ import { WEBHOOK_PATH } from './stripe.js';
 const router = createRouter(ROUTES);
 
 function readCommons() {
-  fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers();
-  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace');
+  fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers(); costs();
+  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace'); words('contribute'); words('providers');
 }
 
 // A browser always sends Origin on a form POST; a POST without it, or from another
@@ -48,6 +48,9 @@ async function handle(request, env) {
   if (request.method === 'POST' && !sameOrigin(request, url)) return crossSitePage(ctx);
 
   try {
+    // The top of every page: what running it costs and how much was contributed.
+    const row = await env.DB.prepare('SELECT COALESCE(SUM(amount), 0) AS total FROM contribution').first();
+    ctx.commons = { cost: costs().total, contributed: row.total };
     ctx.person = await sessionPerson(env.DB, request);
     requireTerms(ctx.person, url.pathname, await termsVersion());
     const found = router.match(request.method, url.pathname);

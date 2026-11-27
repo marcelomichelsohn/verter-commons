@@ -202,6 +202,7 @@ async function me(ctx) {
       ${p.is_admin === 1 ? html`<p>${say(t, 'me_admin')} <a href="/admin">${say(t, 'me_admin_link')}</a></p>` : ''}
       ${inAgreements(p) ? html`<p><a href="/agreements">${say(t, 'me_agreements_link')}</a></p>
         ${downloadLink()}` : ''}
+      ${p.is_provider === 1 ? html`<p><a href="/providers/mine">${say(words('providers'), 'mine_link')}</a> · <a href="/contribute#two-percent">${words('contribute')('two_percent_title')}</a></p>` : ''}
       ${p.is_provider === 1 ? '' : html`<p>${say(t, 'me_become_provider_text')}</p>
         ${form({ action: '/me/provider', button: t('me_become_provider_button') })}`}
       ${invitations}

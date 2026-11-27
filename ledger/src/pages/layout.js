@@ -2,6 +2,7 @@
 // page's own content. The look is plain on purpose; it comes later from ../style/.
 import { alphaWarning, words } from '../commons.js';
 import { html, say } from './html.js';
+import { formatMoney } from './format.js';
 
 const common = words('common');
 
@@ -18,6 +19,7 @@ label small, p small { display: block; color: #555; }
 function nav(person) {
   if (!person) {
     return html`<a href="/">${say(common, 'nav_home')}</a>
+      <a href="/providers">${say(common, 'nav_providers')}</a>
       <a href="/sign-up">${say(common, 'nav_sign_up')}</a>
       <a href="/sign-in">${say(common, 'nav_sign_in')}</a>`;
   }
@@ -25,6 +27,8 @@ function nav(person) {
     <a href="/me">${say(common, 'nav_me')}</a>
     ${person.is_provider === 1 || person.is_client === 1 ? html`<a href="/agreements">${say(common, 'nav_agreements')}</a>` : ''}
     <a href="/marketplace">${say(common, 'nav_marketplace')}</a>
+    <a href="/messages">${say(common, 'nav_messages')}</a>
+    <a href="/providers">${say(common, 'nav_providers')}</a>
     ${person.is_provider === 1 ? html`<a href="/invite">${say(common, 'nav_invite')}</a>` : ''}
     <form method="post" action="/sign-out"><button type="submit">${say(common, 'nav_sign_out')}</button></form>`;
 }
@@ -41,6 +45,8 @@ export function page(ctx, { title, body, status = 200, headers = {} }) {
 </head>
 <body>
 <p class="alpha" role="note">${alphaWarning().short}</p>
+${ctx.commons ? html`<p class="commons-bar">${say(common, 'bar_costs', { cost: formatMoney(ctx.commons.cost, ctx.env), total: formatMoney(ctx.commons.contributed, ctx.env) })}
+  <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
 <nav>${nav(ctx.person)}</nav>
 <main>
 <h1>${title}</h1>

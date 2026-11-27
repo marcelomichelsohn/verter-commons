@@ -10,6 +10,7 @@ import { field, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, formatMoney, formatAmount, formatDate } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
+import { personNameText } from '../guards/index.js';
 import { inMarketplace, findListing, withRealPerson, availableUnits, heldUnits } from '../marketplace/listings.js';
 import { buyBox } from './checkout.js';
 import { freePictures, freePicture, freeKey, fromFreeKey, FREE_PICTURES_PATH } from '../marketplace/free-pictures.js';
@@ -127,7 +128,7 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
 async function createListing(ctx, opened) {
   const { values, files } = await readFormWithFiles(ctx.request);
   const refuse = (error, status = 400) => listingsPage(ctx, opened, { values, error, status });
-  if (opened.role !== 'provider') return refuse(t('error_only_provider', { provider: opened.provider.first_name }), 403);
+  if (opened.role !== 'provider') return refuse(t('error_only_provider', { provider: personNameText(opened.provider) }), 403);
   if (!opened.inForce) return refuse(t('listings_not_in_force'), 409);
   if (!hasGoods(opened.inForce)) return refuse(t('listings_no_goods'), 409);
 
@@ -139,7 +140,7 @@ async function createListing(ctx, opened) {
   if (!Number.isSafeInteger(units) || units < 1) return refuse(t('error_units'));
   // The one count of units: what is left after sales, units used or given, and the
   // units already sitting in open listings.
-  const { left } = await countFor(ctx, opened);
+  const { left, listed } = await countFor(ctx, opened);
   if (units > left) return refuse(t('error_units_left', { left }));
   const picture = readPicture(files);
   if (picture.error) return refuse(picture.error);
@@ -148,10 +149,14 @@ async function createListing(ctx, opened) {
   const free = !picture.file && values.free_picture ? freePicture(values.free_picture) : null;
   if (!picture.file && values.free_picture && !free) return refuse(t('error_free_picture'));
   const key = picture.file ? await storePicture(ctx.env, picture.file) : (free ? freeKey(free.file) : null);
-  await ctx.db.prepare(
+  // Written only if nothing else was listed from this agreement since the count was
+  // read, so two requests at once can't both take the same units.
+  const made = await ctx.db.prepare(
     `INSERT INTO listing (agreement_id, seller_id, description, price, picture_key, picture_source, picture_type, units_listed, units_left)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(opened.agreement.id, ctx.person.id, description, price, key, picture.file ? 'provider' : 'free', picture.file ? picture.file.type : null, units, units).run();
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8
+      WHERE COALESCE((SELECT SUM(units_left) FROM listing WHERE agreement_id = ?1 AND closed_at IS NULL), 0) = ?9`,
+  ).bind(opened.agreement.id, ctx.person.id, description, price, key, picture.file ? 'provider' : (free ? 'free' : null), picture.file ? picture.file.type : null, units, listed).run();
+  if (made.meta.changes !== 1) return refuse(t('error_units_left', { left: (await countFor(ctx, opened)).left }), 409);
   return redirect(`/agreements/${opened.agreement.id}/listings#listings`);
 }
 
@@ -166,7 +171,7 @@ async function marketplace(ctx) {
   return page(ctx, {
     title: t('market_title'),
     body: html`<p>${say(t, 'market_intro')}</p>
-      <p><a href="/purchases">${say(t, 'purchases_link')}</a></p>
+      <p><a href="/purchases">${say(t, 'purchases_link')}</a>${ctx.person.is_provider === 1 ? html` · <a href="/sales">${say(t, 'sales_title')}</a>` : ''}${ctx.person.is_client === 1 ? html` · <a href="/deliveries">${say(t, 'deliveries_title')}</a>` : ''}</p>
       ${results.length === 0 ? html`<p>${say(t, 'market_none')}</p>` : html`<ul>${results.map((l) => html`<li>
         <a href="/listings/${l.id}">${l.description}</a>:
         ${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: l.units_left })}.
@@ -192,6 +197,7 @@ export async function listingPage(ctx, { values = {}, error = null, status = 200
       <p>${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: available })}.</p>
       <p>${say(t, 'listing_seller', { name: name(seller) })}
         ${inviter ? say(t, 'listing_invited_by', { seller: name(seller), name: name(inviter) }) : say(t, 'listing_signed_up_alone', { seller: name(seller) })}</p>
+      <p><a href="/people/${seller.id}/impressions">${say(t, 'impressions_link', { name: name(seller) })}</a></p>
       ${l.closed_at ? '' : (withRealPerson(found) ? html`<p>${say(t, 'listing_buying_closed')}</p>` : buyBox(ctx, found, { available, values, error }))}
       <p><a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
   });
@@ -238,7 +244,7 @@ async function askClient(ctx) {
   if (!found || found.listing.closed_at) return notFound(ctx);
   const { listing: l, seller, client, agreement } = found;
   const text = t('ask_message', {
-    provider: seller.first_name, description: l.description, link: `${ctx.url.origin}/listings/${l.id}/details`,
+    provider: personNameText(seller), description: l.description, link: `${ctx.url.origin}/listings/${l.id}/details`,
   });
   await ctx.db.prepare(
     "INSERT INTO message (to_id, from_id, about, about_listing_id, text) VALUES (?, ?, 'picture request', ?, ?)",

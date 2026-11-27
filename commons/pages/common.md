@@ -9,6 +9,10 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_me`: Your page
 - `nav_agreements`: Your agreements
 - `nav_marketplace`: Marketplace
+- `nav_messages`: Messages
+- `nav_providers`: Providers
+- `bar_costs`: Running this ledger costs {cost} a month. Contributed so far: {total} in test money.
+- `bar_link`: See the costs and contribute
 - `nav_invite`: Invite someone
 - `nav_sign_out`: Sign out
 - `not_found_title`: Page not found

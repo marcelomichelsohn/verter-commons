@@ -5,7 +5,9 @@ import { GuardError } from './guard-error.js';
 const RULE = 'must-never 7';
 export const TERMS_PATH = '/terms';
 // Signing out is not using the platform: a person who doesn't accept can still leave.
-const OPEN_BEFORE_TERMS = [/^\/sign-in(\/|$)/, /^\/terms$/, /^\/sign-out$/];
+// Contributing isn't using the platform either (commons/rules/never-happens.md, the
+// line on rule 7): anyone can contribute, with or without an account.
+const OPEN_BEFORE_TERMS = [/^\/sign-in(\/|$)/, /^\/terms$/, /^\/sign-out$/, /^\/contribute(\/|$)/];
 
 export const isOpenBeforeTerms = (pathname) => OPEN_BEFORE_TERMS.some((re) => re.test(pathname));
 

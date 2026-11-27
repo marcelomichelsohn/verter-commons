@@ -12,7 +12,10 @@ import * as admin from './admin.js';
 import * as download from './download.js';
 import * as marketplace from './marketplace.js';
 import * as checkout from './checkout.js';
+import * as afterSale from './after-sale.js';
+import * as contribute from './contribute.js';
+import * as providers from './providers.js';
 
-export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace, checkout };
+export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace, checkout, afterSale, contribute, providers };
 
 export const ROUTES = Object.values(ROUTE_MODULES).flatMap((m) => m.routes);

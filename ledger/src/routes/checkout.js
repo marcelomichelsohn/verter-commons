@@ -14,9 +14,11 @@ import {
   inMarketplace, findListing, withRealPerson, availableUnits, idFrom, OPEN_HOLD,
 } from '../marketplace/listings.js';
 import { listingPage } from './marketplace.js';
+import { findSale, messageForm, impressionForm } from './after-sale.js';
+import { recordContribution, recordMonthlyRenewal } from './contribute.js';
 import { mailIsSetUp, sendMail, MailError } from '../mail.js';
 import {
-  cardsAreSetUp, createPaymentPage, readPaymentPage, readWebhook, PaymentError, WEBHOOK_PATH,
+  cardsAreSetUp, createPaymentPage, readPaymentPage, closePaymentPage, readWebhook, PaymentError, WEBHOOK_PATH,
 } from '../stripe.js';
 
 const t = words('marketplace');
@@ -117,7 +119,20 @@ export async function recordSale(env, db, session, origin) {
   const hold = await db.prepare('SELECT * FROM hold WHERE id = ? AND payment_session = ?').bind(idFrom(session.metadata.hold), session.id).first();
   if (!hold) return null;
   if (hold.sale_id) return hold.sale_id;
+  // What was paid must be what the hold was for.
+  if (session.amount_total != null && session.amount_total !== hold.price) return null;
   const found = await findListing(db, hold.listing_id);
+  // A hold that was given up or ran out no longer keeps its units. If they are still
+  // free the sale goes through; if not, nothing is written and the hold keeps the moment,
+  // so the payment can be returned.
+  const stillHeld = !hold.released_at && hold.expires_at > new Date().toISOString();
+  if (!stillHeld) {
+    const free = found.listing.closed_at ? 0 : await availableUnits(db, found.listing);
+    if (free < hold.units) {
+      await markLate(db, hold.id);
+      return null;
+    }
+  }
   const buyer = await findById(db, hold.buyer_id);
   const { listing: l, seller, client, agreement } = found;
   const code = randomToken().replace(/[^A-Za-z0-9]/g, '').slice(0, 10).toUpperCase();
@@ -143,6 +158,9 @@ export async function recordSale(env, db, session, origin) {
     // Someone else wrote this same payment a moment ago: theirs stands.
     const written = await db.prepare('SELECT id FROM sale WHERE payment_reference = ?').bind(session.id).first();
     if (written) return written.id;
+    // The units went while this was being written: nothing was kept, and the hold says so.
+    const now = await db.prepare('SELECT units_left, closed_at FROM listing WHERE id = ?').bind(l.id).first();
+    if (now.closed_at || now.units_left < hold.units) { await markLate(db, hold.id); return null; }
     throw e;
   }
   const sale = await db.prepare('SELECT id FROM sale WHERE payment_reference = ?').bind(session.id).first();
@@ -165,15 +183,21 @@ export async function recordSale(env, db, session, origin) {
   return sale.id;
 }
 
-// The 5% a buyer chose to add: a contribution, once per payment.
+const markLate = (db, holdId) => db.prepare(
+  "UPDATE hold SET paid_without_units_at = COALESCE(paid_without_units_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) WHERE id = ?",
+).bind(holdId).run();
+
+// The 5% a buyer chose to add: a contribution, once per payment. If the same sale's 5%
+// is somehow paid a second time, the second one is kept as a plain contribution.
 export async function recordFivePercent(db, session) {
   if (session?.payment_status !== 'paid' || session.metadata?.kind !== 'five percent') return null;
   const sale = await db.prepare('SELECT * FROM sale WHERE id = ?').bind(idFrom(session.metadata.sale)).first();
   if (!sale || session.amount_total !== fivePercentOf(sale.price)) return null;
+  const already = await db.prepare("SELECT payment_reference FROM contribution WHERE sale_id = ? AND kind = 'five percent'").bind(sale.id).first();
+  const again = already && already.payment_reference !== session.id;
   await db.prepare(
-    `INSERT INTO contribution (person_id, kind, amount, sale_id, payment_reference) VALUES (?, 'five percent', ?, ?, ?)
-     ON CONFLICT DO NOTHING`,
-  ).bind(sale.buyer_id, session.amount_total, sale.id, session.id).run();
+    'INSERT INTO contribution (person_id, kind, amount, sale_id, payment_reference) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+  ).bind(sale.buyer_id, again ? 'one-off' : 'five percent', session.amount_total, again ? null : sale.id, session.id).run();
   return sale.id;
 }
 
@@ -198,13 +222,24 @@ async function done(ctx) {
     }
   }
   if (saleId) return redirect(`/purchases/${saleId}`);
-  return page(ctx, { title: t('purchase_title'), body: html`<p>${say(t, 'purchase_waiting')}</p>` });
+  const late = (await ctx.db.prepare('SELECT paid_without_units_at FROM hold WHERE id = ?').bind(hold.id).first()).paid_without_units_at;
+  return page(ctx, { title: t('purchase_title'), status: late ? 409 : 200, body: html`<p>${say(t, late ? 'purchase_late' : 'purchase_waiting')}</p>` });
 }
 
 async function cancel(ctx) {
   const hold = await myHold(ctx);
   if (!hold) return notFound(ctx);
   if (hold.sale_id) return redirect(`/purchases/${hold.sale_id}`);
+  // The payment page is closed first, so it can't be paid after the units are given back.
+  // If it can't be closed (it was paid in the meantime), the payment stands.
+  if (hold.payment_session && cardsAreSetUp(ctx.env)) {
+    try {
+      await closePaymentPage(ctx.env, hold.payment_session);
+    } catch (e) {
+      if (!(e instanceof PaymentError)) throw e;
+      return done(ctx);
+    }
+  }
   await release(ctx.db, hold.id);
   ctx.params.listing = String(hold.listing_id);
   return listingPage(ctx, { notice: say(t, 'purchase_cancelled') });
@@ -235,7 +270,9 @@ async function purchase(ctx) {
     body: html`<p>${say(t, 'purchase_what', { units: sale.units, description: sale.description, total: money(ctx, sale.price), date: formatDate(sale.sold_at, ctx.env) })}</p>
       <p><strong>${say(t, 'purchase_code', { code: sale.code })}</strong><small>${say(t, 'purchase_code_help')}</small></p>
       <p>${sale.redeemed_at ? say(t, 'purchase_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : say(t, 'purchase_not_delivered')}</p>
-      <p>${say(t, 'listing_seller', { name: name(seller) })}</p>
+      <p>${say(t, 'listing_seller', { name: name(seller) })} <a href="/people/${seller.id}/impressions">${say(t, 'impressions_link', { name: name(seller) })}</a></p>
+      ${ctx.person.id === seller.id ? '' : messageForm(sale.id, seller, { label: say(t, 'purchase_write_seller', { name: name(seller) }) })}
+      ${await impressionForm(ctx, await findSale(ctx.db, sale.id))}
       ${five ? html`<p>${say(t, 'five_paid', { amount: money(ctx, five.amount) })}</p>` : ''}
       ${!five && sale.add_five_percent === 1 && cardsAreSetUp(ctx.env) ? html`
         <p>${say(t, 'five_offer', { amount: money(ctx, fivePercentOf(sale.price)) })}</p>
@@ -310,12 +347,14 @@ async function webhook(ctx) {
   if (event.type === 'checkout.session.completed') {
     await recordSale(ctx.env, ctx.db, session, ctx.url.origin);
     await recordFivePercent(ctx.db, session);
+    await recordContribution(ctx.db, session);
   } else if (event.type === 'checkout.session.expired' && session?.metadata?.kind === 'sale') {
     const holdId = idFrom(session.metadata.hold);
     if (holdId !== null) await ctx.db.prepare(
       "UPDATE hold SET released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND payment_session = ? AND sale_id IS NULL AND released_at IS NULL",
     ).bind(holdId, session.id).run();
   }
+  if (event.type === 'invoice.paid') await recordMonthlyRenewal(ctx.db, session);
   return new Response('ok');
 }
 

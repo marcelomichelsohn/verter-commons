@@ -39,6 +39,13 @@ beforeAll(async () => {
       pages.set(id, session);
       return json(session);
     }
+    const closing = String(url).match(/\/checkout\/sessions\/(.+)\/expire$/);
+    if (closing && pages.has(closing[1])) {
+      const session = pages.get(closing[1]);
+      if (session.payment_status === 'paid') return json({ error: 'already paid' }, 400);
+      session.status = 'expired';
+      return json(session);
+    }
     const m = String(url).match(/\/checkout\/sessions\/(.+)$/);
     if (m && pages.has(m[1])) return json(pages.get(m[1]));
     return json({ error: 'unknown' }, 404);
@@ -53,7 +60,7 @@ beforeAll(async () => {
   await client.post('/invitation', { token: tokenOf(log.linkFor(clientEmail)), first_name: 'Corwen', last_name: 'Maker' });
   await client.post('/terms');
   const clientId = (await env.DB.prepare('SELECT id FROM person WHERE email = ?').bind(clientEmail).first()).id;
-  agreementId = await agreementInForce({ provider: seller, client, clientId }, { goods_units: '5' });
+  agreementId = await agreementInForce({ provider: seller, client, clientId }, { goods_units: '12' });
   await seller.post(`/agreements/${agreementId}/listings`, { description: 'A jar of moonberry jam', price: '40.00', units: '3' });
   listingId = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
   buyer = await signUpAndIn(env, log, { first: 'Quillon', email: 'quillon@example.test' });
@@ -136,7 +143,7 @@ describe('a confirmed payment', () => {
     // Both people of the agreement see the same count.
     for (const b of [seller, client]) {
       const paid = section(await (await b.get(`/agreements/${agreementId}`)).text(), 'paid');
-      expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 5, used: 0, given: 0, sold: 2, listed: 1, left: 2 }));
+      expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 12, used: 0, given: 0, sold: 2, listed: 1, left: 9 }));
     }
   });
 
@@ -198,19 +205,71 @@ describe('giving up, and running out of time', () => {
     const res = await buyer.get(`/checkout/${hold.id}/cancel`);
     expect(await res.text()).toContain(shown(t, 'purchase_cancelled'));
     expect((await lastHold()).released_at).not.toBeNull();
+    // The payment page was closed at the payment service, so it can't be paid later.
+    expect(pages.get(hold.payment_session).status).toBe('expired');
     expect((await buy(other, { units: '2' }, second)).status).toBe(303);
   });
 
-  it('a payment page that ran out of time gives the units back', async () => {
+  it('leaving a page that was paid in the meantime keeps the payment: the sale stands', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A third jar', price: '10.00', units: '1' });
+    const third = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    await buy(buyer, { units: '1' }, third);
     const hold = await lastHold();
+    pay(hold.payment_session);
+    const sales = await count('sale');
+    const res = await buyer.get(`/checkout/${hold.id}/cancel`);
+    expect(res.status).toBe(303);
+    expect(await count('sale')).toBe(sales + 1);
+    expect((await lastHold()).released_at).toBeNull();
+  });
+
+  it('a payment that arrives after its units are gone writes no sale, says so, and breaks nothing', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A fourth jar', price: '10.00', units: '1' });
+    const fourth = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    await buy(buyer, { units: '1' }, fourth);
+    const late = await lastHold();
+    // The hold ran out; someone else took the unit and paid.
+    await env.DB.prepare("UPDATE hold SET expires_at = '2020-01-01T00:00:00.000Z' WHERE id = ?").bind(late.id).run();
+    await buy(other, { units: '1' }, fourth);
+    const winner = await lastHold();
+    pay(winner.payment_session);
+    await other.get(`/checkout/${winner.id}/done`);
+    const sales = await count('sale');
+    pay(late.payment_session);
+    expect((await tell(completed(pages.get(late.payment_session)))).status).toBe(200);
+    const res = await buyer.get(`/checkout/${late.id}/done`);
+    expect(res.status).toBe(409);
+    expect(await res.text()).toContain(shown(t, 'purchase_late'));
+    expect(await count('sale')).toBe(sales);
+    expect((await env.DB.prepare('SELECT paid_without_units_at FROM hold WHERE id = ?').bind(late.id).first()).paid_without_units_at).not.toBeNull();
+    expect((await env.DB.prepare('SELECT units_left FROM listing WHERE id = ?').bind(fourth).first()).units_left).toBe(0);
+  });
+
+  it('a confirmation for another amount than the hold\'s writes nothing', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A fifth jar', price: '10.00', units: '1' });
+    const fifth = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    await buy(buyer, { units: '1' }, fifth);
+    const hold = await lastHold();
+    const sales = await count('sale');
+    await tell(completed({ ...pages.get(hold.payment_session), payment_status: 'paid', amount_total: 1 }));
+    expect(await count('sale')).toBe(sales);
+    await buyer.get(`/checkout/${hold.id}/cancel`);
+    await seller.post(`/listings/${fifth}/close`);
+  });
+
+  it('a payment page that ran out of time gives the units back', async () => {
+    await buy(buyer, { units: '1' }, second);
+    const hold = await lastHold();
+    const sales = await count('sale');
     await tell({ type: 'checkout.session.expired', livemode: false, data: { object: pages.get(hold.payment_session) } });
     expect((await lastHold()).released_at).not.toBeNull();
-    expect(await count('sale')).toBe(2);
+    expect(await count('sale')).toBe(sales);
   });
 });
 
 describe('the 5% for the commons', () => {
   it('is its own payment, offered on the voucher after the sale; the price stays whole', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A jar with the 5%', price: '30.00', units: '1' });
     const listing = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
     await buy(buyer, { units: '1', five: 'on' }, listing);
     const hold = await lastHold();
@@ -236,6 +295,10 @@ describe('the 5% for the commons', () => {
     expect(results[0]).toMatchObject({ kind: 'five percent', amount: 150, sale_id: sale.id, test_mode: 1 });
     expect((await env.DB.prepare('SELECT price FROM sale WHERE id = ?').bind(sale.id).first()).price).toBe(3000);
     expect(await (await buyer.get(saleUrl)).text()).toContain(shown(t, 'five_paid', { amount: 'R$ 1.50' }));
+    // Paid a second time through another page: kept, as a plain contribution, not as a second 5%.
+    await tell(completed({ id: 'cs_test_second_five', livemode: false, payment_status: 'paid', amount_total: 150, metadata: { kind: 'five percent', sale: String(sale.id) } }));
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM contribution WHERE kind = 'five percent'").first()).n).toBe(1);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM contribution WHERE kind = 'one-off'").first()).n).toBe(1);
   });
 });
 
