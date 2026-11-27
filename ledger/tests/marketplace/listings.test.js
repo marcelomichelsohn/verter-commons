@@ -229,3 +229,45 @@ describe('made-up people: the label comes with the address', () => {
     expect(asked.text).toContain('Thessaly (made up)');
   });
 });
+
+describe('two listings sent at the same moment', () => {
+  it('never list more units together than the agreement has left', async () => {
+    const q = await providerAndClient(env, log, { providerFirst: 'Orrin', clientFirst: 'Maribel' });
+    const agreement = await agreementInForce(q, { goods_units: '5' });
+    const both = await Promise.all([
+      list(q.provider, { ...good, units: '5' }, agreement),
+      list(q.provider, { ...good, units: '5' }, agreement),
+    ]);
+    for (const r of both) await r.text();
+    const listed = (await env.DB.prepare('SELECT COALESCE(SUM(units_left), 0) AS n FROM listing WHERE agreement_id = ? AND closed_at IS NULL').bind(agreement).first()).n;
+    expect(listed).toBeLessThanOrEqual(5);
+    expect(both.map((r) => r.status).sort()).toEqual([303, 409]);
+  });
+});
+
+describe('when the agreement ends', () => {
+  it('its listings close on their own, the units stop counting as listed, and nothing new is listed', async () => {
+    const q = await providerAndClient(env, log, { providerFirst: 'Halvard', clientFirst: 'Ysolde' });
+    const agreement = await agreementInForce(q, { goods_units: '6' });
+    expect((await list(q.provider, { ...good, units: '4' }, agreement)).status).toBe(303);
+    const l = await lastListing();
+    expect(l.closed_at).toBeNull();
+    // Still running: opening the marketplace closes nothing.
+    await q.client.get('/marketplace');
+    expect((await env.DB.prepare('SELECT closed_at FROM listing WHERE id = ?').bind(l.id).first()).closed_at).toBeNull();
+
+    // The end date passes (set straight in the records: the form refuses a past date).
+    await env.DB.prepare("UPDATE agreement_version SET end_date = '2020-01-01' WHERE agreement_id = ?").bind(agreement).run();
+    const market = await (await q.client.get('/marketplace')).text();
+    expect(market).not.toContain(`href="/listings/${l.id}"`);
+    expect((await env.DB.prepare('SELECT closed_at FROM listing WHERE id = ?').bind(l.id).first()).closed_at).not.toBeNull();
+    const page = await (await q.provider.get(`/agreements/${agreement}/listings`)).text();
+    expect(page).toContain(shown(t, 'listings_ended'));
+    expect(page).toContain(shown(t, 'listings_left', { left: 6, agreed: 6 }));
+    const res = await list(q.provider, { ...good, units: '1' }, agreement);
+    expect(res.status).toBe(409);
+    expect(await res.text()).toContain(shown(t, 'listings_ended'));
+    // A listing of an agreement that is still running is untouched.
+    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM listing WHERE closed_at IS NULL AND agreement_id != ?').bind(agreement).first()).n).toBeGreaterThan(0);
+  });
+});

@@ -38,7 +38,7 @@ beforeAll(async () => {
   // A paid sale, written the way a confirmed payment writes it.
   await env.DB.prepare("INSERT INTO hold (listing_id, buyer_id, units, price, payment_session, expires_at) VALUES (?, ?, 1, 4000, 'cs_test_made_up', '2099-01-01T00:00:00.000Z')")
     .bind(listingId, ids.buyer).run();
-  saleId = await recordSale(env, env.DB, { id: 'cs_test_made_up', payment_status: 'paid', metadata: { kind: 'sale', hold: '1' } }, ORIGIN);
+  saleId = await recordSale(env, env.DB, { id: 'cs_test_made_up', payment_status: 'paid', amount_total: 4000, metadata: { kind: 'sale', hold: '1' } }, ORIGIN);
   code = (await env.DB.prepare('SELECT code FROM voucher').first()).code;
 });
 afterAll(async () => { log.stop(); await dispose(); });

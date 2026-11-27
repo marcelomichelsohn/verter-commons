@@ -10,6 +10,8 @@
 //   7. run the route, or show the not-found page.
 // Routes live in src/routes/, one module per area, registered in src/routes/index.js.
 import { assertTestMode, requireTerms, TermsRequired, GuardError } from './guards/index.js';
+import { closeListingsOfEndedAgreements } from './marketplace/listings.js';
+import { today } from './pages/format.js';
 import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words, costs } from './commons.js';
 import { createRouter } from './router.js';
 import { ROUTES } from './routes/index.js';
@@ -52,6 +54,9 @@ async function handle(request, env) {
     const row = await env.DB.prepare('SELECT COALESCE(SUM(amount), 0) AS total FROM contribution').first();
     ctx.commons = { cost: costs().total, contributed: row.total };
     ctx.person = await sessionPerson(env.DB, request);
+    // Listings of an agreement that has ended close on their own, before any page of a
+    // signed-in person reads a listing or the count of units.
+    if (ctx.person) await closeListingsOfEndedAgreements(env.DB, today(env));
     requireTerms(ctx.person, url.pathname, await termsVersion());
     const found = router.match(request.method, url.pathname);
     if (!found) return notFound(ctx);

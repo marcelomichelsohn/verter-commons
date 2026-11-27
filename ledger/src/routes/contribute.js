@@ -75,7 +75,7 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
       ${two ? html`<section id="two-percent"><h2>${t('two_percent_title')}</h2>
         ${two.received > 0 ? html`<p>${say(t, 'two_percent_text', { total: m(two.received), suggested: m(two.suggested), given: m(two.given) })}</p>
           ${ready && two.suggested > two.given ? html`<form method="post" action="/contribute">
-            <input type="hidden" name="kind" value="two"><input type="hidden" name="amount" value="${((two.suggested - two.given) / 100).toFixed(2)}">
+            <input type="hidden" name="kind" value="two">
             <button type="submit">${say(t, 'two_percent_button', { amount: m(two.suggested - two.given) })}</button></form>` : ''}` : html`<p>${say(t, 'two_percent_none')}</p>`}
       </section>` : ''}`,
   });
@@ -90,8 +90,17 @@ async function start(ctx) {
   // A monthly contribution needs someone to stop it; the 2% is a provider's.
   if (kind === 'monthly' && !ctx.person) return refuse('monthly_sign_in', 403);
   if (kind === 'two' && (ctx.person?.is_provider !== 1 || !acceptedCurrentTerms(ctx.person, await termsVersion()))) return notFound(ctx);
-  const amount = parseMoney(values.amount);
-  if (amount === null || amount <= 0) return refuse('error_amount');
+  // What a person chooses to give is theirs to type. The 2% isn't: it is worked out here
+  // from the provider's own agreements, never read from the form.
+  let amount;
+  if (kind === 'two') {
+    const two = await twoPercentFor(ctx.db, ctx.person);
+    amount = two.suggested - two.given;
+    if (amount <= 0) return redirect('/contribute#two-percent');
+  } else {
+    amount = parseMoney(values.amount);
+    if (amount === null || amount <= 0) return refuse('error_amount');
+  }
   let session;
   try {
     session = await createPaymentPage(ctx.env, {

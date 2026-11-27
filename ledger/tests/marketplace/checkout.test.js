@@ -72,9 +72,9 @@ const count = async (table) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM 
 const buy = (b, form, listing = listingId) => b.post(`/listings/${listing}/buy`, form);
 const lastHold = () => env.DB.prepare('SELECT * FROM hold ORDER BY id DESC').first();
 const pay = (id) => { pages.get(id).payment_status = 'paid'; };
-async function tell(event, { secret = CARDS.STRIPE_WEBHOOK_SECRET, signed = true } = {}) {
+async function tell(event, { secret = CARDS.STRIPE_WEBHOOK_SECRET, signed = true, secondsAgo = 0 } = {}) {
   const payload = JSON.stringify(event);
-  const stamp = String(Math.floor(Date.now() / 1000));
+  const stamp = String(Math.floor(Date.now() / 1000) - secondsAgo);
   const headers = signed ? { 'Stripe-Signature': `t=${stamp},v1=${await signPayload(secret, stamp, payload)}` } : {};
   return worker.fetch(new Request(ORIGIN + WEBHOOK_PATH, { method: 'POST', headers, body: payload }), env);
 }
@@ -177,6 +177,20 @@ describe('what the payment service tells the system', () => {
     expect(await count('sale')).toBe(1);
   });
 
+  it('a confirmation with a good signature made too long ago writes nothing', async () => {
+    const hold = await lastHold();
+    // Signed with the right secret, but ten minutes old: a copy of an old confirmation.
+    expect((await tell(completed(pages.get(hold.payment_session)), { secondsAgo: 600 })).status).toBe(404);
+    expect(await count('sale')).toBe(1);
+  });
+
+  it('a confirmation that carries no amount writes nothing', async () => {
+    const hold = await lastHold();
+    const { amount_total: _, ...noAmount } = pages.get(hold.payment_session);
+    expect((await tell(completed(noAmount))).status).toBe(200);
+    expect(await count('sale')).toBe(1);
+  });
+
   it('a confirmation in live mode is refused and writes nothing', async () => {
     const hold = await lastHold();
     const res = await tell(completed(pages.get(hold.payment_session), true));
@@ -267,6 +281,36 @@ describe('giving up, and running out of time', () => {
   });
 });
 
+describe('two requests at the same moment', () => {
+  it('two buyers going for the last unit: one gets the payment page, the other is told it is taken', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'The last jar', price: '10.00', units: '1' });
+    const last = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    const holds = await count('hold');
+    const both = await Promise.all([buy(buyer, { units: '1' }, last), buy(other, { units: '1' }, last)]);
+    expect(both.map((r) => r.status).sort()).toEqual([303, 409]);
+    expect(await count('hold')).toBe(holds + 1);
+    await both.find((r) => r.status === 409).text();
+    const hold = await lastHold();
+    await (hold.buyer_id === (await env.DB.prepare("SELECT id FROM person WHERE email = 'quillon@example.test'").first()).id ? buyer : other).get(`/checkout/${hold.id}/cancel`);
+    await seller.post(`/listings/${last}/close`);
+  });
+
+  it('the same confirmation arriving twice at once writes one sale', async () => {
+    await seller.post(`/agreements/${agreementId}/listings`, { description: 'A jar confirmed twice', price: '10.00', units: '1' });
+    const listing = (await env.DB.prepare('SELECT id FROM listing ORDER BY id DESC').first()).id;
+    await buy(buyer, { units: '1' }, listing);
+    const hold = await lastHold();
+    pay(hold.payment_session);
+    const sales = await count('sale');
+    const event = completed(pages.get(hold.payment_session));
+    const answers = await Promise.all([tell(event), tell(event), buyer.get(`/checkout/${hold.id}/done`)]);
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 303]);
+    expect(await count('sale')).toBe(sales + 1);
+    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM voucher WHERE sale_id = (SELECT sale_id FROM hold WHERE id = ?)').bind(hold.id).first()).n).toBe(1);
+    expect((await env.DB.prepare('SELECT units_left FROM listing WHERE id = ?').bind(listing).first()).units_left).toBe(0);
+  });
+});
+
 describe('the 5% for the commons', () => {
   it('is its own payment, offered on the voucher after the sale; the price stays whole', async () => {
     await seller.post(`/agreements/${agreementId}/listings`, { description: 'A jar with the 5%', price: '30.00', units: '1' });
@@ -285,6 +329,12 @@ describe('the 5% for the commons', () => {
     expect(sent.get('line_items[0][price_data][unit_amount]')).toBe('150');
     expect(sent.get('metadata[kind]')).toBe('five percent');
     const pageId = [...pages.keys()].at(-1);
+    expect(await count('contribution')).toBe(0);
+
+    // A confirmation for any amount other than exactly 5% of the price writes nothing.
+    for (const wrong of [149, 151, 3000]) {
+      await tell(completed({ id: `cs_test_wrong_five_${wrong}`, livemode: false, payment_status: 'paid', amount_total: wrong, metadata: { kind: 'five percent', sale: String(sale.id) } }));
+    }
     expect(await count('contribution')).toBe(0);
 
     pay(pageId);

@@ -120,7 +120,7 @@ export async function recordSale(env, db, session, origin) {
   if (!hold) return null;
   if (hold.sale_id) return hold.sale_id;
   // What was paid must be what the hold was for.
-  if (session.amount_total != null && session.amount_total !== hold.price) return null;
+  if (session.amount_total !== hold.price) return null;
   const found = await findListing(db, hold.listing_id);
   // A hold that was given up or ran out no longer keeps its units. If they are still
   // free the sale goes through; if not, nothing is written and the hold keeps the moment,

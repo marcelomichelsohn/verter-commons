@@ -12,6 +12,7 @@ The single source of what Verter Commons allows, forbids and says. The pages rea
 | rules/each-agreement-decides.md | what each agreement sets, in the order an agreement is made (price, money part, what is left with a percentage added, how that total is paid); each line says when it is required | the agreement form, which follows that order and works the amounts out |
 | rules/defaults.md | apply unless an agreement says otherwise | the agreement form (prefilled) |
 | rules/not-decided.md | open on purpose | the rules drawer |
+| rules/text-only.md | the rules the system doesn't check, and what it does instead | anyone reading the rules next to the code |
 | terms-of-service.md · alpha-warning.md | accepted before anything is used; the warning on every page | sign-up; every page |
 | homepage/ | intro, the words above the network (network.md) + one file per drawer; a line starting with `Shows:` names the rules files the drawer prints | the homepage |
 | pages/ | the words on each page, one file per area | the pages |

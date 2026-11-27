@@ -148,12 +148,19 @@ describe('the 2% a provider is asked for', () => {
     const html = await (await provider.get('/contribute')).text();
     // 560.00 + 2 jars at 47.00 = 654.00; 2% = 13.08.
     expect(html).toContain(shown(t, 'two_percent_text', { total: 'R$ 654.00', suggested: 'R$ 13.08', given: 'R$ 0.00' }));
-    expect((await provider.post('/contribute', { kind: 'two', amount: '13.08' })).status).toBe(303);
+    // The amount is worked out by the system: whatever the form carries is ignored.
+    expect(html).not.toContain('name="amount" value="13.08"');
+    expect((await provider.post('/contribute', { kind: 'two', amount: '0.01' })).status).toBe(303);
+    expect(new URLSearchParams(calls.at(-1).init.body).get('line_items[0][price_data][unit_amount]')).toBe('1308');
     const id = lastPage();
     pay(id);
     await provider.get(`/contribute/done?page=${id}`);
     expect((await env.DB.prepare("SELECT amount FROM contribution WHERE kind = 'suggested two percent'").first()).amount).toBe(1308);
     expect((await client.post('/contribute', { kind: 'two', amount: '1.00' })).status).toBe(404);
+    // Once the 2% is given, asking again opens no payment page.
+    const before = calls.length;
+    expect((await provider.post('/contribute', { kind: 'two', amount: '500.00' })).status).toBe(303);
+    expect(calls.length).toBe(before);
   });
 });
 

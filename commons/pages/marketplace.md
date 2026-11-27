@@ -22,6 +22,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `listings_none`: Nothing from this agreement is listed.
 - `listings_not_in_force`: Nothing can be listed until both of you have signed.
 - `listings_no_goods`: This agreement has no goods or services to list.
+- `listings_ended`: This agreement has ended, so its listings are closed and nothing new can be listed from it.
 - `listing_line`: {description}: {price} each, {left} of {listed} available.
 - `listing_line_closed`: {description}: closed on {date}.
 - `new_title`: List in the marketplace

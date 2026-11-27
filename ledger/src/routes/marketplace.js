@@ -7,11 +7,11 @@ import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm, readFormWithFiles } from '../pages/form.js';
-import { parseMoney, formatMoney, formatAmount, formatDate } from '../pages/format.js';
+import { parseMoney, formatMoney, formatAmount, formatDate, today } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
 import { personNameText } from '../guards/index.js';
-import { inMarketplace, findListing, withRealPerson, availableUnits, heldUnits } from '../marketplace/listings.js';
+import { inMarketplace, findListing, withRealPerson, availableUnits, OPEN_HOLD } from '../marketplace/listings.js';
 import { buyBox } from './checkout.js';
 import { freePictures, freePicture, freeKey, fromFreeKey, FREE_PICTURES_PATH } from '../marketplace/free-pictures.js';
 import { forParty, entriesOf, liveEntries, listedUnitsOf } from '../agreements/read.js';
@@ -22,6 +22,9 @@ import { mailIsSetUp, sendMail, MailError } from '../mail.js';
 
 const t = words('marketplace');
 const party = (handler) => forParty(handler, notFound);
+// An agreement whose end date has passed: its goods not yet sold are no longer owed
+// (commons/rules/defaults.md), so nothing new is listed from it.
+const hasEnded = (version, env) => Boolean(version.end_date) && version.end_date < today(env);
 
 const PICTURE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const PICTURE_MAX_MB = 5;
@@ -96,6 +99,7 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
   });
   if (!opened.inForce) return frame(html`<p>${say(t, 'listings_not_in_force')}</p>`);
   if (!hasGoods(opened.inForce)) return frame(html`<p>${say(t, 'listings_no_goods')}</p>`);
+  const ended = hasEnded(opened.inForce, ctx.env);
 
   const isSeller = opened.role === 'provider';
   const count = await countFor(ctx, opened);
@@ -122,7 +126,8 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
       ${listings.length === 0 ? html`<p>${say(t, 'listings_none')}</p>` : html`<ul>${listings.map(line)}</ul>`}
       ${isSeller && listings.some((l) => !l.closed_at) ? html`<p><small>${say(t, 'close_note')}</small></p>` : ''}
     </section>
-    ${isSeller && count.left > 0 ? newListingForm(ctx, opened, count, values, error) : (error ? html`<p class="error" role="alert">${error}</p>` : '')}`);
+    ${ended ? html`<p>${say(t, 'listings_ended')}</p>` : ''}
+    ${isSeller && !ended && count.left > 0 ? newListingForm(ctx, opened, count, values, error) : (error ? html`<p class="error" role="alert">${error}</p>` : '')}`);
 }
 
 async function createListing(ctx, opened) {
@@ -131,6 +136,7 @@ async function createListing(ctx, opened) {
   if (opened.role !== 'provider') return refuse(t('error_only_provider', { provider: personNameText(opened.provider) }), 403);
   if (!opened.inForce) return refuse(t('listings_not_in_force'), 409);
   if (!hasGoods(opened.inForce)) return refuse(t('listings_no_goods'), 409);
+  if (hasEnded(opened.inForce, ctx.env)) return refuse(t('listings_ended'), 409);
 
   const description = (values.description ?? '').slice(0, DESCRIPTION_MAX);
   if (!description) return refuse(t('error_description'));
@@ -229,13 +235,18 @@ async function sellersListing(ctx) {
 async function closeListing(ctx) {
   const found = await sellersListing(ctx);
   if (!found) return notFound(ctx);
-  if (await heldUnits(ctx.db, found.listing.id) > 0) {
+  if (found.listing.closed_at) return redirect(`/agreements/${found.agreement.id}/listings#listings`);
+  // Its unsold units go back to the agreement: the one count reads open listings only.
+  // Closed only if nobody is paying, in one statement, so a buyer who starts paying at
+  // the same moment can't end up holding a unit of a closed listing.
+  const closed = await ctx.db.prepare(
+    `UPDATE listing SET closed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?1 AND closed_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM hold h WHERE h.listing_id = ?1 AND ${OPEN_HOLD})`,
+  ).bind(found.listing.id).run();
+  if (closed.meta.changes !== 1) {
     return page(ctx, { title: t('listings_title'), status: 409, body: html`<p class="error" role="alert">${say(t, 'error_close_paying')}</p>
       <p><a href="/agreements/${found.agreement.id}/listings">${say(words('agreements'), 'listings_link')}</a></p>` });
   }
-  // Its unsold units go back to the agreement: the one count reads open listings only.
-  await ctx.db.prepare("UPDATE listing SET closed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND closed_at IS NULL")
-    .bind(found.listing.id).run();
   return redirect(`/agreements/${found.agreement.id}/listings#listings`);
 }
 

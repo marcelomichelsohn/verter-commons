@@ -7,6 +7,7 @@ import neverHappensMd from '../../commons/rules/never-happens.md';
 import hardLinesMd from '../../commons/rules/hard-lines.md';
 import principlesMd from '../../commons/rules/principles.md';
 import notDecidedMd from '../../commons/rules/not-decided.md';
+import textOnlyMd from '../../commons/rules/text-only.md';
 // The words on the pages, the alpha warning, the terms and the homepage texts.
 import commonPagesMd from '../../commons/pages/common.md';
 import accountsPagesMd from '../../commons/pages/accounts.md';
@@ -36,11 +37,13 @@ export const RULE_FILES = {
   'hard-lines.md': hardLinesMd,
   'principles.md': principlesMd,
   'not-decided.md': notDecidedMd,
+  'text-only.md': textOnlyMd,
 };
 
 // In these files every list item sets a rule, so an item without a date is a mistake.
 // principles.md and not-decided.md also hold explanations and open questions as list
-// items; from those, only the dated lines are rules.
+// items; from those, only the dated lines are rules. text-only.md sets no rule: it says
+// which rules the system doesn't check, so none of its lines carries a date.
 const EVERY_ITEM_IS_A_RULE = new Set([
   'each-agreement-decides.md', 'defaults.md', 'never-happens.md', 'hard-lines.md',
 ]);
