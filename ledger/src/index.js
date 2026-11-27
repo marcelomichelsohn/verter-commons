@@ -13,7 +13,7 @@
 import { assertTestMode, requireTerms, TermsRequired, GuardError } from './guards/index.js';
 import { closeListingsOfEndedAgreements } from './marketplace/listings.js';
 import { today } from './pages/format.js';
-import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words, costs } from './commons.js';
+import { fields, rules, neverHappens, defaults, alphaWarning, drawers, words, costs, homepageSteps } from './commons.js';
 import { createRouter } from './router.js';
 import { ROUTES } from './routes/index.js';
 import { sessionPerson } from './accounts/sessions.js';
@@ -26,8 +26,8 @@ import { STYLESHEET, STYLESHEET_PATH } from './pages/style.js';
 const router = createRouter(ROUTES);
 
 function readCommons() {
-  fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers(); costs();
-  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace'); words('contribute'); words('providers'); words('home'); words('look-inside');
+  fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers(); costs(); homepageSteps();
+  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace'); words('contribute'); words('providers'); words('home'); words('look-inside'); words('docs');
 }
 
 // A browser always sends Origin on a form POST; a POST without it, or from another

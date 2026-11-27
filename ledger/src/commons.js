@@ -20,16 +20,18 @@ import contributePagesMd from '../../commons/pages/contribute.md';
 import providersPagesMd from '../../commons/pages/providers.md';
 import homePagesMd from '../../commons/pages/home.md';
 import lookInsidePagesMd from '../../commons/pages/look-inside.md';
+import docsPagesMd from '../../commons/pages/docs.md';
 import alphaWarningMd from '../../commons/alpha-warning.md';
 import costsMd from '../../commons/costs.md';
 import termsOfServiceMd from '../../commons/terms-of-service.md';
 import introMd from '../../commons/homepage/intro.md';
 import networkMd from '../../commons/homepage/network.md';
-import drawerAgreementMd from '../../commons/homepage/drawers/how-an-agreement-works.md';
-import drawerMarketplaceMd from '../../commons/homepage/drawers/the-marketplace.md';
-import drawerProvidersMd from '../../commons/homepage/drawers/the-providers.md';
-import drawerRulesMd from '../../commons/homepage/drawers/the-rules.md';
-import drawerNeverMd from '../../commons/homepage/drawers/what-never-happens.md';
+import stepsMd from '../../commons/homepage/steps.md';
+import drawerAgreementMd from '../../commons/docs/how-an-agreement-works.md';
+import drawerMarketplaceMd from '../../commons/docs/the-marketplace.md';
+import drawerProvidersMd from '../../commons/docs/the-providers.md';
+import drawerRulesMd from '../../commons/docs/the-rules.md';
+import drawerNeverMd from '../../commons/docs/what-never-happens.md';
 
 // A Worker can't list a folder, so every rules file is imported by name.
 // A test compares this list with the folder, so a new file can't be missed.
@@ -303,9 +305,10 @@ export const PAGE_FILES = {
   'providers.md': providersPagesMd,
   'home.md': homePagesMd,
   'look-inside.md': lookInsidePagesMd,
+  'docs.md': docsPagesMd,
 };
 
-// The homepage drawers, in the order of their file names; a test compares this list
+// The drawers of the Docs page (/docs), in the order of their file names; a test compares this list
 // with the folder.
 export const DRAWER_FILES = {
   'how-an-agreement-works.md': drawerAgreementMd,
@@ -402,11 +405,11 @@ function parseDrawers() {
       }
       body.push(raw);
     }
-    if (!title) throw new PageWordsError(`homepage/drawers/${file}`, 'no # heading');
+    if (!title) throw new PageWordsError(`docs/${file}`, 'no # heading');
     for (const s of shows) {
       const name = s.replace(/^rules\//, '');
       if (!s.startsWith('rules/') || !(name in RULE_FILES)) {
-        throw new PageWordsError(`homepage/drawers/${file}`, `Shows: names ${s}, which is not a rules file`);
+        throw new PageWordsError(`docs/${file}`, `Shows: names ${s}, which is not a rules file`);
       }
     }
     return {
@@ -420,6 +423,24 @@ export const alphaWarning = () => texts().alpha;
 export const termsOfService = () => termsOfServiceMd;
 export const homepageIntro = () => introMd;
 export const networkIntro = () => networkMd;
+
+// commons/homepage/steps.md: a # heading, the steps as a numbered list, and a closing line.
+// Returns { title, steps: [text], note }. A file with no heading or no steps throws.
+export function homepageSteps() {
+  let title = null;
+  const steps = [];
+  const note = [];
+  for (const raw of lines(stepsMd)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (!title && line.startsWith('# ')) { title = line.slice(2).trim(); continue; }
+    const m = line.match(/^\d+\. (.+)$/);
+    if (m) steps.push(m[1]); else note.push(line);
+  }
+  if (!title) throw new PageWordsError('homepage/steps.md', 'no # heading');
+  if (steps.length === 0) throw new PageWordsError('homepage/steps.md', 'no numbered steps');
+  return { title, steps, note: note.join(' ') };
+}
 export const drawers = () => texts().drawers;
 
 // ---------- what running it costs ----------

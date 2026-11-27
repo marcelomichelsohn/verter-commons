@@ -1,6 +1,6 @@
 # Words on the homepage
 
-The words around the network and its totals, and the button to look inside. The intro, the words above the network and the drawers live in ../homepage/. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
+The words around the network and its totals, the button to look inside, the blocks that lead on and the closing band. The intro, the words above the network and the steps live in ../homepage/; the Docs page's sections live in ../docs/. Each line is `- \`key\`: text`; a word in braces, like `{name}`, is filled in by the page.
 
 - `look_inside_button`: Look inside as a made-up person
 - `network_label`: The network: {names}, joined by {count} connections.
@@ -15,3 +15,14 @@ The words around the network and its totals, and the button to look inside. The 
 - `total_goods`: Goods and services exchanged, in the last {days} days
 - `total_connections`: People joined by an agreement or a sale
 - `totals_note`: These are sums for the whole network. No single agreement's amount is shown here.
+- `blocks_title`: Where to go next
+- `block_marketplace_title`: The marketplace
+- `block_marketplace_text`: Clients can pay providers with their own goods and services, and providers sell them here for money. Open to providers, their clients and anyone a provider invites.
+- `block_providers_title`: The providers
+- `block_providers_text`: Find someone to hire, or sign up and write your own entry.
+- `block_docs_title`: Docs
+- `block_docs_text`: How agreements and the marketplace work, and every rule of the commons.
+- `admin_line`: Marcelo is the admin who keeps this ledger running.
+- `costs_line`: The top of every page shows what Verter Commons costs to run and how much has been contributed.
+- `ask_line`: Providers sign up here. Clients come in by their provider's invitation.
+- `ask_line_signed_in`: Your agreements, payments and listings are on your page.

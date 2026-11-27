@@ -1,0 +1,54 @@
+/* landing.css: the homepage as a landing page. Not part of the signed pack. Like site.css it
+   adds no colour, no token and no timing of its own: every colour and timing is a token from
+   tokens.css; the rest are layout measures. It is served after site.css (ledger/src/pages/style.js).
+   It adds no grain of its own; the page's quiet grain is set once, in site.css. */
+
+/* ---------- the cover: the name across the page; the two sentences and one button below on
+   the left, the art on the right. The name is sized to the cover's own width, so VERTER runs
+   margin to margin, and COMMONS spreads its letters to the same width. ---------- */
+.vc-land-cover{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);grid-template-areas:"nm nm" "say art";gap:0 clamp(28px,4vw,64px);align-items:start;padding-top:var(--s-40)}
+.vc-land-cover .nm{grid-area:nm;width:max-content;max-width:100%}
+.vc-land-cover .name{margin:0;font-family:var(--f-display);font-weight:400;font-size:30.2cqi;line-height:.86;letter-spacing:-.005em;white-space:nowrap}
+.vc-land-cover .commons{display:flex;justify-content:space-between;margin:clamp(6px,1cqi,14px) 0 0;padding:0 .04em 0 .06em;font-size:clamp(15px,2.6cqi,30px);font-weight:500;letter-spacing:0}
+.vc-land-cover .say{grid-area:say;display:flex;flex-direction:column;gap:var(--s-24);padding-top:clamp(28px,4cqi,48px)}
+.vc-land-cover .say p{margin:0;font-family:var(--f-text);font-size:clamp(22px,2.4cqi,30px);line-height:1.3;max-width:24em}
+.vc-land-cover .pk-cta{margin:0;padding-left:24px;flex-direction:column;align-items:flex-start;gap:var(--s-16)}
+.vc-land-cover .art{grid-area:art;position:relative;min-height:clamp(240px,36cqi,400px);margin-top:clamp(16px,2cqi,28px)}
+.vc-land-cover .art svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+@media (max-width:760px){
+  .vc-land-cover{grid-template-columns:minmax(0,1fr);grid-template-areas:"nm" "say" "art"}
+}
+
+/* ---------- the network and its totals ---------- */
+.vc-land-totals{display:flex;flex-direction:column;gap:var(--s-12);margin-top:var(--s-16)}
+.vc-land-totals h3{margin:0;font-weight:var(--w-press);font-size:21px;line-height:1.15}
+
+/* ---------- the steps: the pack's row of knots, as wide as the page ---------- */
+.vc-land-steps .steps{display:grid;padding:0;width:100%;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:var(--s-24);margin-top:var(--s-16)}
+.vc-land-steps .step .lab{max-width:14em;padding:0 6px;font-size:var(--fs-body);line-height:1.3}
+.vc-land-steps .note{margin-top:var(--s-16);font-size:var(--fs-read);font-style:italic}
+/* Tied one by one: each knot and the thread after it wait their turn. */
+.vc-land-steps .tying .step .fill{transition-delay:calc(var(--t-enter) * var(--i))}
+.vc-land-steps .tying .step .n,.vc-land-steps .tying .step .n::after{transition:color var(--t-press) var(--ease-press),background var(--t-press) var(--ease-press);transition-behavior:allow-discrete;transition-delay:calc(var(--t-enter) * var(--i))}
+/* On a narrow screen the row stands up: knots down the left, the thread running between them. */
+@media (max-width:899px){
+  .vc-land-steps .steps{grid-template-columns:minmax(0,1fr);row-gap:var(--s-24)}
+  .vc-land-steps .step{flex-direction:row;align-items:flex-start;text-align:left;gap:var(--s-16)}
+  .vc-land-steps .step .n{flex:none}
+  .vc-land-steps .step .lab{max-width:none;padding:6px 0 0}
+  .vc-land-steps .step:not(:last-child)::after{top:36px;bottom:calc(-1 * var(--s-24));left:16.2px;right:auto;border-top:0;border-left:1.6px dashed var(--ink)}
+  .vc-land-steps .step .fill{top:34px;left:15px;right:auto;width:4px;height:calc(100% - 34px + var(--s-24));transform:scaleY(0);transform-origin:top}
+  .vc-land-steps .step.done .fill{transform:none}
+}
+
+/* ---------- where to go next ---------- */
+.vc-land-next .pk-cards{margin-top:var(--s-16)}
+.vc-land-next .pk-card{position:relative;background:var(--paper);border:var(--w-out) solid var(--ink);border-radius:var(--r);transition:transform var(--t-hover) var(--ease-hover)}
+.vc-land-next .pk-card:hover,.vc-land-next .pk-card:focus-visible{background:var(--mint)}
+.vc-land-next .pk-card .ds{font-size:var(--fs-body)}
+
+/* ---------- the closing ask: who runs it, then one teal band with the button ---------- */
+.vc-land-ask{display:flex;flex-direction:column;gap:var(--s-24);padding:var(--s-64) 0 var(--s-40)}
+.vc-land-ask .who{margin:0;font-size:var(--fs-read);max-width:68ch}
+.vc-land-ask .band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-24) var(--s-40);padding:var(--s-40) clamp(18px,4vw,48px);background:var(--teal);border-top:var(--w-out) solid var(--ink);border-bottom:var(--w-out) solid var(--ink)}
+.vc-land-ask .band p{margin:0;max-width:none;font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.4vw,64px);line-height:1.05}

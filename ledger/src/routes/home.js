@@ -1,12 +1,13 @@
-// The homepage: the intro with the ways in (sign up, sign in, look inside as a made-up
-// person), the drawers, the network drawn from the records, and its totals. What it
-// shows of the records comes only from networkPayload, which must-never 2 has checked.
-import { homepageIntro, drawers, words, networkIntro } from '../commons.js';
+// The homepage, a landing page: the big name with the two sentences beside it and one main
+// button; the network drawn from the records, with its totals; the steps of an agreement
+// as the pack's row of knots; where to go next; and the closing ask. What it shows of the
+// records comes only from networkPayload, which must-never 2 has checked. The longer
+// explanations and the rules live on the Docs page (routes/docs.js).
+import { homepageIntro, homepageSteps, words, networkIntro } from '../commons.js';
 import { html, raw, say } from '../pages/html.js';
 import { markdown } from '../pages/markdown.js';
 import { page } from '../pages/layout.js';
-import { ruleFile } from '../pages/rules.js';
-import { linkButton, drawer, empty } from '../pages/parts.js';
+import { linkButton, empty } from '../pages/parts.js';
 import { networkPayload, networkSvg } from '../pages/network.js';
 import { formatMoney } from '../pages/format.js';
 import { LAST_MONTH_DAYS } from '../money/totals.js';
@@ -37,22 +38,31 @@ const ART = raw(`<svg viewBox="220 0 400 360" aria-hidden="true" focusable="fals
   <g class="f-ink"><circle cx="153" cy="353" r="5"/><circle cx="330" cy="350" r="5"/><circle cx="503" cy="346" r="5"/><circle cx="250" cy="410" r="4"/><circle cx="420" cy="404" r="4"/><circle cx="610" cy="392" r="4"/></g>
 </svg>`);
 
-// The name in the pack's thin big letters: the first word split in two lines, the rest
-// spaced out under it. A screen reader reads the name once, as it is written.
+// The name in the pack's thin big letters: the first word on one line across the page, the
+// rest under it, each letter spread so it spans the same width. A screen reader reads the
+// name once, as it is written.
 function bigName(name) {
   const [first, ...rest] = name.split(' ');
-  const half = Math.ceil(first.length / 2);
-  return html`<h1 class="name" aria-label="${name}"><span aria-hidden="true">${first.slice(0, half).toUpperCase()}</span><span aria-hidden="true">${first.slice(half).toUpperCase()}</span></h1>
-    ${rest.length ? html`<p class="commons" aria-hidden="true">${rest.join(' ').toUpperCase()}</p>` : ''}`;
+  const letters = (word) => [...word.toUpperCase()].map((c) => html`<span>${c}</span>`);
+  return html`<h1 class="name" aria-label="${name}"><span aria-hidden="true">${first.toUpperCase()}</span></h1>
+    ${rest.length ? html`<p class="commons" aria-hidden="true">${letters(rest.join(' '))}</p>` : ''}`;
 }
 
-// The ways in: sign up and sign in for someone not signed in, their own page for someone
-// signed in; for everyone, look inside.
-function ways(ctx) {
-  return html`<div class="pk-cta">
-    ${ctx.person ? linkButton('/me', say(common, 'nav_me')) : html`${linkButton('/sign-up', say(common, 'nav_sign_up'))}${linkButton('/sign-in', say(common, 'nav_sign_in'), { look: 'bark' })}`}
-    ${linkButton('/look-inside', say(t, 'look_inside_button'), { look: 'bark' })}
-  </div>`;
+// One main button: sign up for someone not signed in, their own page for someone signed
+// in; a bark block on the teal band, where a teal one would vanish. Look inside, for
+// everyone, as a small bark block.
+const mainButton = (ctx, look = 'teal') => (ctx.person
+  ? linkButton('/me', say(common, 'nav_me'), { look })
+  : linkButton('/sign-up', say(common, 'nav_sign_up'), { look }));
+
+function cover(ctx, title, rest) {
+  return html`<header class="vc-land-cover">
+    <div class="nm">${bigName(title)}</div>
+    <div class="say">${markdown(rest)}
+      <div class="pk-cta">${mainButton(ctx)}${linkButton('/look-inside', say(t, 'look_inside_button'), { look: 'bark', small: true })}</div>
+    </div>
+    <div class="art">${ART}</div>
+  </header>`;
 }
 
 const sectionHead = (number, title) => html`<div class="pk-h2"><span class="no">${String(number).padStart(2, '0')}</span><h2>${title}</h2></div>`;
@@ -62,39 +72,86 @@ function joinNames(names) {
   return `${names.slice(0, -1).join(', ')} ${t('network_and')} ${names.at(-1)}`;
 }
 
-function networkSection(net) {
-  const { title, rest } = splitHeading(networkIntro());
-  if (net.people.length === 0) {
-    return html`<section class="vc-sec" id="network">${sectionHead(1, title)}${markdown(rest)}
-      ${empty(t('network_none_title'), t('network_none_text'))}</section>`;
-  }
-  const names = joinNames(net.people.map((p) => p.first_name));
-  const label = net.links.length === 1
-    ? t('network_label_one', { names })
-    : t('network_label', { names, count: net.links.length });
-  return html`<section class="vc-sec" id="network">${sectionHead(1, title)}${markdown(rest)}
-    <figure class="vc-net">${networkSvg(net, { label })}
-      ${net.people.some((p) => p.made_up) ? html`<figcaption>${say(t, 'network_made_up_note')}</figcaption>` : ''}</figure>
-  </section>`;
-}
-
-function totalsSection(net, env) {
+// The totals sit under the drawing: they are the network's numbers, each in its box.
+function totals(net, env) {
   const m = (c) => formatMoney(c, env);
   const days = LAST_MONTH_DAYS;
   const figure = (label, value) => html`<div class="pk-num"><span class="caps">${label}</span><span class="fig">${value}</span></div>`;
-  return html`<section class="vc-sec" id="totals">${sectionHead(2, t('totals_title'))}
+  return html`<div class="vc-land-totals"><h3>${t('totals_title')}</h3>
     <div class="vc-totals">
       ${figure(t('total_direct', { days }), m(net.totals.directPaymentsLastMonth))}
       ${figure(t('total_share'), m(net.totals.revenueSharePayments))}
       ${figure(t('total_goods', { days }), m(net.totals.goodsLastMonth))}
       ${figure(t('total_connections'), String(net.people.length))}
     </div>
-    <p>${say(t, 'totals_note')}</p>
+    <p>${say(t, 'totals_note')}</p></div>`;
+}
+
+function networkSection(net, env) {
+  const { title, rest } = splitHeading(networkIntro());
+  let drawing;
+  if (net.people.length === 0) {
+    drawing = empty(t('network_none_title'), t('network_none_text'));
+  } else {
+    const names = joinNames(net.people.map((p) => p.first_name));
+    const label = net.links.length === 1
+      ? t('network_label_one', { names })
+      : t('network_label', { names, count: net.links.length });
+    drawing = html`<figure class="vc-net">${networkSvg(net, { label })}
+      ${net.people.some((p) => p.made_up) ? html`<figcaption>${say(t, 'network_made_up_note')}</figcaption>` : ''}</figure>`;
+  }
+  return html`<section class="vc-sec vc-land-net" id="network">${sectionHead(1, title)}${markdown(rest)}
+    ${drawing}${totals(net, env)}</section>`;
+}
+
+// The steps as the pack's row of knots ("steps" in pack.css): every knot is tied in the
+// page as sent, so the steps read the same with no script. The script below only unties
+// them while the row is off screen and ties them again one by one when it comes on
+// screen; with reduced motion it does nothing.
+function stepsSection() {
+  const { title, steps, note } = homepageSteps();
+  return html`<section class="vc-sec vc-land-steps" id="steps">${sectionHead(2, title)}
+    <ol class="steps" style="--n:${steps.length}">
+      ${steps.map((s, i) => html`<li class="step done" style="--i:${i}"><span class="n">${i + 1}</span><span class="fill" aria-hidden="true"></span><span class="lab">${s}</span></li>`)}
+    </ol>
+    <p class="note">${note}</p>
   </section>`;
 }
 
-const drawerOf = (d) => drawer(d.title, html`${markdown(d.text)}
-  ${d.shows.map((s) => html`<section>${ruleFile(s.name, { shift: 2 })}</section>`)}`);
+const TIE_STEPS = raw(`<script>
+(() => {
+  const row = document.querySelector('.vc-land-steps .steps');
+  if (!row || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (row.getBoundingClientRect().top < innerHeight) return;
+  const knots = [...row.children];
+  knots.forEach((k) => k.classList.remove('done'));
+  row.classList.add('tying');
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    requestAnimationFrame(() => knots.forEach((k) => k.classList.add('done')));
+  }, { threshold: 0.4 });
+  seen.observe(row);
+})();
+</script>`);
+
+function nextSection() {
+  const block = (href, titleKey, textKey) => html`<a class="pk-card" href="${href}"><span class="nm">${t(titleKey)}</span><span class="ds">${t(textKey)}</span></a>`;
+  return html`<section class="vc-sec vc-land-next" id="next">${sectionHead(3, t('blocks_title'))}
+    <div class="pk-cards">
+      ${block('/marketplace', 'block_marketplace_title', 'block_marketplace_text')}
+      ${block('/providers', 'block_providers_title', 'block_providers_text')}
+      ${block('/docs', 'block_docs_title', 'block_docs_text')}
+    </div>
+  </section>`;
+}
+
+function ask(ctx) {
+  return html`<section class="vc-land-ask" id="ask">
+    <p class="who">${say(t, 'admin_line')} ${say(t, 'costs_line')}</p>
+    <div class="band"><p>${say(t, ctx.person ? 'ask_line_signed_in' : 'ask_line')}</p>${mainButton(ctx, 'bark')}</div>
+  </section>`;
+}
 
 async function homepage(ctx) {
   const { title, rest } = splitHeading(homepageIntro());
@@ -102,16 +159,13 @@ async function homepage(ctx) {
   return page(ctx, {
     title,
     bare: true,
-    body: html`<div class="vc-home"><header class="pk-cover">
-        <div>${bigName(title)}<div class="idea">${markdown(rest)}</div></div>
-        <div class="art">${ART}</div>
-        ${ways(ctx)}
-      </header></div>
-      <div class="vc-body wide">
-        <div class="drawers">${drawers().map(drawerOf)}</div>
-        ${networkSection(net)}
-        ${totalsSection(net, ctx.env)}
-      </div>`,
+    body: html`<div class="vc-land">${cover(ctx, title, rest)}</div>
+      <div class="vc-body wide vc-land">
+        ${networkSection(net, ctx.env)}
+        ${stepsSection()}
+        ${nextSection()}
+        ${ask(ctx)}
+      </div>${TIE_STEPS}`,
   });
 }
 

@@ -1,4 +1,4 @@
-// The rules files on the homepage are shown for people: each rule's date with the month
+// The rules files on the Docs page are shown for people: each rule's date with the month
 // by name, and no field key, kind or (`key` = value) hint.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';
@@ -11,11 +11,11 @@ const common = words('common');
 let env, dispose, html;
 beforeAll(async () => {
   ({ env, dispose } = await setup());
-  html = await (await browser(env).get('/')).text();
+  html = await (await browser(env).get('/docs')).text();
 });
 afterAll(() => dispose());
 
-describe('the homepage shows the rules for people', () => {
+describe('the Docs page shows the rules for people', () => {
   it('shows every rules file a drawer names', () => {
     const shown = new Set(drawers().flatMap((d) => d.shows.map((s) => s.name)));
     expect(shown.has('each-agreement-decides.md')).toBe(true);

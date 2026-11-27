@@ -16,7 +16,8 @@ import * as afterSale from './after-sale.js';
 import * as contribute from './contribute.js';
 import * as providers from './providers.js';
 import * as lookInside from './look-inside.js';
+import * as docs from './docs.js';
 
-export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace, checkout, afterSale, contribute, providers, lookInside };
+export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace, checkout, afterSale, contribute, providers, lookInside, docs };
 
 export const ROUTES = Object.values(ROUTE_MODULES).flatMap((m) => m.routes);

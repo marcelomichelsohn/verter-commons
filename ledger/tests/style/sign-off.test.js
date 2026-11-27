@@ -1,5 +1,5 @@
 // The look is the signed pack: tokens.css and pack.css must be the signed bytes
-// (style/sign-off.md), and site.css must bring no colour or timing of its own.
+// (style/sign-off.md), and site.css and landing.css must bring no colour or timing of their own.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -21,15 +21,15 @@ describe('the signed pack', () => {
     });
   }
 
-  it('site.css defines no colour, no token and no timing of its own', () => {
-    const css = style('site.css').toString().replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const file of ['site.css', 'landing.css']) it(`${file} defines no colour, no token and no timing of its own`, () => {
+    const css = style(file).toString().replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch|color-mix)\(/);
     expect(css).not.toContain(':root');
     expect(css).not.toMatch(/\d+m?s\b(?![a-z-])/);
   });
 
-  it('the pages link the stylesheet, and it is served with all three files', async () => {
+  it('the pages link the stylesheet, and it is served with all four files', async () => {
     const { env, dispose } = await setup();
     try {
       const home = await (await worker.fetch(new Request('http://localhost:8787/'), env)).text();
@@ -38,7 +38,7 @@ describe('the signed pack', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('text/css');
       const css = await res.text();
-      for (const file of ['tokens.css', 'pack.css', 'site.css']) expect(css).toContain(style(file).toString());
+      for (const file of ['tokens.css', 'pack.css', 'site.css', 'landing.css']) expect(css).toContain(style(file).toString());
     } finally {
       await dispose();
     }

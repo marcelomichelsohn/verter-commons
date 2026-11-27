@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';
 import { seedAgreement, insert, VERSION_ONE } from '../helpers/fixtures.js';
-import { words } from '../../src/commons.js';
+import { words, homepageSteps } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-label.js';
 import { today } from '../../src/pages/format.js';
 
@@ -21,6 +21,17 @@ describe('the homepage before anyone is in the network', () => {
     expect(html).toContain(escapeHtml(t('network_none_title')));
     expect(html).toContain(escapeHtml(t('totals_title')));
     expect(html).not.toContain('<svg class="myc');
+  });
+
+  it('shows the steps of an agreement as a row of knots, tied in the page as sent, then the limit', () => {
+    const { steps, note } = homepageSteps();
+    expect(html.match(/<li class="step done"/g)).toHaveLength(steps.length);
+    for (const s of steps) expect(html).toContain(escapeHtml(s));
+    expect(html).toContain(escapeHtml(note));
+  });
+
+  it('shows the network before the steps', () => {
+    expect(html.indexOf('id="network"')).toBeLessThan(html.indexOf('id="steps"'));
   });
 
   it('offers the look-inside view to everyone', () => {

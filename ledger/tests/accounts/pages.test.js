@@ -43,19 +43,24 @@ describe('every page carries the alpha warning\'s short line', () => {
   });
 });
 
-describe('the homepage', () => {
+describe('the homepage and the Docs page', () => {
   let env, dispose;
   beforeAll(async () => ({ env, dispose } = await setup()));
   afterAll(() => dispose());
 
-  it('shows the intro, the drawers with the rules files they name, and links to sign up and sign in', async () => {
+  it('the homepage shows the name, one main button to sign up, and leads to the Docs page', async () => {
     const html = await (await browser(env).get('/')).text();
     expect(html).toContain('<h1 class="name" aria-label="Verter Commons">');
+    expect(html).toContain('href="/sign-up"');
+    expect(html).toContain('href="/docs"');
+    expect(html).not.toContain('<summary class="k acc-b">'); // no drawers: they live on /docs
+  });
+
+  it('the Docs page shows the drawers with the rules files they name', async () => {
+    const html = await (await browser(env).get('/docs')).text();
     for (const d of drawers()) expect(html).toMatch(new RegExp(`<summary class="k acc-b">[^]*?<h2>${d.title}</h2>`));
     expect(html).toContain('What never happens');
     expect(html).toContain('No one other than the two people in an agreement can open it');
-    expect(html).toContain('href="/sign-up"');
-    expect(html).toContain('href="/sign-in"');
   });
 });
 
@@ -73,7 +78,7 @@ describe('a made-up person is printed with the label', () => {
 describe('the words files', () => {
   it('every file in commons/pages/ is registered, and every drawer', () => {
     expect(Object.keys(PAGE_FILES).sort()).toEqual(mdIn('pages/'));
-    expect(Object.keys(DRAWER_FILES).sort()).toEqual(mdIn('homepage/drawers/'));
+    expect(Object.keys(DRAWER_FILES).sort()).toEqual(mdIn('docs/'));
   });
 
   it('a missing key or a missing value throws', () => {
