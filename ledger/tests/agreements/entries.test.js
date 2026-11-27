@@ -130,4 +130,20 @@ describe('payments and units', () => {
       'POST /agreements/:id/payments/:entry/correct', 'POST /agreements/:id/payments/:entry/remove',
     ]);
   });
+
+  it('units sitting in an open listing count against what is left; a closed listing gives them back', async () => {
+    const other = await agreementInForce(p, { goods_units: '5' });
+    const post = (form) => p.provider.post(`/agreements/${other}/payments`, form);
+    const agreement = await env.DB.prepare('SELECT provider_id FROM agreement WHERE id = ?').bind(other).first();
+    const { meta } = await env.DB.prepare(
+      'INSERT INTO listing (agreement_id, seller_id, description, price, units_listed, units_left) VALUES (?, ?, ?, ?, ?, ?)',
+    ).bind(other, agreement.provider_id, 'made-up listing', 4700, 4, 4).run();
+    // 5 agreed, 4 in the listing: one can be used, a second can't.
+    expect((await post({ kind: 'unit used', units: '1', on_date: day })).status).toBe(303);
+    const res = await post({ kind: 'unit used', units: '1', on_date: day });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain(escapeHtml(t('error_entry_units_left', { left: 0, units: 1 })));
+    await env.DB.prepare("UPDATE listing SET closed_at = '2026-11-26T00:00:00Z' WHERE id = ?").bind(meta.last_row_id).run();
+    expect((await post({ kind: 'unit used', units: '1', on_date: day })).status).toBe(303);
+  });
 });

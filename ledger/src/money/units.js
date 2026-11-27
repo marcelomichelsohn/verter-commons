@@ -8,8 +8,8 @@ const sumUnits = (entries, kind) => entries
   }, 0);
 
 // The one count of an agreement's units. Every page and every check reads it from here:
-// the agreement's page, the payments-and-units form and, in the marketplace, the listing
-// form.
+// the agreement's page and the payments-and-units form today; a marketplace listing must
+// read it too.
 //   goodsUnits  the units of the version in force
 //   entries     the agreement's entries that count (liveEntries in agreements/read.js)
 //   listed      units sitting in open marketplace listings, not sold yet
