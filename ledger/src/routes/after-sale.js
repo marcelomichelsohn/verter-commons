@@ -81,6 +81,12 @@ async function messagesPage(ctx, { error = null, status = 200 } = {}) {
     'SELECT * FROM message WHERE to_id = ?1 OR from_id = ?1 ORDER BY sent_at, id',
   ).bind(me).all();
   await ctx.db.prepare("UPDATE message SET read_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE to_id = ? AND read_at IS NULL").bind(me).run();
+  // They are being read now, so the mark in the menu goes.
+  ctx.unread = 0;
+  // An address of this site inside a message becomes a link. Any other address stays
+  // plain text: a message never sends anyone off this site with one click.
+  const own = `${ctx.url.origin}/`;
+  const withLinks = (text) => String(text).split(/(https?:\/\/[^\s<>"']+)/).map((part) => (part.startsWith(own) ? html`<a href="${part}">${part}</a>` : part));
 
   // One thread per sale and person; what the system sent sits in the thread with the seller.
   const people = new Map();
@@ -99,7 +105,7 @@ async function messagesPage(ctx, { error = null, status = 200 } = {}) {
     threads.get(key).messages.push(m);
   }
   const line = async (m) => html`<li>${m.from_id == null ? say(t, 'message_from_system') : (m.from_id === me ? say(t, 'message_from_you') : say(t, 'message_from', { name: name(await person(m.from_id)) }))},
-    ${formatDate(m.sent_at, ctx.env)}: ${m.text}</li>`;
+    ${formatDate(m.sent_at, ctx.env)}: ${withLinks(m.text)}</li>`;
   const blocks = [];
   for (const [key, th] of [...threads].reverse()) {
     blocks.push(html`<section id="sale-${key}">

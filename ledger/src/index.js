@@ -57,6 +57,10 @@ async function handle(request, env) {
     // Listings of an agreement that has ended close on their own, before any page of a
     // signed-in person reads a listing or the count of units.
     if (ctx.person) await closeListingsOfEndedAgreements(env.DB, today(env));
+    // The mark next to "Messages" in the menu: how many this person hasn't opened yet.
+    if (ctx.person) {
+      ctx.unread = (await env.DB.prepare('SELECT COUNT(*) AS n FROM message WHERE to_id = ? AND read_at IS NULL').bind(ctx.person.id).first()).n;
+    }
     requireTerms(ctx.person, url.pathname, await termsVersion());
     const found = router.match(request.method, url.pathname);
     if (!found) return notFound(ctx);

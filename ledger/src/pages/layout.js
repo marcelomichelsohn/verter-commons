@@ -14,9 +14,11 @@ nav a, nav form { margin-right: 1rem; display: inline; }
 .made-up-label { font-size: .8em; border: 1px solid; padding: 0 .3em; }
 label small, p small { display: block; color: #555; }
 .muted { color: #555; font-size: .9em; }
+.unread-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: #c00000; margin-left: .3em; vertical-align: middle; }
+.unread-words { position: absolute; left: -9999px; }
 `;
 
-function nav(person) {
+function nav(person, unread = 0) {
   if (!person) {
     return html`<a href="/">${say(common, 'nav_home')}</a>
       <a href="/providers">${say(common, 'nav_providers')}</a>
@@ -27,7 +29,7 @@ function nav(person) {
     <a href="/me">${say(common, 'nav_me')}</a>
     ${person.is_provider === 1 || person.is_client === 1 ? html`<a href="/agreements">${say(common, 'nav_agreements')}</a>` : ''}
     <a href="/marketplace">${say(common, 'nav_marketplace')}</a>
-    <a href="/messages">${say(common, 'nav_messages')}</a>
+    <a href="/messages">${say(common, 'nav_messages')}${unread > 0 ? html`<span class="unread-dot" title="${common('nav_unread', { count: unread })}"></span><span class="unread-words"> ${say(common, 'nav_unread', { count: unread })}</span>` : ''}</a>
     <a href="/providers">${say(common, 'nav_providers')}</a>
     ${person.is_provider === 1 ? html`<a href="/invite">${say(common, 'nav_invite')}</a>` : ''}
     <form method="post" action="/sign-out"><button type="submit">${say(common, 'nav_sign_out')}</button></form>`;
@@ -47,7 +49,7 @@ export function page(ctx, { title, body, status = 200, headers = {} }) {
 <p class="alpha" role="note">${alphaWarning().short}</p>
 ${ctx.commons ? html`<p class="commons-bar">${say(common, 'bar_costs', { cost: formatMoney(ctx.commons.cost, ctx.env), total: formatMoney(ctx.commons.contributed, ctx.env) })}
   <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
-<nav>${nav(ctx.person)}</nav>
+<nav>${nav(ctx.person, ctx.unread)}</nav>
 <main>
 <h1>${title}</h1>
 ${body}

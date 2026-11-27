@@ -10,6 +10,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_agreements`: Your agreements
 - `nav_marketplace`: Marketplace
 - `nav_messages`: Messages
+- `nav_unread`: {count} not read yet
 - `nav_providers`: Providers
 - `bar_costs`: Running this ledger costs {cost} a month. Contributed so far: {total} in test money.
 - `bar_link`: See the costs and contribute

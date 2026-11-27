@@ -3,7 +3,7 @@
 // picture and a description; a listing from an agreement with a real person can't be
 // bought during the alpha; closing gives the units back.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, browser, captureLog, shown, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
+import { setup, browser, captureLog, shown, signUpAndIn, ADMIN_EMAIL, ORIGIN } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, termsForm, section } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml, assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
@@ -227,6 +227,18 @@ describe('made-up people: the label comes with the address', () => {
     await seller.post(`/listings/${l.id}/ask`);
     const asked = await env.DB.prepare("SELECT text FROM message WHERE about_listing_id = ?").bind(l.id).first();
     expect(asked.text).toContain('Thessaly (made up)');
+    // The client sees a mark next to "Messages" until they open them; the link in the
+    // message can be clicked; an address of another site stays plain text.
+    const mark = 'class="unread-dot"';
+    expect(await (await client.get('/marketplace')).text()).toContain(mark);
+    expect(await (await seller.get('/marketplace')).text()).not.toContain(mark);
+    await env.DB.prepare("INSERT INTO message (to_id, from_id, about, text) VALUES (?, NULL, 'sale', 'See https://elsewhere.example.test/page now')").bind(made.results[1].id).run();
+    const messages = await (await client.get('/messages')).text();
+    const link = `${ORIGIN}/listings/${l.id}/details`;
+    expect(messages).toContain(`<a href="${link}">${link}</a>`);
+    expect(messages).not.toContain('<a href="https://elsewhere');
+    expect(messages).not.toContain(mark);
+    expect(await (await client.get('/marketplace')).text()).not.toContain(mark);
   });
 });
 
