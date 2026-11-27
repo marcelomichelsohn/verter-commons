@@ -33,3 +33,8 @@ fallthrough = false
 LEDGER_CURRENCY = "BRL"
 # A ledger is local: "today" and every day or moment its pages show are in this zone.
 LEDGER_TIMEZONE = "America/Sao_Paulo"
+
+# The free pictures a seller can pick for a listing, served as plain files at
+# /free-pictures/<name>.jpg. Nothing else lives in that folder.
+[assets]
+directory = "../style/public"

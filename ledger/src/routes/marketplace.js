@@ -12,6 +12,7 @@ import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
 import { inMarketplace, findListing, withRealPerson, availableUnits, heldUnits } from '../marketplace/listings.js';
 import { buyBox } from './checkout.js';
+import { freePictures, freePicture, freeKey, fromFreeKey, FREE_PICTURES_PATH } from '../marketplace/free-pictures.js';
 import { forParty, entriesOf, liveEntries, listedUnitsOf } from '../agreements/read.js';
 import { pagesNav } from '../agreements/page.js';
 import { hasGoods } from '../money/paid-and-owed.js';
@@ -76,6 +77,10 @@ function newListingForm(ctx, opened, count, values, error) {
       <p>${field({ name: 'units', label: t('units_label'), value: values.units ?? '', inputmode: 'numeric', help: t('units_help', { left: count.left }) })}</p>
       <p><label>${t('picture_label')}<br><input type="file" name="picture" accept="image/jpeg,image/png,image/webp"></label>
         <small>${t('picture_help', { size: PICTURE_MAX_MB })}</small></p>
+      <p><label>${t('free_picture_label')}<br><select name="free_picture">
+        <option value="">${t('free_picture_none')}</option>
+        ${freePictures().map((f) => html`<option value="${f.file}"${values.free_picture === f.file ? html` selected` : ''}>${f.shows}</option>`)}
+      </select></label><small>${t('free_picture_help')}</small></p>
       <p><button type="submit">${t('list_button')}</button></p>
     </form>`;
 }
@@ -139,11 +144,14 @@ async function createListing(ctx, opened) {
   const picture = readPicture(files);
   if (picture.error) return refuse(picture.error);
 
-  const key = picture.file ? await storePicture(ctx.env, picture.file) : null;
+  // The seller's own picture comes first; then a free one, if picked; then a plain drawing.
+  const free = !picture.file && values.free_picture ? freePicture(values.free_picture) : null;
+  if (!picture.file && values.free_picture && !free) return refuse(t('error_free_picture'));
+  const key = picture.file ? await storePicture(ctx.env, picture.file) : (free ? freeKey(free.file) : null);
   await ctx.db.prepare(
     `INSERT INTO listing (agreement_id, seller_id, description, price, picture_key, picture_source, picture_type, units_listed, units_left)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(opened.agreement.id, ctx.person.id, description, price, key, key ? 'provider' : 'free', key ? picture.file.type : null, units, units).run();
+  ).bind(opened.agreement.id, ctx.person.id, description, price, key, picture.file ? 'provider' : 'free', picture.file ? picture.file.type : null, units, units).run();
   return redirect(`/agreements/${opened.agreement.id}/listings#listings`);
 }
 
@@ -176,7 +184,10 @@ export async function listingPage(ctx, { values = {}, error = null, status = 200
     title: l.description,
     status,
     body: html`${notice ? html`<p role="note">${notice}</p>` : ''}${l.closed_at ? html`<p>${say(t, 'listing_closed')}</p>` : ''}
-      <p>${pictureTag(l)}</p>
+      <p>${pictureTag(l)}${fromFreeKey(l.picture_key) ? html`<small>${say(t, 'picture_credit', {
+        author: fromFreeKey(l.picture_key).author, licence: fromFreeKey(l.picture_key).licence,
+        source: html`<a href="${fromFreeKey(l.picture_key).source}">Wikimedia Commons</a>`,
+      })}</small>` : ''}</p>
       ${l.client_description ? html`<p>${say(t, 'listing_client_words', { text: l.client_description })}</p>` : ''}
       <p>${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: available })}.</p>
       <p>${say(t, 'listing_seller', { name: name(seller) })}
@@ -193,6 +204,8 @@ async function picture(ctx) {
   const found = inMarketplace(ctx.person) ? await findListing(ctx.db, ctx.params.listing) : null;
   if (!found) return notFound(ctx);
   const { listing: l } = found;
+  const free = fromFreeKey(l.picture_key);
+  if (free) return redirect(`${FREE_PICTURES_PATH}/${free.file}`);
   const file = l.picture_key ? await ctx.env.FILES.get(l.picture_key) : null;
   const headers = { 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' };
   if (!file || !PICTURE_TYPES.has(l.picture_type)) {

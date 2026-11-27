@@ -156,11 +156,37 @@ describe('the client adds a picture and a description', () => {
   });
 });
 
+describe('a free picture', () => {
+  it('a listing with a free picture shows it with its credit; a name that is not in the list is refused', async () => {
+    const bad = await list(p.provider, { ...good, units: '1', free_picture: 'no-such.jpg' });
+    expect(bad.status).toBe(400);
+    expect((await list(p.provider, { ...good, units: '1', free_picture: 'bread-basket.jpg' })).status).toBe(303);
+    const l = await lastListing();
+    expect(l).toMatchObject({ picture_source: 'free', picture_key: 'free:bread-basket.jpg' });
+    const pic = await p.client.get(`/listings/${l.id}/picture`);
+    expect(pic.status).toBe(303);
+    expect(pic.headers.get('Location')).toBe('/free-pictures/bread-basket.jpg');
+    const html = await (await p.client.get(`/listings/${l.id}`)).text();
+    expect(html).toContain('Wikimedia Commons');
+    expect(html).toContain('Adnergje');
+    await p.provider.post(`/listings/${l.id}/close`);
+  });
+
+  it('every picture in the credits list has its file, and every file its credit', async () => {
+    const { readdirSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { freePictures } = await import('../../src/marketplace/free-pictures.js');
+    const files = readdirSync(fileURLToPath(new URL('../../../style/public/free-pictures/', import.meta.url))).filter((f) => f.endsWith('.jpg')).sort();
+    expect(freePictures().map((f) => f.file).sort()).toEqual(files);
+    for (const f of freePictures()) { expect(f.author).not.toBe(''); expect(f.licence).not.toBe(''); expect(f.source).toMatch(/^https:\/\/commons\.wikimedia\.org\//); }
+  });
+});
+
 describe('closing a listing', () => {
   it('gives its unsold units back to the agreement and takes it off the marketplace', async () => {
-    const l = await lastListing();
+    const l = await env.DB.prepare('SELECT * FROM listing WHERE closed_at IS NULL ORDER BY id DESC').first();
     expect((await p.provider.post(`/listings/${l.id}/close`)).status).toBe(303);
-    expect((await lastListing()).closed_at).not.toBeNull();
+    expect((await env.DB.prepare('SELECT closed_at FROM listing WHERE id = ?').bind(l.id).first()).closed_at).not.toBeNull();
     const html = await (await p.provider.get(`/agreements/${id}/listings`)).text();
     expect(html).toContain(shown(t, 'listings_left', { left: 10, agreed: 10 }));
     expect(await (await p.client.get('/marketplace')).text()).toContain(shown(t, 'market_none'));

@@ -32,7 +32,12 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `units_label`: How many to list
 - `units_help`: At most {left}.
 - `picture_label`: A picture (optional)
-- `picture_help`: A JPEG, PNG or WebP file up to {size} MB. Without one, the listing shows a plain drawing instead.
+- `picture_help`: A JPEG, PNG or WebP file up to {size} MB. Without one, pick a free picture below, or the listing shows a plain drawing.
+- `free_picture_label`: Or pick a free picture
+- `free_picture_none`: No free picture
+- `free_picture_help`: Used only when you don't send a picture of your own.
+- `picture_credit`: Picture by {author} ({licence}), from {source}.
+- `error_free_picture`: Pick one of the free pictures in the list.
 - `list_button`: List them
 - `close_button`: Close this listing
 - `close_note`: Closing gives the unsold units back to the agreement.
