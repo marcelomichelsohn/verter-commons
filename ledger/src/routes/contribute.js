@@ -64,7 +64,11 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
     status,
     body: html`${notice ? html`<p class="notice" role="note">${notice}</p>` : ''}
       <p>${say(t, 'intro')}</p>
-      <p>${say(t, 'contributed', { total: m(total) })}${mine > 0 ? html` ${say(t, 'contributed_yours', { amount: m(mine) })}` : ''} ${say(t, 'where')}</p>
+      <div class="vc-plates one">${plate('contributed', t('fig_contributions_title'), [
+        fig('contributed.everyone', t('fig_by_everyone'), m(total), { lead: mine === 0 }),
+        ...(mine > 0 ? [fig('contributed.yours', t('fig_from_you'), m(mine), { lead: true })] : []),
+      ])}</div>
+      <p>${say(t, 'where')}</p>
       ${drawer(say(t, 'costs_title'), html`
         <ul>${c.lines.map((l) => html`<li>${say(t, 'cost_line', { label: l.label, amount: m(l.amount) })}</li>`)}</ul>
         <p>${say(t, 'costs_total', { total: m(c.total) })}</p>`, { level: 3 })}
@@ -78,7 +82,7 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
             <form method="post" class="only-button" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}">${button(t('monthly_stop'), { look: 'bark', small: true })}</form>`))}
           ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p>${say(t, 'monthly_sign_in')}</p><div class="actions">${linkButton('/sign-in', say(words('common'), 'nav_sign_in'), { look: 'bark', small: true })}</div>`}</section>` : html`<p>${say(t, 'not_set_up')}</p>`}
       ${two ? html`<section id="two-percent"><h2>${t('two_percent_title')}</h2>
-        ${two.received > 0 ? html`<div class="vc-plates one">${plate('two', t('two_percent_title'), [
+        ${two.received > 0 ? html`<div class="vc-plates one">${plate('two', null, [
           fig('two.received', t('fig_received'), m(two.received)),
           fig('two.suggested', t('fig_two_percent'), m(two.suggested)),
           fig('two.given', t('fig_given'), m(two.given), { lead: true }),

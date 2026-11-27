@@ -68,13 +68,13 @@ describe('what happens next', () => {
 describe('what is open on the page', () => {
   it('the terms in force, the later rules and the versions sit closed under their headings', async () => {
     const html = await (await p.client.get(`/agreements/${id}`)).text();
-    for (const key of ['in-force', 'rules', 'history']) {
+    // What was paid sits closed too: signing is the action on this page (Marcelo, 27/11);
+    // the payments page shows the figures open.
+    for (const key of ['in-force', 'rules', 'history', 'paid']) {
       const part = section(html, key);
       expect(part, key).toMatch(/^<section id="[a-z-]+">\s*<details><summary class="k acc-b">/);
       expect(part, key).not.toContain('<details open');
     }
-    // Where it stands stays open.
-    expect(section(html, 'paid')).not.toContain('<details');
   });
 });
 

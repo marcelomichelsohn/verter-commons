@@ -160,8 +160,8 @@ describe('the 2% a provider is asked for', () => {
     // The page keeps apart what everyone gave and what this person gave.
     const mine = (await env.DB.prepare('SELECT SUM(amount) AS n FROM contribution WHERE person_id = (SELECT provider_id FROM agreement WHERE id = ?)').bind(agreementId).first()).n;
     const after = await (await provider.get('/contribute')).text();
-    expect(after).toContain(shown(t, 'contributed_yours', { amount: `R$ ${(mine / 100).toFixed(2)}` }));
-    expect(await (await browser(env).get('/contribute')).text()).not.toContain('came from you');
+    expect(figures(after)['contributed.yours']).toBe(`R$ ${(mine / 100).toFixed(2)}`);
+    expect(figures(await (await browser(env).get('/contribute')).text())['contributed.yours']).toBeUndefined();
     expect((await client.post('/contribute', { kind: 'two', amount: '1.00' })).status).toBe(404);
     // Once the 2% is given, asking again opens no payment page.
     const before = calls.length;

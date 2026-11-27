@@ -55,9 +55,8 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `me_become_provider_button`: Become a provider
 - `me_invitations_title`: Invitations you sent
 - `me_invitations_none`: You haven't sent any invitations.
-- `invitation_line`: {email}, {kind}, sent on {date}: {status}
-- `invitation_accepted`: accepted on {date}
-- `invitation_waiting`: not accepted yet
+- `invitation_accepted`: Accepted on {date}
+- `invitation_waiting`: Not accepted yet
 - `kind_client`: as your client
 - `kind_marketplace`: to the marketplace
 
@@ -85,3 +84,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `invitation_email_subject`: {name} invited you to Verter Commons
 - `invitation_email_body`: {name} invited you {kind}. Open this link to join: {link}
 - `invitation_email_limit`: The link works once, and only for {days} days. If you don't know {name}, you can ignore this email.
+- `inv_col_email`: Email
+- `inv_col_kind`: Invited
+- `inv_col_sent`: Sent
+- `inv_col_status`: Status

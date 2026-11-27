@@ -5,9 +5,11 @@
    the pack's parts. Read before changing: CONTEXT.md, the laws. */
 
 /* ---------- the frame ---------- */
-/* The grain sits on edges and objects (the bar, the plates), never as a tile behind the words: on the pages
-   the paper is plain, so the softer words read (Marcelo, 27/11). */
-body{background:var(--paper)}
+/* The pack's grain, toned down behind the pages so it reads as texture without creeping into the words
+   (Marcelo, 27/11): the same tile, laid on a layer under everything at a lower opacity. The bar and the
+   plates keep it at full strength. */
+body{position:relative;z-index:0;background:var(--paper)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain);opacity:.4;pointer-events:none}
 .vc{container-type:inline-size;width:min(100%,1120px);margin:0 auto;padding:0 clamp(14px,4vw,48px) var(--s-64)}
 
 /* the alpha warning, on every page: the pack's "waiting" notice (tan, flat, read only) laid across the top */
@@ -28,7 +30,7 @@ body{background:var(--paper)}
 .vc-nav .tab[aria-current]::after{border-bottom-color:var(--paper)}
 .vc-nav form{display:flex;margin:0}
 .vc-nav button.tab{--fill:var(--paper)}
-@media (max-width:767px){.vc-top{padding-top:var(--s-8)}.vc-nav{flex-wrap:wrap;margin-left:0;width:100%;padding-left:18px;row-gap:var(--s-12)}.vc-nav .tab{padding:3px 10px 5px 8px}}
+@media (max-width:767px){.vc-top{padding-top:var(--s-8)}.vc-nav{flex-wrap:wrap;margin-left:0;width:100%;padding-left:18px;row-gap:var(--s-12)}.vc-nav .tab{padding:2px 9px 4px 7px;font-size:var(--fs-small);gap:6px}.vc-nav{gap:var(--s-8) 10px;row-gap:var(--s-8)}}
 
 /* what running it costs: a slip under the bar */
 .vc-costs{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:var(--s-4) var(--s-16);margin:var(--s-24) 0 0;padding:var(--s-8) 0;border-bottom:var(--w-rule) solid var(--ink);font-size:var(--fs-body);line-height:1.4}
@@ -221,3 +223,17 @@ body{background:var(--paper)}
 .vc-body .vc-table td,.vc-body .vc-table th{white-space:nowrap}
 .vc-body .vc-table td:first-child{white-space:normal}
 .vc-plates{align-items:start}
+
+/* On a phone, a table that would run off the screen stacks: each row a small ruled block, each cell with its
+   column's name before it, so no column is hidden. */
+@media (max-width:560px){
+  .vc-body .vc-table.stack thead{position:absolute;left:-9999px}
+  .vc-body .vc-table.stack,.vc-body .vc-table.stack tbody,.vc-body .vc-table.stack tr,.vc-body .vc-table.stack td{display:block;width:100%}
+  .vc-body .vc-table.stack tr{padding:var(--s-8) 0;border-bottom:var(--w-out) solid var(--ink)}
+  .vc-body .vc-table.stack td{height:auto;padding:3px 0;border:0;white-space:normal}
+  .vc-body .vc-table.stack td:first-child{padding-left:0;font-weight:var(--w-label)}
+  .vc-body .vc-table.stack td:first-child::before{display:none}
+  .vc-body .vc-table.stack td[data-label]:not(:first-child)::before{content:attr(data-label) ": ";font-size:var(--fs-small)}
+}
+/* the bar takes the page's own, quieter grain */
+.vc-top{background:transparent}

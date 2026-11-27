@@ -187,12 +187,11 @@ async function me(ctx) {
       'SELECT email, kind, created_at, accepted_at FROM invitation WHERE invited_by = ? ORDER BY created_at DESC, id DESC',
     ).bind(p.id).all();
     invitations = html`<h2>${say(t, 'me_invitations_title')}</h2>
-      ${results.length === 0 ? html`<p>${say(t, 'me_invitations_none')}</p>` : html`<ul>${results.map((i) => html`<li>${say(t, 'invitation_line', {
-        email: i.email,
-        kind: t(`kind_${i.kind}`),
-        date: formatDate(i.created_at, ctx.env),
-        status: i.accepted_at ? t('invitation_accepted', { date: formatDate(i.accepted_at, ctx.env) }) : t('invitation_waiting'),
-      })}</li>`)}</ul>`}`;
+      ${results.length === 0 ? html`<p>${say(t, 'me_invitations_none')}</p>` : html`<div class="vc-scroll"><table class="tbl vc-table stack" data-table="invitations">
+        <thead><tr><th scope="col">${t('inv_col_email')}</th><th scope="col">${t('inv_col_kind')}</th><th scope="col">${t('inv_col_sent')}</th><th scope="col">${t('inv_col_status')}</th></tr></thead>
+        <tbody>${results.map((i) => html`<tr data-invitation="${i.email}"><td data-label="${t('inv_col_email')}">${i.email}</td><td data-label="${t('inv_col_kind')}">${t(`kind_${i.kind}`)}</td><td data-label="${t('inv_col_sent')}">${formatDate(i.created_at, ctx.env)}</td>
+          <td data-label="${t('inv_col_status')}"><span class="vc-tag${i.accepted_at ? ' done' : ''}">${i.accepted_at ? t('invitation_accepted', { date: formatDate(i.accepted_at, ctx.env) }) : t('invitation_waiting')}</span></td></tr>`)}</tbody>
+      </table></div>`}`;
   }
 
   return page(ctx, {

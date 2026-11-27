@@ -239,3 +239,5 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
 - `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
 - `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Entered by the marketplace on {entered}.
+- `payments_help_short`: Record each payment here so you both see the same balance.
+- `payments_how_title`: How payments work

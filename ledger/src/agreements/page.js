@@ -60,12 +60,13 @@ export const fig = (key, label, value, { lead = false } = {}) => html`<div class
 // A plate: one part of the agreement (money, revenue share, goods, fees) and its figures,
 // with a line that fills as it is paid when there is a whole to fill.
 export function plate(key, title, rows, done = null) {
-  return html`<div class="vc-plate" data-plate="${key}"><span class="caps">${title}</span>
+  return html`<div class="vc-plate" data-plate="${key}">${title == null ? '' : html`<span class="caps">${title}</span>`}
     <dl>${rows}</dl>
     ${done == null ? '' : html`<i class="vc-progress" style="--t:${Math.max(0, Math.min(1, done)).toFixed(3)}" aria-hidden="true"></i>`}</div>`;
 }
 
-export function paidSection(opened, entries, reports, env, listed = 0) {
+//   closed  the figures sit in a drawer under the heading (the agreement page, where the action is elsewhere)
+export function paidSection(opened, entries, reports, env, listed = 0, { closed = false } = {}) {
   if (!opened.inForce) return html`<section id="paid"><h2>${t('paid_title')}</h2><p>${say(t, 'paid_not_in_force')}</p></section>`;
   const p = paidAndOwed({ version: opened.inForce, entries: liveEntries(entries), reports, listed });
   const m = (c) => formatMoney(c, env);
@@ -111,12 +112,12 @@ export function paidSection(opened, entries, reports, env, listed = 0) {
       <tbody>${p.money.installments.map((i) => html`<tr data-installment="${i.due}"><td>${formatDate(i.due)}</td><td class="n">${m(i.amount)}</td>
         <td><span class="vc-tag${i.covered ? ' done' : ''}">${t(i.covered ? 'installment_covered' : 'installment_open')}</span></td></tr>`)}</tbody>
     </table>` : '';
-  return html`<section id="paid">
-    <h2>${t('paid_title')}</h2>
-    ${noMoneyPart(p) ? html`<p>${say(t, 'paid_money_none')}</p>` : ''}
+  const body = html`${noMoneyPart(p) ? html`<p>${say(t, 'paid_money_none')}</p>` : ''}
     <div class="vc-plates">${plates}</div>
-    ${installments}
-  </section>`;
+    ${installments}`;
+  return closed
+    ? html`<section id="paid">${drawer(t('paid_title'), body)}</section>`
+    : html`<section id="paid"><h2>${t('paid_title')}</h2>${body}</section>`;
 }
 
 // ---------- versions and signatures ----------
@@ -269,7 +270,7 @@ export async function agreementPage(ctx, opened, {
         ${signaturesBlock(opened, waiting, env)}
         ${readOnly ? '' : withdrawButton(opened, waiting)}
       </section>` : ''}
-      ${paidSection(opened, entries, reports, env, listed)}
+      ${paidSection(opened, entries, reports, env, listed, { closed: true })}
 
 
       <section id="in-force">
@@ -423,7 +424,7 @@ export async function paymentsPage(ctx, opened, {
         action: `/agreements/${id}/payments`,
         button: t('entry_button'),
         fields: entryFields(version, correcting ? {} : values),
-      })}<p class="help-under">${say(t, 'payments_intro')}</p></section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}
+      })}<p class="help-under">${say(t, 'payments_help_short')}</p>${drawer(t('payments_how_title'), html`<p>${say(t, 'payments_intro')}</p>`, { level: 3 })}</section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}
       ${paidSection(opened, entries, reports, env, listed)}
       <section id="entries">
         ${!lines ? html`<p>${say(t, 'entries_none')}</p>` : drawer(t('entries_title'), lines)}

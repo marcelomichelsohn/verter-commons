@@ -59,9 +59,9 @@ describe('invitations', () => {
 
     // The provider's page lists the invitation as accepted (sent and accepted today).
     const date = formatDate(today(env), env);
-    expect(await (await provider.get('/me')).text()).toContain(shown(t, 'invitation_line', {
-      email: CLIENT, kind: t('kind_client'), date, status: t('invitation_accepted', { date }),
-    }));
+    const me2 = await (await provider.get('/me')).text();
+    const row = me2.match(new RegExp(`<tr data-invitation="${CLIENT.replace(/[.+]/g, '\\$&')}">([^]*?)</tr>`))?.[1] ?? '';
+    for (const cell of [CLIENT, escapeHtml(t('kind_client')), date, escapeHtml(t('invitation_accepted', { date }))]) expect(row).toContain(cell);
 
     // The same link can't make a second account.
     const again = await browser(env).post('/invitation', { token: tokenOf(link), first_name: 'Orla', last_name: 'Wexcombe' });

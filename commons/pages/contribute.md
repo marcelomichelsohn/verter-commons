@@ -8,8 +8,6 @@ The page behind the line at the top of every page: what running the ledger costs
 - `costs_title`: What running it costs each month
 - `cost_line`: {label}: {amount}
 - `costs_total`: In all: {total} a month.
-- `contributed`: So far, everyone together has contributed {total}.
-- `contributed_yours`: Of that, {amount} came from you.
 - `where`: Until a foundation exists to hold them, contributions go to Marcelo's Stripe account. They are shown here, in the open.
 - `once_title`: Contribute once
 - `monthly_title`: Contribute every month
@@ -36,3 +34,6 @@ The page behind the line at the top of every page: what running the ledger costs
 - `fig_two_percent`: 2% of it
 - `fig_given`: You have contributed
 - `two_percent_what`: What you received includes money installments, revenue-share payments, and the goods and services you sold, used, or gave away.
+- `fig_contributions_title`: Contributions so far
+- `fig_by_everyone`: Total
+- `fig_from_you`: From you
