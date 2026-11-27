@@ -19,7 +19,9 @@ import {
 import {
   agreementPage, paymentsPage, kindsFor, UNIT_KINDS, mustWaitForProvider,
 } from '../agreements/page.js';
-import { paidAndOwed } from '../money/paid-and-owed.js';
+import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
+import { canSendReport } from '../agreements/reports.js';
+import { firstShareMonth } from './results.js';
 import { unitCount } from '../money/units.js';
 import { downloadLink } from '../pages/download-link.js';
 
@@ -44,6 +46,41 @@ function termsForm({ action, button, errors, body, files = false }) {
 
 // ---------- your agreements ----------
 
+// The months after `from` up to `to`, both 'YYYY-MM', `from` included.
+function monthsBetween(from, to) {
+  const out = [];
+  let [y, m] = from.split('-').map(Number);
+  for (let month = from; month <= to && out.length < 600; month = `${y}-${String(m).padStart(2, '0')}`) {
+    out.push(month);
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+  }
+  return out;
+}
+
+// What waits on an agreement in force, for the list of agreements: money installments
+// whose date has come and that the entries don't cover yet, and, for the person who
+// sends the monthly report, the finished months with no report yet.
+async function waitingOn(ctx, opened) {
+  const version = opened.inForce;
+  const entries = liveEntries(await entriesOf(ctx.db, opened));
+  const reports = hasRevenueShare(version) ? await reportsOf(ctx.db, opened) : [];
+  const owed = paidAndOwed({ version, entries, reports });
+  const day = today(ctx.env);
+  const due = owed.money.installments.filter((i) => !i.covered && i.due <= day).length;
+  let toSend = 0;
+  const first = firstShareMonth(opened.agreement.signed_on);
+  if (hasRevenueShare(version) && canSendReport(opened) && first && owed.share.left > 0) {
+    // A month is reported once it is over, and not after the agreement's end date.
+    const [y, m] = day.slice(0, 7).split('-').map(Number);
+    let last = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+    if (version.end_date && version.end_date.slice(0, 7) < last) last = version.end_date.slice(0, 7);
+    const sent = new Set(reports.map((r) => r.period));
+    toSend = monthsBetween(first, last).filter((month) => !sent.has(month)).length;
+  }
+  return { due, toSend };
+}
+
 async function list(ctx) {
   const { results } = await ctx.db.prepare(
     'SELECT id FROM agreement WHERE provider_id = ?1 OR client_id = ?1 ORDER BY created_at DESC, id DESC',
@@ -52,8 +89,18 @@ async function list(ctx) {
   for (const { id } of results) {
     const opened = await openForParty(ctx, id);
     const state = stateOf(opened, await versionsOf(ctx.db, opened), ctx.env);
+    // Each agreement's own pages, one click from the list, with what waits there.
+    let pages = '';
+    if (opened.inForce) {
+      const { due, toSend } = await waitingOn(ctx, opened);
+      const note = (count, key) => (count > 0 ? html` (${say(t, key, { count })})` : '');
+      const links = [html`<a href="/agreements/${id}/payments">${say(t, 'payments_link')}</a>${note(due, 'list_payments_due')}`];
+      if (hasRevenueShare(opened.inForce)) links.push(html`<a href="/agreements/${id}/reports">${say(t, 'reports_link')}</a>${note(toSend, 'list_reports_to_send')}`);
+      if (hasGoods(opened.inForce)) links.push(html`<a href="/agreements/${id}/listings">${say(t, 'listings_link')}</a>`);
+      pages = html`<br>${links.map((l, i) => html`${i ? ' · ' : ''}${l}`)}`;
+    }
     rows[opened.role].push(html`<li>${say(t, 'list_line', { name: name(opened.other), state: t(`state_${state}`) })}
-      <a href="/agreements/${id}">${say(t, 'list_open')}</a></li>`);
+      <a href="/agreements/${id}">${say(t, 'list_open')}</a>${pages}</li>`);
   }
   const group = (role) => html`<h2>${t(`list_as_${role}`)}</h2>
     ${rows[role].length ? html`<ul>${rows[role]}</ul>` : html`<p>${say(t, 'list_none')}</p>`}`;

@@ -9,6 +9,8 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `list_none`: None yet.
 - `list_line`: With {name}: {state}.
 - `list_open`: Open it
+- `list_payments_due`: {count} due
+- `list_reports_to_send`: {count} to send
 - `list_write_link`: Write an agreement
 - `state_waiting`: waiting for signatures
 - `state_waiting_outside`: signed outside the system, waiting to be confirmed here
