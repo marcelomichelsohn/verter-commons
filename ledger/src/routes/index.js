@@ -11,7 +11,8 @@ import * as results from './results.js';
 import * as admin from './admin.js';
 import * as download from './download.js';
 import * as marketplace from './marketplace.js';
+import * as checkout from './checkout.js';
 
-export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace };
+export const ROUTE_MODULES = { home, accounts, terms, invitations, agreements, results, admin, download, marketplace, checkout };
 
 export const ROUTES = Object.values(ROUTE_MODULES).flatMap((m) => m.routes);

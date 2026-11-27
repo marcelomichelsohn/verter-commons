@@ -17,6 +17,7 @@ import { sessionPerson } from './accounts/sessions.js';
 import { termsVersion } from './accounts/terms-version.js';
 import { html, say } from './pages/html.js';
 import { page, redirect, notFound, errorPage } from './pages/layout.js';
+import { WEBHOOK_PATH } from './stripe.js';
 
 const router = createRouter(ROUTES);
 
@@ -27,7 +28,9 @@ function readCommons() {
 
 // A browser always sends Origin on a form POST; a POST without it, or from another
 // origin, is refused, so no other site can make a signed-in browser post here.
-const sameOrigin = (request, url) => request.headers.get('Origin') === url.origin;
+// The one exception is what the payment service sends: it carries a signature instead,
+// checked by its route.
+const sameOrigin = (request, url) => request.headers.get('Origin') === url.origin || url.pathname === WEBHOOK_PATH;
 
 function crossSitePage(ctx) {
   const common = words('common');

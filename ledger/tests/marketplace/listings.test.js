@@ -194,7 +194,7 @@ describe('made-up people: the label comes with the address', () => {
     const l = await lastListing();
     const html = await (await p.client.get(`/listings/${l.id}`)).text();
     assertMadeUpLabelled(html, ['Thessaly']);
-    expect(html).toContain(shown(t, 'listing_buy_not_yet'));
+    expect(html).toContain(shown(t, 'buy_not_set_up'));
     expect(html).not.toContain(shown(t, 'listing_buying_closed'));
     assertMadeUpLabelled(await (await p.client.get('/marketplace')).text(), ['Thessaly']);
   });

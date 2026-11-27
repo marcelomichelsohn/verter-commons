@@ -10,6 +10,8 @@ import { field, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, formatMoney, formatAmount, formatDate } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
+import { inMarketplace, findListing, withRealPerson, availableUnits, heldUnits } from '../marketplace/listings.js';
+import { buyBox } from './checkout.js';
 import { forParty, entriesOf, liveEntries, listedUnitsOf } from '../agreements/read.js';
 import { pagesNav } from '../agreements/page.js';
 import { hasGoods } from '../money/paid-and-owed.js';
@@ -22,28 +24,6 @@ const party = (handler) => forParty(handler, notFound);
 const PICTURE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const PICTURE_MAX_MB = 5;
 const DESCRIPTION_MAX = 300;
-
-// Everyone with an account is in the marketplace: providers and clients from their
-// first day, anyone else by a provider's invitation (commons/rules/hard-lines.md).
-const inMarketplace = (p) => Boolean(p) && (p.is_provider === 1 || p.is_client === 1 || p.is_market === 1);
-
-const listingId = (text) => (/^[1-9]\d{0,15}$/.test(text ?? '') ? Number(text) : null);
-
-// A listing with the agreement it comes from and its people, or null.
-async function findListing(db, idText) {
-  const id = listingId(String(idText ?? ''));
-  if (id === null) return null;
-  const listing = await db.prepare('SELECT * FROM listing WHERE id = ?').bind(id).first();
-  if (!listing) return null;
-  const agreement = await db.prepare('SELECT id, provider_id, client_id FROM agreement WHERE id = ?').bind(listing.agreement_id).first();
-  const seller = await findById(db, listing.seller_id);
-  const client = await findById(db, agreement.client_id);
-  return { listing, agreement, seller, client };
-}
-
-// Buying is closed during the alpha on a listing from an agreement with a real person:
-// either of its two people not labelled made up.
-const withRealPerson = (found) => found.seller.made_up !== 1 || found.client.made_up !== 1;
 
 // Checks a picture from a form. Returns { error } or { file } (file may be null).
 function readPicture(files) {
@@ -178,6 +158,7 @@ async function marketplace(ctx) {
   return page(ctx, {
     title: t('market_title'),
     body: html`<p>${say(t, 'market_intro')}</p>
+      <p><a href="/purchases">${say(t, 'purchases_link')}</a></p>
       ${results.length === 0 ? html`<p>${say(t, 'market_none')}</p>` : html`<ul>${results.map((l) => html`<li>
         <a href="/listings/${l.id}">${l.description}</a>:
         ${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: l.units_left })}.
@@ -185,20 +166,22 @@ async function marketplace(ctx) {
   });
 }
 
-async function listingPage(ctx) {
+export async function listingPage(ctx, { values = {}, error = null, status = 200, notice = null } = {}) {
   const found = inMarketplace(ctx.person) ? await findListing(ctx.db, ctx.params.listing) : null;
   if (!found) return notFound(ctx);
   const { listing: l, seller } = found;
   const inviter = seller.let_in_by ? await findById(ctx.db, seller.let_in_by) : null;
+  const available = await availableUnits(ctx.db, l);
   return page(ctx, {
     title: l.description,
-    body: html`${l.closed_at ? html`<p>${say(t, 'listing_closed')}</p>` : ''}
+    status,
+    body: html`${notice ? html`<p role="note">${notice}</p>` : ''}${l.closed_at ? html`<p>${say(t, 'listing_closed')}</p>` : ''}
       <p>${pictureTag(l)}</p>
       ${l.client_description ? html`<p>${say(t, 'listing_client_words', { text: l.client_description })}</p>` : ''}
-      <p>${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: l.units_left })}.</p>
+      <p>${say(t, 'listing_price', { price: formatMoney(l.price, ctx.env) })}, ${say(t, 'listing_units', { units: available })}.</p>
       <p>${say(t, 'listing_seller', { name: name(seller) })}
         ${inviter ? say(t, 'listing_invited_by', { seller: name(seller), name: name(inviter) }) : say(t, 'listing_signed_up_alone', { seller: name(seller) })}</p>
-      ${l.closed_at ? '' : html`<p>${say(t, withRealPerson(found) ? 'listing_buying_closed' : 'listing_buy_not_yet')}</p>`}
+      ${l.closed_at ? '' : (withRealPerson(found) ? html`<p>${say(t, 'listing_buying_closed')}</p>` : buyBox(ctx, found, { available, values, error }))}
       <p><a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
   });
 }
@@ -227,6 +210,10 @@ async function sellersListing(ctx) {
 async function closeListing(ctx) {
   const found = await sellersListing(ctx);
   if (!found) return notFound(ctx);
+  if (await heldUnits(ctx.db, found.listing.id) > 0) {
+    return page(ctx, { title: t('listings_title'), status: 409, body: html`<p class="error" role="alert">${say(t, 'error_close_paying')}</p>
+      <p><a href="/agreements/${found.agreement.id}/listings">${say(words('agreements'), 'listings_link')}</a></p>` });
+  }
   // Its unsold units go back to the agreement: the one count reads open listings only.
   await ctx.db.prepare("UPDATE listing SET closed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND closed_at IS NULL")
     .bind(found.listing.id).run();
@@ -308,7 +295,7 @@ export const routes = [
   { method: 'GET', path: '/marketplace', handler: marketplace, signedIn: true },
   { method: 'GET', path: '/agreements/:id/listings', handler: party((ctx, opened) => listingsPage(ctx, opened)) },
   { method: 'POST', path: '/agreements/:id/listings', handler: party(createListing) },
-  { method: 'GET', path: '/listings/:listing', handler: listingPage, signedIn: true },
+  { method: 'GET', path: '/listings/:listing', handler: (ctx) => listingPage(ctx), signedIn: true },
   { method: 'GET', path: '/listings/:listing/picture', handler: picture, signedIn: true },
   { method: 'POST', path: '/listings/:listing/close', handler: closeListing, signedIn: true },
   { method: 'POST', path: '/listings/:listing/ask', handler: askClient, signedIn: true },

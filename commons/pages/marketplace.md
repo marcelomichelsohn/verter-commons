@@ -14,7 +14,6 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `listing_picture_alt`: Picture: {description}
 - `listing_closed`: This listing is closed.
 - `listing_buying_closed`: Buying opens when real money does.
-- `listing_buy_not_yet`: Buying: not working yet.
 - `listing_back`: Back to the marketplace
 - `listings_title`: Listings from this agreement
 - `listings_intro_provider`: Put units of this agreement up for sale in the marketplace. Listed units can't be used or given away until you close the listing.
@@ -51,9 +50,42 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `error_description`: Say what is for sale.
 - `error_price`: Write the price of one, like 47.00. It must be above zero.
 - `error_units`: Write how many to list: a whole number, 1 or more.
-- `error_units_left`: Only {left} can still be listed. Write {left} or fewer.
+- `error_units_left`: Only {left} can still be listed. Write a number from 1 to {left}.
 - `error_picture_type`: The picture must be a JPEG, PNG or WebP file.
 - `error_picture_big`: The picture is larger than {size} MB. Choose a smaller one.
 - `error_only_provider`: Only {provider} can list from this agreement.
 - `error_details_empty`: Add a picture, a description, or both.
 - `error_closed`: This listing is closed.
+- `buy_units_label`: How many
+- `buy_five_label`: Also give 5% of what you pay to the commons. It is a separate payment, right after this one.
+- `buy_test_card`: This is an alpha test: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any date in the future and any three digits.
+- `buy_button`: Pay by card
+- `buy_own`: This is your own listing, so you can't buy from it.
+- `buy_not_set_up`: Card payments aren't set up here yet, so nothing can be bought for now.
+- `buy_none_now`: Someone is paying for what is left right now. If they don't finish, try again in a few minutes.
+- `error_buy_units`: Write how many you want: a whole number, 1 or more.
+- `error_buy_available`: Only {available} can be bought right now. Write a number from 1 to {available}.
+- `error_buy_page`: The payment page could not be opened, so nothing was charged. Try again in a moment.
+- `error_close_paying`: Someone is paying for a unit of this listing right now. Try again in a few minutes.
+- `purchase_title`: Your voucher
+- `purchase_what`: {units} × {description}, {total}, paid on {date}.
+- `purchase_code`: Voucher code: {code}
+- `purchase_code_help`: Show this code to the person who delivers it.
+- `purchase_not_delivered`: Not delivered yet.
+- `purchase_delivered`: Delivered on {date}.
+- `purchase_waiting`: The payment isn't confirmed yet. Reload this page in a moment: it shows your voucher once the payment is confirmed.
+- `purchase_cancelled`: You left the payment page, so nothing was charged.
+- `purchases_link`: Your purchases
+- `purchases_title`: Your purchases
+- `purchases_none`: You haven't bought anything yet.
+- `purchase_line`: {units} × {description}, {date}
+- `five_offer`: You chose to give 5% to the commons: {amount}. It is a separate payment.
+- `five_button`: Pay the 5%
+- `five_paid`: You gave {amount} to the commons.
+- `five_line_name`: 5% for the commons
+- `sale_message_seller`: {buyer} bought {units} of "{description}" for {total}. The sale is written into the agreement.
+- `sale_message_client`: {buyer} bought {units} of "{description}" from {seller}. You deliver it: the buyer will show you the voucher code {code}.
+- `sale_email_subject`: A sale in the marketplace
+- `deliver_email_subject`: Something to deliver
+- `voucher_email_subject`: Your voucher
+- `voucher_email`: You bought {units} of "{description}" for {total}. Your voucher code is {code}: show it to the person who delivers it. Your voucher: {link}

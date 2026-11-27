@@ -1,5 +1,8 @@
 // Must-never 3: marketplace money never passes through anyone in the middle; it goes
 // straight to the seller. The optional 5% is a separate charge to the commons.
+// During the alpha every test payment lands in one test account, so the seller's
+// account and the commons' are that same one; what this still guards is the shape:
+// the whole price as one charge, nothing taken out of it, nothing routed elsewhere.
 import { GuardError } from './guard-error.js';
 import { percentOf } from '../money/cents.js';
 
