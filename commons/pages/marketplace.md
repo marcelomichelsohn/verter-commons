@@ -50,8 +50,9 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `error_edit_units_most`: You can offer at most {most}: what this listing still has, plus what the agreement has left. Write a number from 1 to {most}.
 - `error_units_paying`: Someone is paying for {held} right now. Write {held} or more.
 - `error_edit_moved`: This listing changed just as you were saving it. Look at it again and save once more.
-- `close_button`: Close this listing
-- `close_note`: Closing gives the unsold units back to the agreement.
+- `close_title`: Close this listing
+- `close_button`: Close it now
+- `close_note`: Closing takes this listing out of the marketplace and gives its unsold units back to the agreement. A closed listing doesn't open again: to sell those units, list them again.
 - `ask_button`: Ask {client} for a picture and a description
 - `asked_note`: You asked {client} on {date}.
 - `ask_message`: {provider} listed "{description}" in the marketplace and is asking you for a picture and a description of it: {link}

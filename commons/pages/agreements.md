@@ -189,7 +189,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `remove_note`: Removing a line keeps it in the history, crossed out.
 - `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
 - `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
-- `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Recorded by the marketplace on {entered}.
+- `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Entered by the marketplace on {entered}.
 - `entry_form_title`: Record a payment or units
 - `entry_kind_label`: What happened
 - `entry_amount_label`: Amount

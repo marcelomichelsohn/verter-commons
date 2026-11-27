@@ -366,3 +366,22 @@ describe('the seller changes an open listing', () => {
     expect(await row()).toMatchObject({ units_left: 2, description: 'A jar of plum jam' });
   });
 });
+
+describe('closing a listing', () => {
+  it('is on the listing\'s own change page, never next to the link in the list', async () => {
+    const q = await providerAndClient(env, log, { providerFirst: 'Edda', clientFirst: 'Tobin' });
+    const agreement = await agreementInForce(q, { goods_units: '4' });
+    await list(q.provider, { ...good, units: '2' }, agreement);
+    const l = await lastListing();
+    const listPage = await (await q.provider.get(`/agreements/${agreement}/listings`)).text();
+    expect(listPage).toContain(`href="/listings/${l.id}/edit"`);
+    expect(listPage).not.toContain(`action="/listings/${l.id}/close"`);
+    const change = await (await q.provider.get(`/listings/${l.id}/edit`)).text();
+    expect(change).toContain(`action="/listings/${l.id}/close"`);
+    expect(change).toContain(shown(t, 'close_note'));
+    // The client sees neither.
+    const asClient = await (await q.client.get(`/agreements/${agreement}/listings`)).text();
+    expect(asClient).not.toContain(`/listings/${l.id}/close`);
+    expect(asClient).not.toContain(`/listings/${l.id}/edit`);
+  });
+});

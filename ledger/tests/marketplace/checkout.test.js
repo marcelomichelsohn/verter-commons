@@ -146,7 +146,7 @@ describe('a confirmed payment', () => {
       const payments = await b.get(`/agreements/${agreementId}/payments`);
       expect(payments.status).toBe(200);
       const text = await payments.text();
-      expect(text).toContain(shown(a, 'entry_line_sale', { date: text.match(/(\d{1,2} \w{3} \d{4}): units sold/)?.[1], kind: a('kind_sale'), units: 2, amount: 'R$ 80.00', entered: text.match(/Recorded by the marketplace on ([^.<]+)\./)?.[1] }));
+      expect(text).toContain(shown(a, 'entry_line_sale', { date: text.match(/(\d{1,2} \w{3} \d{4}): units sold/)?.[1], kind: a('kind_sale'), units: 2, amount: 'R$ 80.00', entered: text.match(/Entered by the marketplace on ([^.<]+)\./)?.[1] }));
       expect(text).not.toContain(`/payments/1/remove`);
       // The download of their own agreements says the marketplace recorded it.
       const file = await (await b.get('/me/agreements.json')).text();

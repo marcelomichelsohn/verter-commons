@@ -114,7 +114,6 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
     })}</a>
       ${isSeller ? html`
         <a href="/listings/${l.id}/edit">${say(t, 'edit_link')}</a>
-        <form method="post" action="/listings/${l.id}/close"><button type="submit">${t('close_button')}</button></form>
         ${asked ? html`<small>${say(t, 'asked_note', { client: name(opened.client), date: formatDate(asked, ctx.env) })}</small>` : html`
         <form method="post" action="/listings/${l.id}/ask"><button type="submit">${say(t, 'ask_button', { client: name(opened.client) })}</button></form>`}` : html`
         ${asked ? html`<small>${say(t, 'request_note', { provider: name(opened.provider) })}</small>` : ''}
@@ -125,7 +124,6 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
     <p>${say(t, 'listings_left', { left: count.left, agreed: count.agreed })}</p>
     <section id="listings">
       ${listings.length === 0 ? html`<p>${say(t, 'listings_none')}</p>` : html`<ul>${listings.map(line)}</ul>`}
-      ${isSeller && listings.some((l) => !l.closed_at) ? html`<p><small>${say(t, 'close_note')}</small></p>` : ''}
     </section>
     ${ended ? html`<p>${say(t, 'listings_ended')}</p>` : ''}
     ${isSeller && !ended && count.left > 0 ? newListingForm(ctx, opened, count, values, error) : (error ? html`<p class="error" role="alert">${error}</p>` : '')}`);
@@ -284,7 +282,11 @@ async function editPage(ctx, { found, opened }, { values = {}, error = null, sta
         ${locked ? html`<p>${say(t, 'edit_description_locked')}</p>`
     : html`<p>${field({ name: 'description', label: t('description_label'), value: values.description ?? l.description, help: t('description_help') })}</p>`}
         <p><button type="submit">${t('edit_button')}</button></p>
-      </form>${back}`,
+      </form>
+      <section id="close"><h2>${t('close_title')}</h2>
+        <p>${say(t, 'close_note')}</p>
+        <form method="post" action="/listings/${l.id}/close"><button type="submit">${t('close_button')}</button></form>
+      </section>${back}`,
   });
 }
 
