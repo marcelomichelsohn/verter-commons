@@ -210,3 +210,14 @@ body{background:var(--paper)}
 .vc-body .vc-report{display:flex;flex-direction:column;gap:var(--s-8)}
 .vc-body .plate-note{margin:0;font-size:var(--fs-small);line-height:1.35}
 .vc-fig-row dd{white-space:normal;text-align:right}
+
+/* Every page title sits whole inside its band, on every screen: a letter hanging through the band's ink line
+   read as a mistake (Marcelo, 27/11). Same as .long, for all titles. */
+.vc-head .pk-band{margin-top:var(--s-24);padding-top:6px;padding-bottom:12px}
+.vc-head .pk-h1{margin:0;font-size:clamp(34px,4.4vw,60px);line-height:1.1}
+/* a figure in a table never breaks across lines; the new value has the same room as the others */
+.vc-body .vc-table td{padding-right:10px}
+.vc-body .vc-table td.new{padding-left:8px}
+.vc-body .vc-table td,.vc-body .vc-table th{white-space:nowrap}
+.vc-body .vc-table td:first-child{white-space:normal}
+.vc-plates{align-items:start}
