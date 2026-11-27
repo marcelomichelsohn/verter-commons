@@ -140,8 +140,17 @@ describe('a confirmed payment', () => {
     expect(results).toHaveLength(2);
     expect(results[0].text).toContain('Quillon');
     expect(results[1].text).toContain(voucher.code);
-    // Both people of the agreement see the same count.
+    // Both people of the agreement see the same count, and the sale on the payments
+    // and units page, with nothing to correct or remove on it.
     for (const b of [seller, client]) {
+      const payments = await b.get(`/agreements/${agreementId}/payments`);
+      expect(payments.status).toBe(200);
+      const text = await payments.text();
+      expect(text).toContain(shown(a, 'entry_line_sale', { date: text.match(/(\d{1,2} \w{3} \d{4}): units sold/)?.[1], kind: a('kind_sale'), units: 2, amount: 'R$ 80.00', entered: text.match(/Recorded by the marketplace on ([^.<]+)\./)?.[1] }));
+      expect(text).not.toContain(`/payments/1/remove`);
+      // The download of their own agreements says the marketplace recorded it.
+      const file = await (await b.get('/me/agreements.json')).text();
+      expect(file).toContain('"entered by": "the marketplace"');
       const paid = section(await (await b.get(`/agreements/${agreementId}`)).text(), 'paid');
       expect(paid).toContain(shown(a, 'paid_goods', { unit: 'a jar of moonberry jam', agreed: 12, used: 0, given: 0, sold: 2, listed: 1, left: 9 }));
     }

@@ -69,7 +69,8 @@ function agreementFile(opened, { versions, entries, reports, originalName }) {
       [t('key_what_happened')]: kindWord(e.kind),
       [t('key_amount')]: e.amount == null ? null : amount(e.amount),
       [t('key_units')]: e.units,
-      [t('key_entered_by')]: who(e.entered_by),
+      // A sale is recorded by the marketplace, not entered by either of the two people.
+      [t('key_entered_by')]: e.kind === 'sale' ? t('entered_by_marketplace') : who(e.entered_by),
       [t('key_entered_at')]: e.entered_at,
       [t('key_status')]: entryStatus(e, live, replaced),
     })),

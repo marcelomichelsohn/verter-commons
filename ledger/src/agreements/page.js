@@ -246,6 +246,13 @@ export async function agreementPage(ctx, opened, {
 // ---------- payments and units ----------
 
 function entryText(e, people, env) {
+  // A sale is written by the marketplace when a payment is confirmed, not entered by
+  // either of the two people (the buyer isn't one of them), so its line names nobody.
+  if (e.kind === 'sale') {
+    return say(t, 'entry_line_sale', {
+      date: formatDate(e.on_date), kind: kindWord(e.kind), units: e.units, amount: formatMoney(e.amount, env), entered: formatDate(e.entered_at, env),
+    });
+  }
   const vars = {
     date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at, env),
   };

@@ -39,6 +39,7 @@ The link to download your own agreements, and the names inside that file. Each l
 - `key_what_happened`: what happened
 - `key_units`: units of the goods or services
 - `key_entered_by`: entered by
+- `entered_by_marketplace`: the marketplace
 - `key_entered_at`: entered at
 - `key_reports`: monthly reports
 - `key_month`: month
