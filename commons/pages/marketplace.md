@@ -81,7 +81,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `purchase_delivered`: Delivered on {date}.
 - `purchase_waiting`: The payment isn't confirmed yet. Reload this page in a moment: it shows your voucher once the payment is confirmed.
 - `purchase_cancelled`: You left the payment page, so nothing was charged.
-- `purchase_late`: Your payment arrived after these units were gone, so there is no voucher. Write to the admin to have the payment returned.
+- `purchase_late`: Your payment arrived after these units were gone, so there is no voucher. It was a test payment: no real money moved.
 - `purchases_link`: Your purchases
 - `purchases_title`: Your purchases
 - `purchases_none`: You haven't bought anything yet.
