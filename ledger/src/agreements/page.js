@@ -6,6 +6,7 @@ import { words, rules } from '../commons.js';
 import { html, raw, say, name } from '../pages/html.js';
 import { ruleText } from '../pages/rules.js';
 import { page } from '../pages/layout.js';
+import { box, button, drawer } from '../pages/parts.js';
 import { field, form, hidden } from '../pages/form.js';
 import { formatMoney, formatDate } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
@@ -114,7 +115,7 @@ function signButton(opened, version) {
 function withdrawButton(opened, version) {
   if (version.written_by !== opened.me.id) return '';
   return html`<p>${say(t, 'withdraw_note')}</p>${form({
-    action: `/agreements/${opened.agreement.id}/withdraw`, button: t('withdraw_button'), fields: [hidden('version_id', version.id)],
+    action: `/agreements/${opened.agreement.id}/withdraw`, button: t('withdraw_button'), fields: [hidden('version_id', version.id)], look: 'bark',
   })}`;
 }
 
@@ -144,18 +145,20 @@ function rulesSection(opened) {
 // What a person doesn't need to act on right now sits closed under its heading, and
 // opens on a click (style/CONTEXT.md, the first law). Open on the page: where the
 // agreement stands, the next step, a change waiting for signatures.
-export const drawer = (title, body) => html`<details><summary><h2 style="display:inline">${title}</h2></summary>${body}</details>`;
+export { drawer } from '../pages/parts.js';
 
 // ---------- what happens next ----------
 
 // The link to the agreement, to send to the other person, with a button that copies it.
 function linkToSend(ctx, opened) {
   const url = `${new URL(ctx.request.url).origin}/agreements/${opened.agreement.id}`;
-  return html`<p><input type="text" readonly value="${url}" size="40" aria-label="${t('copy_link_button')}" data-link>
-    <button type="button" data-copy data-done="${t('link_copied')}">${t('copy_link_button')}</button></p>
+  return html`<div class="copyline">${box({
+    id: 'link-to-send', label: t('copy_link_button'), control: html`<input id="link-to-send" type="text" readonly value="${url}" data-link>`,
+  })}
+    ${button(t('copy_link_button'), { type: 'button', look: 'bark', small: true, attrs: html` data-copy data-done="${t('link_copied')}"` })}</div>
     ${raw(`<script>
 (() => { const b = document.querySelector('[data-copy]'); if (!b) return; const i = document.querySelector('[data-link]');
-  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); } b.textContent = b.dataset.done; }); })();
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); } b.querySelector('.w').textContent = b.dataset.done; }); })();
 </script>`)}`;
 }
 
@@ -210,6 +213,7 @@ export async function agreementPage(ctx, opened, {
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
       ${paidSection(opened, entries, reports, env, listed)}
+
       ${readOnly ? '' : nextStep(ctx, opened, waiting)}
       ${readOnly ? '' : pagesNav(opened, 'agreement')}
 
@@ -220,6 +224,7 @@ export async function agreementPage(ctx, opened, {
         ${signaturesBlock(opened, waiting, env)}
         ${readOnly ? '' : withdrawButton(opened, waiting)}
       </section>` : ''}
+
 
       <section id="in-force">
         ${inForce ? drawer(t('in_force_title'), html`<p>${writtenLine(inForce, people, env)}</p>
@@ -273,8 +278,9 @@ function entryLines(opened, entries, people, env, canCorrect) {
         name: name(people[by.entered_by]), date: formatDate(by.entered_at, env),
       })}</li>`;
     }
-    const tools = canCorrect && e.kind !== 'sale' ? html` <a href="/agreements/${id}/payments?correct=${e.id}#correct">${say(t, 'correct_button')}</a>
-      ${form({ action: `/agreements/${id}/payments/${e.id}/remove`, button: t('remove_button') })}` : '';
+    // Only the link here: removing can't be undone, so its button lives with the line's own
+    // correction (style/CONTEXT.md, the second rule).
+    const tools = canCorrect && e.kind !== 'sale' ? html` <a href="/agreements/${id}/payments?correct=${e.id}#correct">${say(t, 'correct_button')}</a>` : '';
     return html`<li>${text}${e.corrects_id != null ? html` <small>${say(t, 'entry_is_correction')}</small>` : ''}${tools}</li>`;
   });
 }
@@ -341,7 +347,6 @@ export async function paymentsPage(ctx, opened, {
       ${paidSection(opened, entries, reports, env, listed)}
       <section id="entries">
         ${lines.length === 0 ? html`<p>${say(t, 'entries_none')}</p>` : html`<ul>${lines}</ul>`}
-        ${lines.length ? html`<p><small>${say(t, 'remove_note')}</small></p>` : ''}
       </section>
       ${version && correcting ? html`<section id="correct"><h2>${t('correct_title')}</h2>
         <p>${entryText(correcting, people, env)}</p><p>${say(t, 'correct_intro')}</p>
@@ -349,7 +354,9 @@ export async function paymentsPage(ctx, opened, {
           action: `/agreements/${id}/payments/${correcting.id}/correct`,
           button: t('correct_save_button'),
           fields: entryFields(version, Object.keys(values).length ? values : fromEntry(correcting)),
-        })}</section>` : ''}
+        })}
+        <p>${say(t, 'remove_note')}</p>
+        ${form({ action: `/agreements/${id}/payments/${correcting.id}/remove`, button: t('remove_button'), look: 'bark' })}</section>` : ''}
       ${version ? html`<section id="record"><h2>${t('entry_form_title')}</h2>${form({
         action: `/agreements/${id}/payments`,
         button: t('entry_button'),

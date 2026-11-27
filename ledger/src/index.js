@@ -1,5 +1,6 @@
 // The Worker. Every request goes through the same steps, in this order:
-//   1. refuse live keys (assertTestMode), before anything else;
+//   1. refuse live keys (assertTestMode), before anything else; then serve the stylesheet,
+//      which reads no record;
 //   2. read the commons files (parsed once per isolate, then cached);
 //   3. refuse a POST sent from another site;
 //   4. find the signed-in person, if any;
@@ -20,12 +21,13 @@ import { termsVersion } from './accounts/terms-version.js';
 import { html, say } from './pages/html.js';
 import { page, redirect, notFound, errorPage } from './pages/layout.js';
 import { WEBHOOK_PATH } from './stripe.js';
+import { STYLESHEET, STYLESHEET_PATH } from './pages/style.js';
 
 const router = createRouter(ROUTES);
 
 function readCommons() {
   fields(); defaults(); rules(); neverHappens(); alphaWarning(); drawers(); costs();
-  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace'); words('contribute'); words('providers');
+  words('common'); words('accounts'); words('agreements'); words('results'); words('admin'); words('download'); words('marketplace'); words('contribute'); words('providers'); words('home'); words('look-inside');
 }
 
 // A browser always sends Origin on a form POST; a POST without it, or from another
@@ -45,6 +47,12 @@ async function handle(request, env) {
   assertTestMode(env);
   readCommons();
   const url = new URL(request.url);
+  // The look: one stylesheet, the same for everyone, read before any record or session.
+  if (request.method === 'GET' && url.pathname === STYLESHEET_PATH) {
+    return new Response(STYLESHEET, {
+      headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' },
+    });
+  }
   const ctx = { request, env, url, params: {}, person: null, db: env.DB };
 
   if (request.method === 'POST' && !sameOrigin(request, url)) return crossSitePage(ctx);

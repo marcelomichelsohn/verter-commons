@@ -5,6 +5,7 @@
 import { words, fields } from '../commons.js';
 import { assertBothSigned } from '../guards/index.js';
 import { html, say, name } from '../pages/html.js';
+import { button, box, linkButton } from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, parseDate, today, formatDate, formatMoney } from '../pages/format.js';
@@ -35,11 +36,11 @@ const SAFE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg']);
 
 // The terms form: the fieldsets of commons/rules/each-agreement-decides.md, with every
 // refusal listed on top, each a link to its field (errors: [{ key, message }]).
-function termsForm({ action, button, errors, body, files = false }) {
+function termsForm({ action, button: words, errors, body, files = false }) {
   return html`<form method="post" action="${action}" data-terms${files ? html` enctype="multipart/form-data"` : ''}>
     ${errors.length ? html`<div class="error" role="alert" tabindex="-1" data-errors>${t('errors_intro')}<ul>${errors.map((e) => html`<li><a href="#${anchorOf(e.key)}">${e.message}</a></li>`)}</ul></div>` : ''}
     ${body}
-    <p><button type="submit">${button}</button></p>
+    <div class="actions">${button(words)}</div>
     ${termsScript()}
   </form>`;
 }
@@ -106,7 +107,7 @@ async function list(ctx) {
     ${rows[role].length ? html`<ul>${rows[role]}</ul>` : html`<p>${say(t, 'list_none')}</p>`}`;
   return page(ctx, {
     title: t('list_title'),
-    body: html`${ctx.person.is_provider === 1 ? html`<p><a href="/agreements/new">${say(t, 'list_write_link')}</a></p>` : ''}
+    body: html`${ctx.person.is_provider === 1 ? html`<div class="actions">${linkButton('/agreements/new', say(t, 'list_write_link'))}</div>` : ''}
       ${group('provider')}${group('client')}
       ${downloadLink()}`,
   });
@@ -169,9 +170,10 @@ async function writePage(ctx, { values = defaultFormValues(), errors = [], statu
               value: values[outside.key], help: `${t('outside_help')} ${outside.help}`, required: false,
               error: errorOf(errors, outside.key),
             })}</p>
-            <p><label id="${anchorOf('original')}" tabindex="-1">${t('original_label')}<br><input type="file" name="original"></label>
-              <small>${t('original_help', { size: ORIGINAL_MAX_MB })}</small>
-              ${errorOf(errors, 'original') ? html`<br><strong class="error">${errorOf(errors, 'original')}</strong>` : ''}</p>
+            ${box({
+              id: anchorOf('original'), label: t('original_label'), control: html`<input id="${anchorOf('original')}" type="file" name="original">`,
+              help: t('original_help', { size: ORIGINAL_MAX_MB }), error: errorOf(errors, 'original'),
+            })}
           </fieldset>
           ${field({
             name: 'client_id', id: anchorOf('client_id'), type: 'radio', label: t('client_label'), value: values.client_id,

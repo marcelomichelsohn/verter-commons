@@ -55,7 +55,7 @@ function listLine(ctx, row) {
   if (row.provider_id === ctx.person.id || row.client_id === ctx.person.id) {
     return html`<li>${line}<br>${say(t, 'your_own')} <a href="/agreements/${row.id}">${say(t, 'your_own_link')}</a></li>`;
   }
-  return html`<li>${line}${form({ action: `/admin/agreements/${row.id}/open`, button: t('open_button') })}</li>`;
+  return html`<li>${line}${form({ action: `/admin/agreements/${row.id}/open`, button: t('open_button'), look: 'bark' })}</li>`;
 }
 
 // The openings recorded, newest first: whose agreement, who opened it and when.

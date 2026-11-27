@@ -23,10 +23,11 @@ migrations_dir = "schema"
 binding = "FILES"
 bucket_name = "verter-commons-files"
 
-# The pages read their words from ../commons/*.md, imported as plain text.
+# The pages read their words from ../commons/*.md, and the look from ../style/*.css,
+# both imported as plain text.
 [[rules]]
 type = "Text"
-globs = ["**/*.md"]
+globs = ["**/*.md", "**/*.css"]
 fallthrough = false
 
 [vars]

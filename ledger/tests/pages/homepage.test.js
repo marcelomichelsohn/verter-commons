@@ -1,0 +1,76 @@
+// The homepage network and its totals (B5): first names, threads and sums only, checked by
+// must-never 2 before they are drawn; a made-up person carries the label.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { setup, browser } from '../helpers/worker.js';
+import { seedAgreement, insert, VERSION_ONE } from '../helpers/fixtures.js';
+import { words } from '../../src/commons.js';
+import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { today } from '../../src/pages/format.js';
+
+const t = words('home');
+
+describe('the homepage before anyone is in the network', () => {
+  let env, dispose, html;
+  beforeAll(async () => {
+    ({ env, dispose } = await setup());
+    html = await (await browser(env).get('/')).text();
+  });
+  afterAll(() => dispose());
+
+  it('says nobody is in it yet, and shows totals of zero', () => {
+    expect(html).toContain(escapeHtml(t('network_none_title')));
+    expect(html).toContain(escapeHtml(t('totals_title')));
+    expect(html).not.toContain('<svg class="myc');
+  });
+
+  it('offers the look-inside view to everyone', () => {
+    expect(html).toContain('href="/look-inside"');
+    expect(html).toContain(escapeHtml(t('look_inside_button')));
+  });
+});
+
+describe('the homepage with agreements in the ledger', () => {
+  let env, dispose, html, made, real;
+  beforeAll(async () => {
+    ({ env, dispose } = await setup());
+    made = await seedAgreement(env.DB, { madeUp: true });
+    real = await seedAgreement(env.DB, {
+      madeUp: false,
+      provider: { first_name: 'Quillo', last_name: 'Thrumbleton' },
+      client: { first_name: 'Ressa', last_name: 'Vandermoot' },
+    });
+    // A payment equal to one of the agreement's installments, today: the total of money
+    // paid in the last 30 days is then exactly that installment's amount.
+    const installment = JSON.parse(VERSION_ONE.money_installments)[0].amount;
+    await insert(env.DB, 'entry', {
+      agreement_id: real.agreementId, kind: 'money installment', amount: installment, on_date: today(env), entered_by: real.providerId,
+    });
+    html = await (await browser(env).get('/')).text();
+  });
+  afterAll(() => dispose());
+
+  it('draws everyone in a signed agreement by first name, and never a last name', () => {
+    for (const first of ['Plimby', 'Vostra', 'Quillo', 'Ressa']) expect(html).toContain(`>${first}</text>`);
+    for (const last of ['Ploffington', 'Grumblewick', 'Thrumbleton', 'Vandermoot']) expect(html).not.toContain(last);
+  });
+
+  it('labels the made-up people, and only them', () => {
+    expect(html.match(/<g class="pn mu">/g)).toHaveLength(4); // two people, drawn wide and narrow
+    expect(html.match(/<g class="pn">/g)).toHaveLength(4);
+    expect(html).toContain('>MADE UP</text>');
+    expect(html).toContain(escapeHtml(t('network_made_up_note')));
+  });
+
+  it('names the drawing for a screen reader with the names and the connections', () => {
+    expect(html).toContain(`aria-label="${escapeHtml(t('network_label', { names: 'Plimby, Vostra, Quillo and Ressa', count: 2 }))}"`);
+  });
+
+  it('shows a total even when it equals one agreement\'s amount: a sum is not an agreement\'s amount', () => {
+    expect(html).toContain('R$ 560.00');
+    expect(html).not.toContain(escapeHtml(words('common')('error_title')));
+  });
+
+  it('shows no good or service by name', () => {
+    expect(html.toLowerCase()).not.toContain(VERSION_ONE.goods_unit);
+  });
+});

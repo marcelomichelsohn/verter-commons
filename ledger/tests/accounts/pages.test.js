@@ -50,8 +50,8 @@ describe('the homepage', () => {
 
   it('shows the intro, the drawers with the rules files they name, and links to sign up and sign in', async () => {
     const html = await (await browser(env).get('/')).text();
-    expect(html).toContain('<h1>Verter Commons</h1>');
-    for (const d of drawers()) expect(html).toContain(`<summary>${d.title}</summary>`);
+    expect(html).toContain('<h1 class="name" aria-label="Verter Commons">');
+    for (const d of drawers()) expect(html).toMatch(new RegExp(`<summary class="k acc-b">[^]*?<h2>${d.title}</h2>`));
     expect(html).toContain('What never happens');
     expect(html).toContain('No one other than the two people in an agreement can open it');
     expect(html).toContain('href="/sign-up"');

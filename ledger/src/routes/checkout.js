@@ -5,6 +5,7 @@
 import { words } from '../commons.js';
 import { paymentPlan, assertStraightToSeller, fivePercentOf, personNameText } from '../guards/index.js';
 import { html, say, name } from '../pages/html.js';
+import { button, pick } from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { formatMoney, formatDate, today } from '../pages/format.js';
@@ -41,9 +42,9 @@ export function buyBox(ctx, found, { available, values = {}, error = null }) {
   return html`<form method="post" action="/listings/${l.id}/buy" id="buy">
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
     <p>${field({ name: 'units', label: t('buy_units_label'), value: values.units ?? '1', inputmode: 'numeric' })}</p>
-    <p><label><input type="checkbox" name="five"${values.five ? html` checked` : ''}> ${say(t, 'buy_five_label')}</label></p>
+    <div class="picks">${pick(html`<input type="checkbox" class="k ck" name="five"${values.five ? html` checked` : ''}>`, say(t, 'buy_five_label'))}</div>
     <p><small>${say(t, 'buy_test_card')}</small></p>
-    <p><button type="submit">${t('buy_button')}</button></p>
+    <div class="actions">${button(t('buy_button'))}</div>
   </form>`;
 }
 
@@ -268,7 +269,7 @@ async function purchase(ctx) {
   return page(ctx, {
     title: t('purchase_title'),
     body: html`<p>${say(t, 'purchase_what', { units: sale.units, description: sale.description, total: money(ctx, sale.price), date: formatDate(sale.sold_at, ctx.env) })}</p>
-      <p><strong>${say(t, 'purchase_code', { code: sale.code })}</strong><small>${say(t, 'purchase_code_help')}</small></p>
+      <p class="notice"><strong>${say(t, 'purchase_code', { code: sale.code })}</strong> <small>${say(t, 'purchase_code_help')}</small></p>
       <p>${sale.redeemed_at ? say(t, 'purchase_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : say(t, 'purchase_not_delivered')}</p>
       <p>${say(t, 'listing_seller', { name: name(seller) })} <a href="/people/${seller.id}/impressions">${say(t, 'impressions_link', { name: name(seller) })}</a></p>
       ${ctx.person.id === seller.id ? '' : messageForm(sale.id, seller, { label: say(t, 'purchase_write_seller', { name: name(seller) }) })}
@@ -276,7 +277,7 @@ async function purchase(ctx) {
       ${five ? html`<p>${say(t, 'five_paid', { amount: money(ctx, five.amount) })}</p>` : ''}
       ${!five && sale.add_five_percent === 1 && cardsAreSetUp(ctx.env) ? html`
         <p>${say(t, 'five_offer', { amount: money(ctx, fivePercentOf(sale.price)) })}</p>
-        <form method="post" action="/purchases/${sale.id}/five"><button type="submit">${t('five_button')}</button></form>` : ''}
+        <form method="post" class="only-button" action="/purchases/${sale.id}/five">${button(t('five_button'), { look: 'bark', small: true })}</form>` : ''}
       <p><a href="/purchases">${say(t, 'purchases_link')}</a> · <a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
   });
 }

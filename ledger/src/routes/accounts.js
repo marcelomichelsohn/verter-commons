@@ -2,6 +2,7 @@
 // Clients and marketplace people join only by invitation (src/routes/invitations.js).
 import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
+import { button } from '../pages/parts.js';
 import { page, redirect } from '../pages/layout.js';
 import { field, form, hidden, readForm } from '../pages/form.js';
 import { formatDate } from '../pages/format.js';
@@ -206,7 +207,7 @@ async function me(ctx) {
       ${p.is_provider === 1 ? '' : html`<p>${say(t, 'me_become_provider_text')}</p>
         ${form({ action: '/me/provider', button: t('me_become_provider_button') })}`}
       ${invitations}
-      <form method="post" action="/sign-out"><button type="submit">${words('common')('nav_sign_out')}</button></form>`,
+      <form method="post" class="only-button" action="/sign-out">${button(words('common')('nav_sign_out'), { look: 'bark', small: true })}</form>`,
   });
 }
 

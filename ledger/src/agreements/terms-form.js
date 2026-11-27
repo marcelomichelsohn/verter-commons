@@ -7,6 +7,7 @@
 import { versionFields, defaults, defaultSince, words } from '../commons.js';
 import { html, raw, say } from '../pages/html.js';
 import { field } from '../pages/form.js';
+import { box, pick } from '../pages/parts.js';
 import {
   formatAmount, formatMoney, formatDate, parseMoney, parseDate,
 } from '../pages/format.js';
@@ -348,11 +349,11 @@ function installmentsInput(f, values, error) {
   const rows = [];
   for (let i = 0; i < lines; i += 1) {
     const [a, d] = installmentInputs(f.key, i);
-    rows.push(html`<li>
-      <label>${t('installment_amount_label')} <input type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal" data-installment></label>
-      <label>${t('installment_due_label')} <input type="date" name="${d}" value="${values[d] ?? ''}"></label></li>`);
+    rows.push(html`<li class="installment">
+      ${box({ id: a, label: t('installment_amount_label'), control: html`<input id="${a}" type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal" data-installment>` })}
+      ${box({ id: d, label: t('installment_due_label'), control: html`<input id="${d}" type="date" name="${d}" value="${values[d] ?? ''}">` })}</li>`);
   }
-  return html`<fieldset id="${anchorOf(f.key)}" tabindex="-1"${error ? html` aria-invalid="true"` : ''}><legend>${f.label}</legend>
+  return html`<fieldset class="installments" id="${anchorOf(f.key)}" tabindex="-1"${error ? html` aria-invalid="true"` : ''}><legend>${f.label}</legend>
     <small>${helpFor(f)} ${t('installments_help')}</small>
     <ol>${rows}</ol>
     <p class="worked-out" data-out="installments-left"></p>
@@ -383,8 +384,8 @@ function input(f, values, { exempt, errorOf }) {
   }
 }
 
-const checkbox = (name, label, values, error) => html`<p><label id="${anchorOf(name)}" tabindex="-1"><input type="checkbox" name="${name}"${isOn(values[name]) ? html` checked` : ''}> ${label}</label>
-  ${error ? html`<br><strong class="error">${error}</strong>` : ''}</p>`;
+const checkbox = (name, label, values, error) => html`<div class="picks" id="${anchorOf(name)}" tabindex="-1">${pick(html`<input type="checkbox" class="k ck" name="${name}"${isOn(values[name]) ? html` checked` : ''}>`, label)}
+  ${error ? html`<strong class="error">${error}</strong>` : ''}</div>`;
 
 // The fieldsets of the terms, in the order of each-agreement-decides.md, with the
 // worked-out lines between them.

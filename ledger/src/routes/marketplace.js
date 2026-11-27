@@ -5,8 +5,9 @@
 // closes it, and only the agreement's client adds to it.
 import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
+import { button, box } from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
-import { field, readForm, readFormWithFiles } from '../pages/form.js';
+import { field, form, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, formatMoney, formatAmount, formatDate, today } from '../pages/format.js';
 import { randomToken } from '../accounts/tokens.js';
 import { findById } from '../accounts/people.js';
@@ -79,13 +80,12 @@ function newListingForm(ctx, opened, count, values, error) {
         help: t('price_help', { price: formatMoney(v.goods_unit_price, ctx.env) }),
       })}</p>
       <p>${field({ name: 'units', label: t('units_label'), value: values.units ?? '', inputmode: 'numeric', help: t('units_help', { left: count.left }) })}</p>
-      <p><label>${t('picture_label')}<br><input type="file" name="picture" accept="image/jpeg,image/png,image/webp"></label>
-        <small>${t('picture_help', { size: PICTURE_MAX_MB })}</small></p>
-      <p><label>${t('free_picture_label')}<br><select name="free_picture">
+      ${box({ id: 'f-picture', label: t('picture_label'), control: html`<input id="f-picture" type="file" name="picture" accept="image/jpeg,image/png,image/webp">`, help: t('picture_help', { size: PICTURE_MAX_MB }) })}
+      ${box({ id: 'f-free-picture', label: t('free_picture_label'), help: t('free_picture_help'), control: html`<select id="f-free-picture" name="free_picture">
         <option value="">${t('free_picture_none')}</option>
         ${freePictures().map((f) => html`<option value="${f.file}"${values.free_picture === f.file ? html` selected` : ''}>${f.shows}</option>`)}
-      </select></label><small>${t('free_picture_help')}</small></p>
-      <p><button type="submit">${t('list_button')}</button></p>
+      </select>` })}
+      <div class="actions">${button(t('list_button'))}</div>
     </form>`;
 }
 
@@ -114,8 +114,7 @@ async function listingsPage(ctx, opened, { values = {}, error = null, status = 2
     })}</a>
       ${isSeller ? html`
         <a href="/listings/${l.id}/edit">${say(t, 'edit_link')}</a>
-        ${asked ? html`<small>${say(t, 'asked_note', { client: name(opened.client), date: formatDate(asked, ctx.env) })}</small>` : html`
-        <form method="post" action="/listings/${l.id}/ask"><button type="submit">${say(t, 'ask_button', { client: name(opened.client) })}</button></form>`}` : html`
+        ${asked ? html`<small>${say(t, 'asked_note', { client: name(opened.client), date: formatDate(asked, ctx.env) })}</small>` : ''}` : html`
         ${asked ? html`<small>${say(t, 'request_note', { provider: name(opened.provider) })}</small>` : ''}
         <a href="/listings/${l.id}/details">${say(t, 'details_link')}</a>`}</li>`;
   };
@@ -271,6 +270,9 @@ async function editPage(ctx, { found, opened }, { values = {}, error = null, sta
   if (l.closed_at) return page(ctx, { title: t('edit_title'), status: 409, body: html`<p>${say(t, 'listing_closed')}</p>${back}` });
   const most = l.units_left + (await countFor(ctx, opened)).left;
   const locked = await descriptionLocked(ctx.db, l.id);
+  // Asking the client sends them a message, which can't be taken back, so it lives here, on
+  // the listing's own page, not in the list (style/CONTEXT.md, the second rule).
+  const asked = (await asksOf(ctx.db, opened)).get(l.id);
   return page(ctx, {
     title: t('edit_title'),
     status,
@@ -281,11 +283,13 @@ async function editPage(ctx, { found, opened }, { values = {}, error = null, sta
         <p>${field({ name: 'price', label: t('price_label'), value: values.price ?? formatAmount(l.price), inputmode: 'decimal', help: t('edit_price_help') })}</p>
         ${locked ? html`<p>${say(t, 'edit_description_locked')}</p>`
     : html`<p>${field({ name: 'description', label: t('description_label'), value: values.description ?? l.description, help: t('description_help') })}</p>`}
-        <p><button type="submit">${t('edit_button')}</button></p>
+        <div class="actions">${button(t('edit_button'))}</div>
       </form>
+      <section id="ask">${asked ? html`<p>${say(t, 'asked_note', { client: name(opened.client), date: formatDate(asked, ctx.env) })}</p>`
+    : form({ action: `/listings/${l.id}/ask`, button: say(t, 'ask_button', { client: name(opened.client) }), look: 'bark' })}</section>
       <section id="close"><h2>${t('close_title')}</h2>
         <p>${say(t, 'close_note')}</p>
-        <form method="post" action="/listings/${l.id}/close"><button type="submit">${t('close_button')}</button></form>
+        <form method="post" class="only-button" action="/listings/${l.id}/close">${button(t('close_button'), { look: 'bark', small: true })}</form>
       </section>${back}`,
   });
 }
@@ -376,9 +380,8 @@ function detailsPage(ctx, found, { values = {}, error = null, status = 200 } = {
       <form method="post" action="/listings/${l.id}/details" enctype="multipart/form-data">
         ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
         <p>${field({ name: 'client_description', type: 'textarea', label: t('details_description_label'), value: values.client_description ?? l.client_description ?? '', required: false })}</p>
-        <p><label>${t('details_picture_label')}<br><input type="file" name="picture" accept="image/jpeg,image/png,image/webp"></label>
-          <small>${t('picture_help', { size: PICTURE_MAX_MB })}</small></p>
-        <p><button type="submit">${t('details_button')}</button></p>
+        ${box({ id: 'f-picture', label: t('details_picture_label'), control: html`<input id="f-picture" type="file" name="picture" accept="image/jpeg,image/png,image/webp">`, help: t('picture_help', { size: PICTURE_MAX_MB }) })}
+        <div class="actions">${button(t('details_button'))}</div>
       </form>
       <p><a href="/agreements/${found.agreement.id}/listings">${say(words('agreements'), 'listings_link')}</a></p>`,
   });

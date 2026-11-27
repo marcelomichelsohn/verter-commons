@@ -3,6 +3,7 @@
 // sales; and impressions, with their one reply and the admin's removal of abusive ones.
 import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
+import { button, drawer } from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { formatMoney, formatDate } from '../pages/format.js';
@@ -50,7 +51,7 @@ export const messageForm = (saleId, to, { label, error = null } = {}) => html`
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
     <input type="hidden" name="to" value="${to.id}">
     <p>${field({ name: 'text', type: 'textarea', label: label ?? t('message_label') })}</p>
-    <p><button type="submit">${t('message_button')}</button></p>
+    <div class="actions">${button(t('message_button'))}</div>
   </form>`;
 
 async function sendMessage(ctx) {
@@ -164,8 +165,8 @@ async function deliveriesPage(ctx, { error = null, status = 200 } = {}) {
       done.push(html`<li>${say(t, 'delivered_line', { ...vars, date: formatDate(sale.redeemed_at, ctx.env) })}</li>`);
     } else {
       open.push(html`<li>${say(t, 'delivery_line', { ...vars, seller: name(seller), date: formatDate(sale.sold_at, ctx.env), code: sale.code })}
-        <form method="post" action="/deliveries/${sale.id}"><button type="submit">${t('delivered_button')}</button></form>
-        <a href="/messages#sale-${sale.id}-${seller.id}">${say(t, 'messages_title')}</a></li>`);
+        <a href="/messages#sale-${sale.id}-${seller.id}">${say(t, 'messages_title')}</a>
+        <form method="post" class="only-button apart" action="/deliveries/${sale.id}">${button(t('delivered_button'), { look: 'bark', small: true })}</form></li>`);
     }
   }
   return page(ctx, {
@@ -174,7 +175,7 @@ async function deliveriesPage(ctx, { error = null, status = 200 } = {}) {
     body: html`<p>${say(t, 'deliveries_intro')}</p>
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${open.length === 0 ? html`<p>${say(t, 'deliveries_none')}</p>` : html`<ul>${open}</ul>`}
-      ${done.length ? html`<details><summary>${say(t, 'delivered_title')}</summary><ul>${done}</ul></details>` : ''}`,
+      ${done.length ? drawer(say(t, 'delivered_title'), html`<ul>${done}</ul>`) : ''}`,
   });
 }
 
@@ -204,11 +205,12 @@ export async function impressionForm(ctx, found, { error = null } = {}) {
   if (!about || about.id === ctx.person.id) return '';
   const mine = await myImpression(ctx.db, found.sale.id, ctx.person.id);
   if (mine?.removed_at) return html`<p>${say(t, 'impression_removed', { date: formatDate(mine.removed_at, ctx.env) })}</p>`;
-  return html`<form method="post" action="/sales/${found.sale.id}/impression">
+  const title = say(t, 'impression_label', { name: name(about) });
+  return drawer(title, html`<form method="post" action="/sales/${found.sale.id}/impression">
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-    <p>${field({ name: 'text', type: 'textarea', label: say(t, 'impression_label', { name: name(about) }), value: mine?.text ?? '', help: t('impression_help') })}</p>
-    <p><button type="submit">${t('impression_button')}</button></p>
-  </form>`;
+    <p>${field({ name: 'text', type: 'textarea', label: title, value: mine?.text ?? '', help: t('impression_help') })}</p>
+    <div class="actions">${button(t('impression_button'), { look: 'bark' })}</div>
+  </form>`, { level: 3, open: Boolean(error) });
 }
 
 async function saveImpression(ctx) {
@@ -282,7 +284,7 @@ async function impressionsPage(ctx) {
   const { results } = await ctx.db.prepare('SELECT * FROM impression WHERE about_person_id = ? ORDER BY id DESC').bind(about.id).all();
   const isAdmin = ctx.person.is_admin === 1;
   const removeButton = (impressionId, what) => (isAdmin ? html`
-    <form method="post" action="/impressions/${impressionId}/remove/${what}"><button type="submit">${t('remove_button')}</button></form>` : '');
+    <form method="post" class="only-button" action="/impressions/${impressionId}/remove/${what}">${button(t('remove_button'), { look: 'bark', small: true })}</form>` : '');
   const blocks = [];
   for (const i of results) {
     const found = await findSale(ctx.db, i.sale_id);
@@ -301,7 +303,7 @@ async function impressionsPage(ctx) {
         <p>${reply.text}${reply.edited_at ? html` <small>(${t('impression_edited')})</small>` : ''}</p>${i.removed_at ? '' : removeButton(i.id, 'reply')}`}` : ''}
       ${canReply ? html`<form method="post" action="/impressions/${i.id}/reply">
         <p>${field({ name: 'text', type: 'textarea', label: t('reply_label'), value: reply?.text ?? '', help: t('reply_help') })}</p>
-        <p><button type="submit">${t('reply_button')}</button></p></form>` : ''}</li>`);
+        <div class="actions">${button(t('reply_button'))}</div></form>` : ''}</li>`);
   }
   const admin = normalizeEmail(ctx.env.ADMIN_EMAIL);
   return page(ctx, {

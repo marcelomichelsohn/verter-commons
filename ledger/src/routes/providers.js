@@ -47,7 +47,7 @@ async function minePage(ctx, { values = null, error = null, status = 200 } = {})
           field({ name: 'links', label: t('links_label'), value: v.links ?? '', required: false }),
         ],
       })}
-      ${entry ? form({ action: '/providers/mine/remove', button: t('remove_button') }) : ''}
+      ${entry ? form({ action: '/providers/mine/remove', button: t('remove_button'), look: 'bark' }) : ''}
       <p><a href="/providers">${t('title')}</a></p>`,
   });
 }

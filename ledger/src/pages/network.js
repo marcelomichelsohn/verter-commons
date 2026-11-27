@@ -1,0 +1,166 @@
+// The network on the homepage: who is in it (first names only), who is joined to whom,
+// and the totals. Read from the records, checked by must-never 2 (assertPublicSafe) as
+// one payload, and only then drawn: the page shows nothing the check didn't see.
+//
+// The drawing is the pack's mycelium ledger (style/: "people are knots, agreements are
+// threads"), worked out here on the server, so it needs no script and every visitor
+// sees the same picture.
+import { html, raw } from './html.js';
+import { assertPublicSafe, versionInForce, MADE_UP_LABEL } from '../guards/index.js';
+import { liveEntries } from '../agreements/read.js';
+import { totals } from '../money/totals.js';
+
+const pair = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+
+// Everyone in the pairs, in the order a walk through the network meets them (each group of
+// connected people together, the lowest id first), so people joined by a thread are drawn
+// near each other.
+function walkOrder(pairList) {
+  const next = new Map();
+  for (const [a, b] of pairList) {
+    (next.get(a) ?? next.set(a, []).get(a)).push(b);
+    (next.get(b) ?? next.set(b, []).get(b)).push(a);
+  }
+  const seen = new Set();
+  const order = [];
+  for (const start of [...next.keys()].sort((x, y) => x - y)) {
+    if (seen.has(start)) continue;
+    const queue = [start];
+    seen.add(start);
+    while (queue.length) {
+      const id = queue.shift();
+      order.push(id);
+      for (const o of next.get(id).sort((x, y) => x - y)) if (!seen.has(o)) { seen.add(o); queue.push(o); }
+    }
+  }
+  return order;
+}
+
+// Everything the homepage shows about the network, as one object:
+//   { people: [{ first_name, made_up }], links: [[i, j]], totals: { ... } }
+// People are numbered by their place in the list, never by their id in the ledger.
+// Totals sit under `totals`, apart from the rest, so the check reads them as totals and
+// never as one agreement's amount (public-page.js says why).
+export async function networkPayload(db, now = new Date()) {
+  const { results: signed } = await db.prepare(
+    'SELECT id, provider_id, client_id, signed_on FROM agreement WHERE signed_on IS NOT NULL ORDER BY id',
+  ).all();
+  const agreements = [];
+  for (const a of signed) {
+    const v = await versionInForce(db, a.id);
+    agreements.push({ ...a, goods_unit_price: v?.goods_unit_price ?? null });
+  }
+  const ids = new Set(signed.map((a) => a.id));
+  const { results: allEntries } = await db.prepare('SELECT * FROM entry ORDER BY id').all();
+  const entries = liveEntries(allEntries).filter((e) => ids.has(e.agreement_id));
+  const { results: sales } = await db.prepare(
+    `SELECT s.price, s.sold_at, s.buyer_id, l.seller_id
+       FROM sale s JOIN listing l ON l.id = s.listing_id ORDER BY s.id`,
+  ).all();
+
+  const pairs = new Map();
+  for (const a of signed) pairs.set(pair(a.provider_id, a.client_id), [a.provider_id, a.client_id]);
+  for (const s of sales) if (s.seller_id !== s.buyer_id) pairs.set(pair(s.seller_id, s.buyer_id), [s.seller_id, s.buyer_id]);
+  const personIds = walkOrder([...pairs.values()]);
+
+  const people = [];
+  if (personIds.length) {
+    const { results } = await db.prepare(
+      `SELECT id, first_name, made_up FROM person WHERE id IN (${personIds.map(() => '?').join(',')}) ORDER BY id`,
+    ).bind(...personIds).all();
+    const byId = new Map(results.map((p) => [p.id, p]));
+    personIds.forEach((id) => { const p = byId.get(id); people.push({ id: p.id, first_name: p.first_name, made_up: p.made_up }); });
+  }
+  const place = new Map(people.map((p, i) => [p.id, i]));
+  const links = [...pairs.values()].map(([a, b]) => [place.get(a), place.get(b)]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+
+  const payload = {
+    people: people.map((p) => ({ first_name: p.first_name, made_up: p.made_up === 1 })),
+    totals: totals({ agreements, entries, sales, now }),
+  };
+  // The links are pairs of places in the people list: structure, not amounts, so they
+  // join the payload after the check (a place number is not compared with money).
+  await assertPublicSafe(payload, db);
+  return { ...payload, links };
+}
+
+// ---------- the drawing ----------
+
+const GROUND = 40;
+const ROW = 112;
+
+// Where each knot sits: rows across the width, every other knot a little lower, every
+// other row shifted half a step, so threads between neighbours don't lie on one line.
+//   most  the most knots on one row: 7 on a wide screen, 3 on a phone
+function placeKnots(n, W, most) {
+  const perRow = n <= most ? Math.max(n, 1) : n <= most * 2 ? Math.ceil(n / 2) : most;
+  const rows = Math.ceil(n / perRow);
+  const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const row = Math.floor(i / perRow);
+    const col = i % perRow;
+    const inRow = row === rows - 1 ? n - row * perRow : perRow;
+    const step = (W - 80) / inRow;
+    const shift = row % 2 ? step * 0.25 : -step * 0.1;
+    out.push({
+      x: 40 + step * (col + 0.5) + shift,
+      y: GROUND + 64 + row * ROW + (col % 2 ? 30 : 0),
+    });
+  }
+  return { knots: out, height: GROUND + 64 + (rows - 1) * ROW + 30 + 64 };
+}
+
+const f = (v) => v.toFixed(1);
+
+// A point on the quadratic curve from a through c to b, and the curve's direction there.
+function along(a, c, b, t) {
+  const u = 1 - t;
+  return {
+    x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+    y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+    dx: 2 * u * (c.x - a.x) + 2 * t * (b.x - c.x),
+    dy: 2 * u * (c.y - a.y) + 2 * t * (b.y - c.y),
+  };
+}
+
+// Drawn twice, wide and narrow, so the names keep their size on a phone; the page shows
+// the one that fits (site.css).
+//   networkSvg(payload, { label })  label: the drawing's name for a screen reader
+export function networkSvg(payload, { label }) {
+  return raw(`${drawing(payload, { label, W: 900, most: 7, cls: 'wide' })}${drawing(payload, { label, W: 360, most: 3, cls: 'narrow' })}`);
+}
+
+function drawing({ people, links }, { label, W, most, cls }) {
+  const { knots, height } = placeKnots(people.length, W, most);
+  const threads = [];
+  let hairs = '';
+  links.forEach(([i, j], k) => {
+    const a = knots[i];
+    const b = knots[j];
+    const bend = (k % 2 ? 1 : -1) * 0.18;
+    const c = { x: (a.x + b.x) / 2 - (b.y - a.y) * bend, y: (a.y + b.y) / 2 + (b.x - a.x) * bend };
+    threads.push(`<path class="th" d="M${f(a.x)} ${f(a.y)}Q${f(c.x)} ${f(c.y)} ${f(b.x)} ${f(b.y)}"/>`);
+    // the rootlets: fine hairs off the thread, alternating sides, as the pack draws them
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let d = 14, s = 0; d < len - 10; d += 17 + ((k * 7 + d) % 9), s += 1) {
+      const p = along(a, c, b, d / len);
+      const m = Math.hypot(p.dx, p.dy) || 1;
+      const side = (s + k) % 2 ? 1 : -1;
+      const l = 4 + ((d + k * 3) % 5);
+      hairs += `M${f(p.x)} ${f(p.y)}l${f((-p.dy / m) * l * side + (p.dx / m) * 2)} ${f((p.dx / m) * l * side + (p.dy / m) * 2)}`;
+    }
+  });
+  const nodes = people.map((p, i) => {
+    const { x, y } = knots[i];
+    return `<g class="pn${p.made_up ? ' mu' : ''}"><circle class="kc f-paper s-ink" cx="${f(x)}" cy="${f(y)}" r="7" stroke-width="3"/>`
+      + `<text class="t-lab halo" x="${f(x)}" y="${f(y + 32)}" text-anchor="middle">${String(html`${p.first_name}`)}</text>`
+      + (p.made_up ? `<text class="t-caps halo" x="${f(x)}" y="${f(y + 48)}" text-anchor="middle">${String(html`${MADE_UP_LABEL}`).toUpperCase()}</text>` : '')
+      + '</g>';
+  });
+  return (`<svg class="myc ${cls}" viewBox="0 0 ${W} ${f(height)}" role="img" aria-label="${String(html`${label}`)}">`
+    + `<path class="s-ink f-no" d="M0 ${GROUND + 4}C${W * 0.25} ${GROUND - 4} ${W * 0.62} ${GROUND + 10} ${W} ${GROUND}" stroke-width="2.4"/>`
+    + threads.join('')
+    + `<path class="s-ink f-no" stroke-width=".5" d="${hairs}"/>`
+    + nodes.join('')
+    + '</svg>');
+}

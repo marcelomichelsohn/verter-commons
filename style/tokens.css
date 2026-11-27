@@ -1,0 +1,159 @@
+/* VERTER COMMONS C · tokens (knot and thread on birch-bark paper)
+   Written from the signed style sheet, inputs/sheet.html (the four decisions in its top comment, with the
+   material rule as revised on 26 Nov 2026: "Knot and thread"). Every component uses these variables;
+   no colour, size or timing is typed twice. */
+
+:root {
+  /* ---------- 04 Colour: six colours, one job each ---------- */
+  --paper: #EDE9DF;  /* Bark: the page, the calm, the face of a block at rest (ink on it 11.45:1) */
+  --ink:   #352A28;  /* Ink: words, outlines, threads, hatching, knots */
+  --teal:  #0E9999;  /* Commons teal: bands, main blocks, fills, the fall. Ink on it 3.99:1, so only words of 19px at 700 or 24px+ */
+  --mint:  #75CBBB;  /* Sun mint: hover, cards, what is chosen (ink on it 7.28:1) */
+  --verm:  #DC5430;  /* Vermilion: the sun, what is now, the pulled knot, the strike. Ink on it 3.54:1: big words only */
+  --tan:   #CEB377;  /* Tan: waiting, disabled, bare board (ink on it 6.83:1) */
+
+  /* ---------- 05 Type ---------- */
+  --f-display: 'Italiana', 'EB Garamond', serif;  /* 400 only: names, titles. Never below 24px */
+  --f-text: 'EB Garamond', Georgia, serif;         /* 500 reading, 600 labels and figures, 700 button words and headlines */
+  --w-read: 500;
+  --w-label: 600;
+  --w-press: 700;
+  --fs-caps: 11px;       /* spaced capitals, 600 */
+  --fs-small: 14px;      /* captions, never smaller for a sentence */
+  --fs-body: 16px;       /* body: what, by whom */
+  --fs-read: 17px;       /* plain explanations */
+  --fs-press: 21px;      /* button words, 700 (19px is the least on teal or vermilion) */
+  --fs-press-s: 19px;
+  --fs-head: 23px;       /* bold headlines inside a component (toast, dialog, error, empty) */
+  --fs-title: 30px;      /* Italiana, the panel names */
+  --fs-band: clamp(58px, 8.4vw, 124px);   /* Italiana on the teal bands */
+  --fs-hero: clamp(112px, 19.5vw, 352px);   /* VER / TER */
+  --ls-caps: .17em;
+
+  /* ---------- 07 Line and shape ---------- */
+  --w-hair: .5px;        /* filaments, screens */
+  --w-rule: 1px;         /* rules inside plates */
+  --w-thread: 2.4px;     /* the mycelium: structural threads */
+  --w-out: 3px;          /* the outline of every block and plate */
+  --r: 8px;              /* corners of blocks and plates */
+  --r-s: 6px;            /* small blocks: fields, boxes, small buttons */
+  --knot: 18px;          /* the knot at the end of a thread */
+  --knot-s: 15px;
+  --tail: 26px;          /* how far a block's thread reaches out past its edge */
+  --node: 9px;           /* a plain solid node (read-only things hang on these) */
+
+  /* the hatching: 45 degrees, ink, 1.6 on 4.6; shown only under what you can press */
+  --hatch-w: 1.6px;
+  --hatch-p: 4.6px;
+  --sx: 7px;             /* the hatching sits 7px down and right */
+  --sx-hover: 11px;      /* hover: the block lifts off its hatching */
+  --sink: 7px;           /* pressed: the block sinks onto it */
+
+  /* ---------- 08 Spacing: the clearings ---------- */
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-40: 40px; --s-64: 64px;
+  --tap: 44px;           /* the smallest thing a finger presses */
+
+  /* ---------- the drawn pieces, printed once as tiles ---------- */
+  /* a block's thread, ending at its knot (right end) */
+  --thr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23352A28' stroke-width='2'/%3E%3C/svg%3E");
+  --thr-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23EDE9DF' stroke-width='2'/%3E%3C/svg%3E");
+  /* disabled: not tied in yet (dotted) */
+  --thr-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23352A28' stroke-width='2' stroke-dasharray='2 3.2'/%3E%3C/svg%3E");
+  /* error: the thread snapped, vermilion at both ends */
+  --thr-snap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C4 4 8 4.6 11 5.6M27 6.4L44 6' fill='none' stroke='%23352A28' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.8' r='3.3' fill='%23DC5430'/%3E%3Ccircle cx='26' cy='6.4' r='3.3' fill='%23DC5430'/%3E%3C/svg%3E");
+  /* the knot's tick (checkbox on), ink */
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M6 14.5l5 5 11-12' fill='none' stroke='%23352A28' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tick-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 14.5l4.5 4.5 10-11' fill='none' stroke='%23EDE9DF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 14H21' stroke='%23352A28' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7.5' fill='%23DC5430' stroke='%23352A28' stroke-width='2.2'/%3E%3C/svg%3E");
+  /* the screen: fine ink lines, the only tone on the paper (06 Surface) */
+  --screen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 4.5H5' stroke='%23352A28' stroke-width='.6'/%3E%3C/svg%3E");
+  --screen-teal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 3.4H4' stroke='%230E9999' stroke-width='1.6'/%3E%3C/svg%3E");
+  /* the alert wallpaper: vermilion hatching (06 Surface) */
+  --alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 8L8 -1M-1 1L1 -1M6 8L8 6' stroke='%23DC5430' stroke-width='1.9'/%3E%3C/svg%3E");
+  /* the mycelium: a hanging thread with hairs, and the hairy knot it ends in (07) */
+  --myc-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='80' fill='none' stroke='%23352A28'%3E%3Cpath d='M20 0C18.6 26 21.4 52 20 80' stroke-width='2.4'/%3E%3Cpath d='M19.6 16q-6 3-9 10M20.4 38q7 1 11 7M19.5 61q-5 2-8 8M20.2 27q4-3 9-3' stroke-width='.5'/%3E%3C/svg%3E");
+  --myc-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20' fill='none' stroke='%23352A28'%3E%3Cpath d='M0 10C40 7 80 13 120 10S150 9 160 10' stroke-width='2.4'/%3E%3Cpath d='M34 9q4-6 3-9M70 11q5 5 12 6M104 10q3-5 9-8M140 10q-2 5 1 9' stroke-width='.5'/%3E%3C/svg%3E");
+  --myc-knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23352A28'%3E%3Ccircle cx='15' cy='15' r='4.2' fill='%23352A28' stroke='none'/%3E%3Cpath d='M15 15q-5-2-9-6M15 15q4-5 5-11M15 15q6 1 11-1M15 15q2 6 7 10M15 15q-4 4-10 6M15 15q-1 6 0 11M15 15q-6-1-12 1' stroke-width='.55'/%3E%3C/svg%3E");
+  /* the fall: paper channels cut through the teal (only on the fall) */
+  --fall-cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='180' fill='none' stroke='%23EDE9DF'%3E%3Cpath d='M8 0c-2 40 3 70 0 110s2 50 0 70' stroke-width='1.6'/%3E%3Cpath d='M19 0c2 30-2 60 1 90s-2 60 0 90' stroke-width='.8'/%3E%3Cpath d='M31 0c-3 50 3 80 0 120s2 40 0 60' stroke-width='2.4'/%3E%3Cpath d='M44 0c2 36-2 56 0 96s-1 54 0 84' stroke-width='1.1'/%3E%3Cpath d='M55 0c-2 44 2 74-1 104s3 50 1 76' stroke-width='1.8'/%3E%3Cpath d='M67 0c1 30-2 70 0 100s-2 54 0 80' stroke-width='.9'/%3E%3Cpath d='M25 20v30M50 120v26M13 140v22' stroke-width='.6'/%3E%3C/svg%3E");
+  /* the floor at the foot of a column: its thread runs into a ground line with two caps on it */
+  --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='88' fill='none' stroke='%23352A28'%3E%3Cpath d='M120 0V70' stroke-width='2.4'/%3E%3Cpath d='M10 76C60 71 110 80 160 74S215 72 232 75' stroke-width='2.4'/%3E%3Ccircle cx='120' cy='73' r='4.2' fill='%23352A28' stroke='none'/%3E%3Cpath d='M120 73q-6 4-12 10M120 73q5 5 9 12M120 73q-1 7 1 13' stroke-width='.55'/%3E%3Cpath d='M84 74V36' stroke-width='5' stroke='%23352A28'/%3E%3Cpath d='M84 74V36' stroke-width='2.4' stroke='%23EDE9DF'/%3E%3Cpath d='M64 38C64 14 104 14 104 38Q84 44 64 38Z' fill='%23DC5430' stroke-width='1.6'/%3E%3Cpath d='M160 75V52' stroke-width='4.4'/%3E%3Cpath d='M160 75V52' stroke-width='1.8' stroke='%23EDE9DF'/%3E%3Cpath d='M148 54C148 39 172 39 172 54Q160 58 148 54Z' fill='%23DC5430' stroke-width='1.4'/%3E%3C/svg%3E");
+  /* birch-bark grain: the sheet's own (feTurbulence .9, 'grainFine', at .45), printed once as a tile */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .165  0 0 0 0 .13  0 0 0 0 .094  0 0 0 -34 12.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.45'/%3E%3C/svg%3E");
+
+  /* ---------- 10 Motion: drawn on the sheet ---------- */
+  --t-enter: 320ms;  --ease-enter: cubic-bezier(.16, .7, .3, 1);   /* OUT: a thread grows in; the block lands on it */
+  --t-press: 90ms;   --ease-press: linear;                         /* LINEAR: the knot pulls tight; the block sinks 7px */
+  --t-load: 1200ms;  --ease-load: linear;                          /* LOOP: a thread grows knot to knot, red at its tip */
+  --t-leave: 240ms;  --ease-leave: cubic-bezier(.55, 0, .85, .35); /* IN: the thread draws back to its node */
+
+  /* ---------- 10 Motion: worked out from the sheet (not drawn there) ----------
+     Each one is built only from the four drawn motions and the material rule (knot, thread, hatching, block). */
+  --t-hover: 90ms;   --ease-hover: linear;
+    /* HOVER = the start of PRESS run the other way: the block turns mint and lifts off its hatching
+       (the hatching moves from 7 to 11px away), in one press time, linear. The sheet's own 'Hover' button. */
+  --t-type: 90ms;    --ease-type: linear;
+    /* TYPE = LOAD, one letter at a time: under a field a thread grows with the words, its tip vermilion,
+       one press time per letter. */
+  --t-drag: 0ms;
+    /* DRAG = no motion of its own: a thread held in the hand has no lag. The knot and the teal fill follow at once. */
+  --t-settle: 90ms;
+    /* SETTLE (letting go of a drag) = PRESS: the knot sinks onto its value in 90ms linear. */
+  --t-scroll: 0ms;
+    /* SCROLL = no easing: the list moves with the hand and stops where it stops. New lines arrive with ENTER. */
+  --t-break: 90ms;   --ease-break: linear;
+    /* BREAK = PRESS, broken: the thread snaps in one press time, vermilion at both ends, the hatching turns vermilion. */
+  --t-recover: 320ms;
+    /* RECOVER = ENTER: the thread grows back across the gap; while it is sent, LOAD's red tip walks the gap. */
+  --t-done: 320ms;   --ease-done: cubic-bezier(.16, .7, .3, 1);
+    /* DONE = the end of ENTER: the knot is pulled shut (fills) and the block lands, 320ms out. */
+  --t-pour: 560ms;   --ease-pour: cubic-bezier(.55, 0, .85, .35);
+    /* POUR = ENTER + LEAVE under the fall: a drop falls the fall in 320 + 240ms with LEAVE's ease-in, then the line arrives. */
+  --t-flow: 2400ms;
+    /* FLOW = two LOAD loops: the fall's paper channels move down one tile every 2 x 1200ms; stops off screen. */
+  --t-hold: 4200ms;  /* how long a toast stays before its thread has drawn back */
+  --stagger: 60ms;   /* bars and rows arriving one after another */
+}
+
+/* Reduced motion: nothing grows, walks or pours; every change is immediate. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-enter: 0ms; --t-press: 0ms; --t-leave: 0ms; --t-hover: 0ms; --t-type: 0ms;
+    --t-settle: 0ms; --t-break: 0ms; --t-recover: 0ms; --t-done: 0ms; --stagger: 0ms;
+  }
+}
+
+
+/* ---- the second theme: the floor at night (added by the design pack, Step 4) ----
+   The sheet already prints its ink boards (the Never board, the toast, each band's note) with bark words on ink.
+   At night the whole floor is that board: ink is the page; bark is every word, outline, thread and hatching line.
+   Same six colours, one job each. Teal, mint and tan are taken down a shade so bark words still read on them
+   (teal 4.8:1 for button words, mint 5.4:1, tan 5.5:1); vermilion is unchanged. Switch it on with
+   <html data-theme="night">, or on any one element to show it beside the day. */
+[data-theme="night"] {
+  --paper: #352A28;
+  --ink: #EDE9DF;
+  --teal: #0A7070;
+  --mint: #2F6E64;
+  --tan: #6B5A34;
+  --verm: #DC5430;
+  --thr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23EDE9DF' stroke-width='2'/%3E%3C/svg%3E");
+  --thr-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23352A28' stroke-width='2'/%3E%3C/svg%3E");
+  --thr-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C10 1 22 11 44 6' fill='none' stroke='%23EDE9DF' stroke-width='2' stroke-dasharray='2 3.2'/%3E%3C/svg%3E");
+  --thr-snap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='12'%3E%3Cpath d='M0 6.5C4 4 8 4.6 11 5.6M27 6.4L44 6' fill='none' stroke='%23EDE9DF' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.8' r='3.3' fill='%23DC5430'/%3E%3Ccircle cx='26' cy='6.4' r='3.3' fill='%23DC5430'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M6 14.5l5 5 11-12' fill='none' stroke='%23EDE9DF' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tick-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 14.5l4.5 4.5 10-11' fill='none' stroke='%23352A28' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7 14H21' stroke='%23EDE9DF' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7.5' fill='%23DC5430' stroke='%23EDE9DF' stroke-width='2.2'/%3E%3C/svg%3E");
+  --screen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 4.5H5' stroke='%23EDE9DF' stroke-width='.6'/%3E%3C/svg%3E");
+  --screen-teal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 3.4H4' stroke='%230A7070' stroke-width='1.6'/%3E%3C/svg%3E");
+  --alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 8L8 -1M-1 1L1 -1M6 8L8 6' stroke='%23DC5430' stroke-width='1.9'/%3E%3C/svg%3E");
+  --myc-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='80' fill='none' stroke='%23EDE9DF'%3E%3Cpath d='M20 0C18.6 26 21.4 52 20 80' stroke-width='2.4'/%3E%3Cpath d='M19.6 16q-6 3-9 10M20.4 38q7 1 11 7M19.5 61q-5 2-8 8M20.2 27q4-3 9-3' stroke-width='.5'/%3E%3C/svg%3E");
+  --myc-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20' fill='none' stroke='%23EDE9DF'%3E%3Cpath d='M0 10C40 7 80 13 120 10S150 9 160 10' stroke-width='2.4'/%3E%3Cpath d='M34 9q4-6 3-9M70 11q5 5 12 6M104 10q3-5 9-8M140 10q-2 5 1 9' stroke-width='.5'/%3E%3C/svg%3E");
+  --myc-knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23EDE9DF'%3E%3Ccircle cx='15' cy='15' r='4.2' fill='%23EDE9DF' stroke='none'/%3E%3Cpath d='M15 15q-5-2-9-6M15 15q4-5 5-11M15 15q6 1 11-1M15 15q2 6 7 10M15 15q-4 4-10 6M15 15q-1 6 0 11M15 15q-6-1-12 1' stroke-width='.55'/%3E%3C/svg%3E");
+  --fall-cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='180' fill='none' stroke='%23352A28'%3E%3Cpath d='M8 0c-2 40 3 70 0 110s2 50 0 70' stroke-width='1.6'/%3E%3Cpath d='M19 0c2 30-2 60 1 90s-2 60 0 90' stroke-width='.8'/%3E%3Cpath d='M31 0c-3 50 3 80 0 120s2 40 0 60' stroke-width='2.4'/%3E%3Cpath d='M44 0c2 36-2 56 0 96s-1 54 0 84' stroke-width='1.1'/%3E%3Cpath d='M55 0c-2 44 2 74-1 104s3 50 1 76' stroke-width='1.8'/%3E%3Cpath d='M67 0c1 30-2 70 0 100s-2 54 0 80' stroke-width='.9'/%3E%3Cpath d='M25 20v30M50 120v26M13 140v22' stroke-width='.6'/%3E%3C/svg%3E");
+  --floor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='88' fill='none' stroke='%23EDE9DF'%3E%3Cpath d='M120 0V70' stroke-width='2.4'/%3E%3Cpath d='M10 76C60 71 110 80 160 74S215 72 232 75' stroke-width='2.4'/%3E%3Ccircle cx='120' cy='73' r='4.2' fill='%23EDE9DF' stroke='none'/%3E%3Cpath d='M120 73q-6 4-12 10M120 73q5 5 9 12M120 73q-1 7 1 13' stroke-width='.55'/%3E%3Cpath d='M84 74V36' stroke-width='5' stroke='%23EDE9DF'/%3E%3Cpath d='M84 74V36' stroke-width='2.4' stroke='%23352A28'/%3E%3Cpath d='M64 38C64 14 104 14 104 38Q84 44 64 38Z' fill='%23DC5430' stroke-width='1.6'/%3E%3Cpath d='M160 75V52' stroke-width='4.4'/%3E%3Cpath d='M160 75V52' stroke-width='1.8' stroke='%23352A28'/%3E%3Cpath d='M148 54C148 39 172 39 172 54Q160 58 148 54Z' fill='%23DC5430' stroke-width='1.4'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .93  0 0 0 0 .91  0 0 0 0 .87  0 0 0 -34 12.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}

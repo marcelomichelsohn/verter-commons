@@ -4,6 +4,7 @@
 // All of it is test payments during the alpha.
 import { words, costs } from '../commons.js';
 import { html, say } from '../pages/html.js';
+import { button, drawer, linkButton } from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { parseMoney, formatMoney, formatDate } from '../pages/format.js';
@@ -53,19 +54,19 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
   // accepted the terms as they read now; the rest of this page is open to everyone.
   const usesPlatform = ctx.person && acceptedCurrentTerms(ctx.person, await termsVersion());
   const two = usesPlatform && ctx.person.is_provider === 1 ? await twoPercentFor(ctx.db, ctx.person) : null;
-  const amountForm = (kind, button, value = '') => html`<form method="post" action="/contribute">
+  const amountForm = (kind, words, value = '') => html`<form method="post" action="/contribute">
       <input type="hidden" name="kind" value="${kind}">
       <p>${field({ name: 'amount', label: t('amount_label'), value: values.kind === kind ? (values.amount ?? value) : value, inputmode: 'decimal' })}</p>
-      <p><button type="submit">${button}</button></p></form>`;
+      <div class="actions">${button(words)}</div></form>`;
   return page(ctx, {
     title: t('title'),
     status,
-    body: html`${notice ? html`<p role="note">${notice}</p>` : ''}
+    body: html`${notice ? html`<p class="notice" role="note">${notice}</p>` : ''}
       <p>${say(t, 'intro')}</p>
       <p>${say(t, 'contributed', { total: m(total) })}${mine > 0 ? html` ${say(t, 'contributed_yours', { amount: m(mine) })}` : ''} ${say(t, 'where')}</p>
-      <details><summary>${say(t, 'costs_title')}</summary>
+      ${drawer(say(t, 'costs_title'), html`
         <ul>${c.lines.map((l) => html`<li>${say(t, 'cost_line', { label: l.label, amount: m(l.amount) })}</li>`)}</ul>
-        <p>${say(t, 'costs_total', { total: m(c.total) })}</p></details>
+        <p>${say(t, 'costs_total', { total: m(c.total) })}</p>`, { level: 3 })}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
       ${ready ? html`<p><small>${say(t, 'alpha_note')}</small></p>
         <section id="once"><h2>${t('once_title')}</h2>${amountForm('once', t('once_button'))}</section>
@@ -73,13 +74,13 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
           ${monthly.map((s) => (s.stopped_at
     ? html`<p>${say(t, 'monthly_stopped', { amount: m(s.amount), date: formatDate(s.stopped_at, ctx.env) })}</p>`
     : html`<p>${say(t, 'monthly_yours', { amount: m(s.amount), date: formatDate(s.started_at, ctx.env) })}</p>
-            <form method="post" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}"><button type="submit">${t('monthly_stop')}</button></form>`))}
-          ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p>${say(t, 'monthly_sign_in')}</p>`}</section>` : html`<p>${say(t, 'not_set_up')}</p>`}
+            <form method="post" class="only-button" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}">${button(t('monthly_stop'), { look: 'bark', small: true })}</form>`))}
+          ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p>${say(t, 'monthly_sign_in')}</p><div class="actions">${linkButton('/sign-in', say(words('common'), 'nav_sign_in'), { look: 'bark', small: true })}</div>`}</section>` : html`<p>${say(t, 'not_set_up')}</p>`}
       ${two ? html`<section id="two-percent"><h2>${t('two_percent_title')}</h2>
         ${two.received > 0 ? html`<p>${say(t, 'two_percent_text', { total: m(two.received), suggested: m(two.suggested), given: m(two.given) })}</p>
-          ${ready && two.suggested > two.given ? html`<form method="post" action="/contribute">
+          ${ready && two.suggested > two.given ? html`<form method="post" class="only-button" action="/contribute">
             <input type="hidden" name="kind" value="two">
-            <button type="submit">${say(t, 'two_percent_button', { amount: m(two.suggested - two.given) })}</button></form>` : ''}` : html`<p>${say(t, 'two_percent_none')}</p>`}
+            ${button(say(t, 'two_percent_button', { amount: m(two.suggested - two.given) }))}</form>` : ''}` : html`<p>${say(t, 'two_percent_none')}</p>`}
       </section>` : ''}`,
   });
 }

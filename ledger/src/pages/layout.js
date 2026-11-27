@@ -1,59 +1,78 @@
-// The frame every page shares: the alpha warning's short line on top, the links, the
-// page's own content. The look is plain on purpose; it comes later from ../style/.
+// The frame every page shares: the alpha warning's short line on top, the bar with the
+// links, what running it costs, the page's own head and content. The look is the signed
+// pack in ../../../style/ (served by ./style.js); the parts come from ./parts.js.
 import { alphaWarning, words } from '../commons.js';
-import { html, say } from './html.js';
+import { html, say, raw } from './html.js';
 import { formatMoney } from './format.js';
+import { STYLESHEET_PATH, FONTS_HREF } from './style.js';
+import { linkButton } from './parts.js';
 
 const common = words('common');
+const KNOT = raw('<span class="kn" aria-hidden="true"></span>');
+// A title longer than this many letters would wrap in the band on a computer (site.css).
+const LONG_TITLE = 24;
 
-const CSS = `
-body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1rem; line-height: 1.5; }
-.alpha { background: #fff3c4; padding: .5rem .75rem; }
-nav a, nav form { margin-right: 1rem; display: inline; }
-.error { color: #a00000; }
-.made-up-label { font-size: .8em; border: 1px solid; padding: 0 .3em; }
-label small, p small { display: block; color: #555; }
-.muted { color: #555; font-size: .9em; }
-.unread-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: #c00000; margin-left: .3em; vertical-align: middle; }
-.unread-words { position: absolute; left: -9999px; }
-`;
-
-function nav(person, unread = 0) {
-  if (!person) {
-    return html`<a href="/">${say(common, 'nav_home')}</a>
-      <a href="/providers">${say(common, 'nav_providers')}</a>
-      <a href="/sign-up">${say(common, 'nav_sign_up')}</a>
-      <a href="/sign-in">${say(common, 'nav_sign_in')}</a>`;
-  }
-  return html`<a href="/">${say(common, 'nav_home')}</a>
-    <a href="/me">${say(common, 'nav_me')}</a>
-    ${person.is_provider === 1 || person.is_client === 1 ? html`<a href="/agreements">${say(common, 'nav_agreements')}</a>` : ''}
-    <a href="/marketplace">${say(common, 'nav_marketplace')}</a>
-    <a href="/messages">${say(common, 'nav_messages')}${unread > 0 ? html`<span class="unread-dot" title="${common('nav_unread', { count: unread })}"></span><span class="unread-words"> ${say(common, 'nav_unread', { count: unread })}</span>` : ''}</a>
-    <a href="/providers">${say(common, 'nav_providers')}</a>
-    ${person.is_provider === 1 ? html`<a href="/invite">${say(common, 'nav_invite')}</a>` : ''}
-    <form method="post" action="/sign-out"><button type="submit">${say(common, 'nav_sign_out')}</button></form>`;
+// A link on the bar: one of the pack's tabs. The page you are on is marked as current.
+function tab(ctx, href, words) {
+  const here = ctx.url?.pathname ?? '';
+  const current = href === '/' ? here === '/' : here === href || here.startsWith(`${href}/`);
+  return html`<a class="k tab" href="${href}"${current ? raw(' aria-current="page"') : ''}>${KNOT}${words}</a>`;
 }
 
-//   page(ctx, { title, body, status = 200, headers = {} }) -> Response
-export function page(ctx, { title, body, status = 200, headers = {} }) {
+function nav(ctx) {
+  const { person, unread = 0 } = ctx;
+  if (!person) {
+    return html`${tab(ctx, '/', say(common, 'nav_home'))}
+      ${tab(ctx, '/providers', say(common, 'nav_providers'))}
+      ${tab(ctx, '/sign-up', say(common, 'nav_sign_up'))}
+      ${tab(ctx, '/sign-in', say(common, 'nav_sign_in'))}`;
+  }
+  return html`${tab(ctx, '/', say(common, 'nav_home'))}
+    ${tab(ctx, '/me', say(common, 'nav_me'))}
+    ${person.is_provider === 1 || person.is_client === 1 ? tab(ctx, '/agreements', say(common, 'nav_agreements')) : ''}
+    ${tab(ctx, '/marketplace', say(common, 'nav_marketplace'))}
+    ${tab(ctx, '/messages', html`${say(common, 'nav_messages')}${unread > 0 ? html`<span class="unread-dot" title="${common('nav_unread', { count: unread })}"></span><span class="unread-words"> ${say(common, 'nav_unread', { count: unread })}</span>` : ''}`)}
+    ${tab(ctx, '/providers', say(common, 'nav_providers'))}
+    ${person.is_provider === 1 ? tab(ctx, '/invite', say(common, 'nav_invite')) : ''}
+    <form method="post" action="/sign-out"><button type="submit" class="k tab">${KNOT}${say(common, 'nav_sign_out')}</button></form>`;
+}
+
+// The <head> every page shares.
+const head = (title) => html`<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title === common('site_name') ? title : `${title} · ${common('site_name')}`}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS_HREF}">
+<link rel="stylesheet" href="${STYLESHEET_PATH}">`;
+
+//   page(ctx, { title, body, status = 200, headers = {}, wide = false, bare = false })
+//   wide  the content runs the full width (the homepage's network, a list of listings)
+//   bare  the page draws its own head instead of the teal band with the title (the homepage)
+export function page(ctx, {
+  title, body, status = 200, headers = {}, wide = false, bare = false,
+}) {
   const doc = html`<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title === common('site_name') ? title : `${title} · ${common('site_name')}`}</title>
-<style>${CSS}</style>
+${head(title)}
 </head>
 <body>
-<p class="alpha" role="note">${alphaWarning().short}</p>
-${ctx.commons ? html`<p class="commons-bar">${say(common, 'bar_costs', { cost: formatMoney(ctx.commons.cost, ctx.env), total: formatMoney(ctx.commons.contributed, ctx.env) })}
+<p class="vc-alpha" role="note">${alphaWarning().short}</p>
+<header class="vc-top">
+<a class="vc-brand" href="/">${say(common, 'site_name')}</a>
+<nav class="vc-nav" aria-label="${common('site_name')}">${nav(ctx)}</nav>
+</header>
+<div class="vc">
+${ctx.commons ? html`<p class="vc-costs commons-bar">${say(common, 'bar_costs', { cost: formatMoney(ctx.commons.cost, ctx.env), total: formatMoney(ctx.commons.contributed, ctx.env) })}
   <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
-<nav>${nav(ctx.person, ctx.unread)}</nav>
 <main>
-<h1>${title}</h1>
+${bare ? body : html`<header class="vc-head${String(title).length > LONG_TITLE ? ' long' : ''}"><div class="pk-band"><h1 class="pk-h1">${title}</h1></div></header>
+<div class="vc-body${wide ? ' wide' : ''}">
 ${body}
+</div>`}
 </main>
+</div>
 </body>
 </html>`;
   return new Response(String(doc), {
@@ -65,7 +84,7 @@ ${body}
 export const redirect = (to, headers = {}) => new Response(null, { status: 303, headers: { Location: to, ...headers } });
 
 export const notFound = (ctx) => page(ctx, {
-  title: common('not_found_title'), body: html`<p>${say(common, 'not_found_text')}</p>`, status: 404,
+  title: common('not_found_title'), body: html`<p>${say(common, 'not_found_text')}</p><div class="actions">${linkButton('/', say(common, 'nav_home'))}</div>`, status: 404,
 });
 
 export const errorPage = (ctx, status = 500) => page(ctx, {

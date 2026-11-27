@@ -70,7 +70,7 @@ describe('what is open on the page', () => {
     const html = await (await p.client.get(`/agreements/${id}`)).text();
     for (const key of ['in-force', 'rules', 'history']) {
       const part = section(html, key);
-      expect(part, key).toMatch(/^<section id="[a-z-]+">\s*<details><summary>/);
+      expect(part, key).toMatch(/^<section id="[a-z-]+">\s*<details><summary class="k acc-b">/);
       expect(part, key).not.toContain('<details open');
     }
     // Where it stands stays open.

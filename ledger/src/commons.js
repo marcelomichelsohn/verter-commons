@@ -18,10 +18,13 @@ import downloadPagesMd from '../../commons/pages/download.md';
 import marketplacePagesMd from '../../commons/pages/marketplace.md';
 import contributePagesMd from '../../commons/pages/contribute.md';
 import providersPagesMd from '../../commons/pages/providers.md';
+import homePagesMd from '../../commons/pages/home.md';
+import lookInsidePagesMd from '../../commons/pages/look-inside.md';
 import alphaWarningMd from '../../commons/alpha-warning.md';
 import costsMd from '../../commons/costs.md';
 import termsOfServiceMd from '../../commons/terms-of-service.md';
 import introMd from '../../commons/homepage/intro.md';
+import networkMd from '../../commons/homepage/network.md';
 import drawerAgreementMd from '../../commons/homepage/drawers/how-an-agreement-works.md';
 import drawerMarketplaceMd from '../../commons/homepage/drawers/the-marketplace.md';
 import drawerProvidersMd from '../../commons/homepage/drawers/the-providers.md';
@@ -298,6 +301,8 @@ export const PAGE_FILES = {
   'marketplace.md': marketplacePagesMd,
   'contribute.md': contributePagesMd,
   'providers.md': providersPagesMd,
+  'home.md': homePagesMd,
+  'look-inside.md': lookInsidePagesMd,
 };
 
 // The homepage drawers, in the order of their file names; a test compares this list
@@ -414,6 +419,7 @@ function parseDrawers() {
 export const alphaWarning = () => texts().alpha;
 export const termsOfService = () => termsOfServiceMd;
 export const homepageIntro = () => introMd;
+export const networkIntro = () => networkMd;
 export const drawers = () => texts().drawers;
 
 // ---------- what running it costs ----------
