@@ -11,15 +11,15 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_marketplace`: Marketplace
 - `nav_messages`: Messages
 - `nav_unread`: {count} unread
-- `nav_providers`: Providers
-- `nav_docs`: Docs
+- `nav_providers`: Hire help
+- `nav_docs`: Documentation
 - `bar_cost_label`: Running this ledger costs
 - `bar_cost_value`: {cost} a month
 - `bar_given_label`: Contributed by everyone so far
 - `bar_test_money`: (test money)
 - `bar_link`: See the costs and contribute
 - `nav_invite`: Invite someone
-- `nav_sign_out`: Sign out
+- `nav_settings`: Your settings, {name}
 - `not_found_title`: Page not found
 - `not_found_crumbs`: Where you are
 - `not_found_text`: There is no page at this address. Check the link, or start again from the homepage.

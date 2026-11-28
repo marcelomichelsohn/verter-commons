@@ -291,3 +291,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 @media (min-width:769px){.vc-nav{column-gap:8px}.vc-nav .tab{padding-left:8px;padding-right:10px}}
 .vc-crumbs a,.vc-crumbs [aria-current]{gap:.3em;flex-wrap:wrap}
 .vc-table td.n,.vc-table th.n{padding-right:18px}
+/* The corner (Marcelo, 28/11): Documentation and your circle sit at the top right, outside
+   the menu. On a wide screen the name, the menu and the corner share one row; narrower,
+   the name and the corner keep the first row and the menu takes the row under them. */
+.vc-corner{order:2;align-self:center;display:flex;align-items:center;gap:var(--s-12);margin-left:auto;padding-bottom:var(--s-8)}
+.vc-nav{order:3;width:100%;margin-left:0;justify-content:flex-end}
+@media (min-width:1180px){.vc-nav{order:2;width:auto;margin-left:auto}.vc-corner{order:3;margin-left:var(--s-8)}}
+@media (max-width:767px){.vc-nav{justify-content:flex-start}.vc-corner{gap:var(--s-8)}.vc-corner .k.b.sm{padding-left:10px;padding-right:12px}}
+.vc-me{display:inline-flex;border-radius:50%;color:var(--ink);text-decoration:none}
+.vc-me:focus-visible{outline:var(--w-out) solid var(--ink);outline-offset:4px}
+.vc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.vc-av.big{width:96px;height:96px;font-size:28px}
+/* Settings: the pack's settings block, one plate per job */
+.vc-set .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-24);margin-bottom:var(--s-24)}
+@media (max-width:760px){.vc-set .grid2{grid-template-columns:1fr}}
+.vc-set .grid2 > section{margin:0}
+.vc-set-pic{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-16)}
+.vc-set-pic .fld{width:100%;margin:0}
+.vc-set-pic input[type=file]{width:100%;min-width:0}
+.vc-set-now{margin:0;overflow-wrap:anywhere}
+.vc-set [data-plate=picture] form.only-button{margin-top:var(--s-16)}
+.vc-set-now .caps{margin-right:var(--s-4)}

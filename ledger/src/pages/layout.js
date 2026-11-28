@@ -6,6 +6,7 @@ import { html, say, raw } from './html.js';
 import { formatMoney } from './format.js';
 import { STYLESHEET_PATH, FONTS_HREF } from './style.js';
 import { linkButton } from './parts.js';
+import { avatar } from './avatar.js';
 import { assertMadeUpNotice } from '../guards/index.js';
 
 const common = words('common');
@@ -20,24 +21,32 @@ function tab(ctx, href, words) {
   return html`<a class="k tab" href="${href}"${current ? raw(' aria-current="page"') : ''}>${KNOT}${words}</a>`;
 }
 
+// The menu: the places of the site. Home is the name on the left; the documentation and
+// your settings sit in the corner on the right (Marcelo, 28/11: fewer things on the menu).
 function nav(ctx) {
   const { person, unread = 0 } = ctx;
   if (!person) {
-    return html`${tab(ctx, '/', say(common, 'nav_home'))}
-      ${tab(ctx, '/providers', say(common, 'nav_providers'))}
-      ${tab(ctx, '/docs', say(common, 'nav_docs'))}
-      ${tab(ctx, '/sign-up', say(common, 'nav_sign_up'))}
-      ${tab(ctx, '/sign-in', say(common, 'nav_sign_in'))}`;
+    return html`${tab(ctx, '/providers', say(common, 'nav_providers'))}
+      ${tab(ctx, '/sign-up', say(common, 'nav_sign_up'))}`;
   }
-  return html`${tab(ctx, '/', say(common, 'nav_home'))}
-    ${tab(ctx, '/me', say(common, 'nav_me'))}
+  return html`${tab(ctx, '/me', say(common, 'nav_me'))}
     ${person.is_provider === 1 || person.is_client === 1 ? tab(ctx, '/agreements', say(common, 'nav_agreements')) : ''}
     ${tab(ctx, '/marketplace', say(common, 'nav_marketplace'))}
     ${tab(ctx, '/messages', html`${say(common, 'nav_messages')}${unread > 0 ? html`<span class="unread-dot" title="${common('nav_unread', { count: unread })}"></span><span class="unread-words"> ${say(common, 'nav_unread', { count: unread })}</span>` : ''}`)}
-    ${tab(ctx, '/providers', say(common, 'nav_providers'))}
-    ${person.is_provider === 1 ? tab(ctx, '/invite', say(common, 'nav_invite')) : ''}
-    ${tab(ctx, '/docs', say(common, 'nav_docs'))}
-    <form method="post" action="/sign-out"><button type="submit" class="k tab">${KNOT}${say(common, 'nav_sign_out')}</button></form>`;
+    ${tab(ctx, '/providers', say(common, 'nav_providers'))}`;
+}
+
+// The corner, top right, outside the menu: the documentation, then your circle (your
+// picture or initials, opening your settings), or Sign in when nobody is signed in.
+function corner(ctx) {
+  const here = ctx.url?.pathname ?? '';
+  const docs = linkButton('/docs', say(common, 'nav_docs'), { look: 'bark', small: true });
+  if (!ctx.person) {
+    return html`${docs}${linkButton('/sign-in', say(common, 'nav_sign_in'), { small: true })}`;
+  }
+  const current = here === '/settings';
+  const label = common('nav_settings', { name: ctx.person.first_name });
+  return html`${docs}<a class="vc-me" href="/settings" aria-label="${label}" title="${label}"${current ? raw(' aria-current="page"') : ''}>${avatar(ctx.person, { now: current })}</a>`;
 }
 
 // The <head> every page shares.
@@ -67,6 +76,7 @@ ${head(title)}
 <header class="vc-top">
 <a class="vc-brand" href="/">${say(common, 'site_name')}</a>
 <nav class="vc-nav" aria-label="${common('site_name')}">${nav(ctx)}</nav>
+<div class="vc-corner">${corner(ctx)}</div>
 </header>
 <div class="vc">
 ${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(common, 'bar_cost_label')} <b>${say(common, 'bar_cost_value', { cost: formatMoney(ctx.commons.cost, ctx.env) })}</b></span>

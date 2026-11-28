@@ -225,8 +225,7 @@ async function me(ctx) {
     slip: { caps: roles.join(' · '), text: name(p) },
     body: html`<p class="vc-me-who"><span class="vc-me-phone">${say(t, 'me_hello', { name: name(p) })}${roles.length ? html` ${say(t, 'me_roles', { roles: roles.join(', ') })}` : ''} </span>${inviter ? say(t, 'me_let_in_by', { name: name(inviter) }) : say(t, 'me_signed_up_alone')}</p>
       <div class="vc-me-plates">${plates}</div>
-      ${invitations}
-      <form method="post" class="only-button" action="/sign-out">${button(words('common')('nav_sign_out'), { look: 'bark', small: true })}</form>`,
+      ${invitations}`,
   });
 }
 

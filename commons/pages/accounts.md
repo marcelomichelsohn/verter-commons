@@ -53,7 +53,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `me_caps_agreements`: Agreements
 - `me_in_force`: In force
 - `me_caps_copy`: Your copy of the agreements
-- `me_caps_entry`: Providers page
+- `me_caps_entry`: Hire help page
 - `me_entry_on`: On the page
 - `me_entry_off`: Not written yet
 - `me_two_percent_link`: See your 2%
@@ -95,3 +95,36 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `inv_col_kind`: Invited
 - `inv_col_sent`: Sent
 - `inv_col_status`: Status
+
+## Settings
+- `settings_title`: Settings
+- `settings_picture_caps`: Your picture
+- `settings_picture_label`: A picture of you
+- `settings_picture_help`: A JPEG, PNG or WebP file, up to {size} MB. Only you see it, in the circle at the top of each page.
+- `settings_picture_button`: Save the picture
+- `settings_picture_remove`: Remove the picture
+- `settings_picture_missing`: Choose a picture first.
+- `settings_picture_type`: The picture has to be a JPEG, PNG or WebP file.
+- `settings_picture_big`: The picture is bigger than {size} MB. Choose a smaller one.
+- `settings_done_picture`: Your picture is saved.
+- `settings_done_removed`: Your picture is removed.
+- `settings_email_caps`: Your email
+- `settings_email_now`: You sign in with
+- `settings_email_label`: New email
+- `settings_email_help`: We send a link to the new address. Open it within {minutes} minutes and your email changes.
+- `settings_email_button`: Send the link
+- `settings_email_same`: That is already the email you sign in with.
+- `settings_done_sent`: If no other account uses that address, a link is on its way to it. Your email changes when you open it.
+- `settings_sign_out_caps`: Sign out
+- `settings_sign_out_text`: Sign out of Verter Commons on this device.
+- `settings_sign_out_button`: Sign out
+- `email_change_subject`: Confirm your new email for Verter Commons
+- `email_change_body`: {name} asked to sign in to Verter Commons with this email. Open this link to confirm it: {link}
+- `email_change_limit`: It works for {minutes} minutes. If you didn't ask for this, you can ignore this email.
+- `email_change_refused_title`: This link doesn't work
+- `email_change_refused`: The link has expired, was already used, or part of it is missing. You can ask for a new one in your settings.
+- `email_change_taken`: Another account started using this email in the meantime, so your email didn't change.
+- `email_change_done_title`: Your email changed
+- `email_change_done`: You now sign in with {email}.
+- `email_change_to_me`: Go to your page
+- `email_change_to_sign_in`: Sign in

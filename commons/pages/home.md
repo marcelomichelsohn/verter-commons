@@ -17,7 +17,7 @@ The words around the network and its totals, the button to look inside, the bloc
 - `blocks_title`: Where to go next
 - `block_marketplace_title`: The marketplace
 - `block_marketplace_text`: Clients can pay providers with their own goods and services, and providers sell them here for money. Open to providers, their clients and anyone a provider invites.
-- `block_providers_title`: The providers
+- `block_providers_title`: Hire help
 - `block_providers_text`: Find someone to hire, or sign up and write your own entry.
 - `block_docs_title`: Docs
 - `block_docs_text`: How agreements and the marketplace work, and every rule of the commons.

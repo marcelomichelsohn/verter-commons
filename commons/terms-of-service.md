@@ -23,7 +23,7 @@ A ledger where providers record agreements with their clients, a marketplace whe
 - One limit: whoever maintains the system can also read the stored data directly, and you aren't shown that it happened.
 - The public homepage shows first names, connections and totals. It never shows a last name, an amount from a single agreement, or a specific good or service. When a total is made of only a few agreements, someone can still work out the amounts behind it.
 - What you put up for sale shows in the marketplace, to everyone there.
-- The providers page is public. It shows what each provider wrote in their own entry, and a provider appears there only once they have written it.
+- The Hire help page is public. It shows what each provider wrote in their own entry, and a provider appears there only once they have written it.
 - Don't put personal information about the people your own business serves (health notes, for example) into the ledger.
 
 ## The marketplace
