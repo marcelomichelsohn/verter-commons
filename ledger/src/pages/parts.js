@@ -52,7 +52,7 @@ export function empty(title, text, action = '') {
   </svg><div><h4>${title}</h4><p>${text}</p>${action}</div></div>`;
 }
 
-// ---------- the pack's parts beyond the controls (B5, the second pass, 27/11) ----------
+// ---------- the pack's parts beyond the controls ----------
 // Each is CSS only: the pack draws it from pack.css with no script (the site serves none).
 
 // Where you are, and the way back up (pack breadcrumb). The last step is where you are.

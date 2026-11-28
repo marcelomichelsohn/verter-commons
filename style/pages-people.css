@@ -1,4 +1,4 @@
-/* The people pages: placement only, on top of the pack's parts (B5, the second pass). */
+/* The people pages: placement only, on top of the pack's parts. */
 
 /* a plate's heading is the pack's caps label, not the page's display h2 */
 .vc-body .vc-group[data-p] > h2.caps{border-top:0;padding-top:0;font-size:var(--fs-caps);letter-spacing:var(--ls-caps)}

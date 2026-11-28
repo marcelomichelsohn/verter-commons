@@ -1,4 +1,4 @@
-// The homepage network and its totals (B5): first names, threads and sums only, checked by
+// The homepage network and its totals: first names, threads and sums only, checked by
 // must-never 2 before they are drawn; names carry no tag (the notice at the top says it).
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';

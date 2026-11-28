@@ -164,7 +164,7 @@ async function signOut(ctx) {
 const inAgreements = (p) => p.is_provider === 1 || p.is_client === 1;
 
 // The ledger's front door, vertercommons.org/ledger: signed out goes to sign in (the router
-// does that), signed in goes to your own page. B4 sends marketplace-only people to /market.
+// does that), signed in goes to your own page.
 const ledgerDoor = () => redirect('/me');
 
 async function me(ctx) {

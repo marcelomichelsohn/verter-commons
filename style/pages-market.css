@@ -1,4 +1,4 @@
-/* The market pages: placement only, on top of the pack's parts (B5, the second pass). */
+/* The market pages: placement only, on top of the pack's parts. */
 
 /* a market plate's heading stays the pack's small caps line (site.css draws a page's h2 large) */
 .vc-body .vc-group[data-m] > h2.caps{border-top:0;padding-top:0;font-size:var(--fs-caps);letter-spacing:var(--ls-caps)}

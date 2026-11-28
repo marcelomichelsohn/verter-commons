@@ -1,4 +1,4 @@
-// The version in force, read on an agreement's page (B5, Marcelo's check of 27 November):
+// The version in force, read on an agreement's page (Marcelo's check of 27 November):
 // what the client pays as figures in a plate, every term as a row of a table, never a
 // sentence carrying the numbers. And plain http always goes to https.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
