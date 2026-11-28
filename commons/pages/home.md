@@ -6,6 +6,8 @@ The words around the network and its totals, the button to look inside, the bloc
 - `network_label`: The network: {names}, joined by {count} connections.
 - `network_label_one`: The network: {names}, joined by one connection.
 - `network_and`: and
+- `network_key`: A filled circle is a provider, an empty circle is a client, and a small circle is someone a provider invited to the marketplace. Press a name to see who that person is connected to.
+- `network_press`: Show who {name} is connected to
 - `network_none_title`: Nobody is in the network yet.
 - `network_none_text`: When two people sign an agreement, or one buys from the other in the marketplace, both appear here, joined by a thread.
 - `totals_title`: What has moved between them

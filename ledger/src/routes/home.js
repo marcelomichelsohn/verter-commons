@@ -98,7 +98,8 @@ function networkSection(net, env) {
     const label = net.links.length === 1
       ? t('network_label_one', { names })
       : t('network_label', { names, count: net.links.length });
-    drawing = html`<figure class="vc-net">${networkSvg(net, { label })}</figure>`;
+    const press = (name) => t('network_press', { name });
+    drawing = html`<figure class="vc-net">${networkSvg(net, { label, press })}<figcaption>${say(t, 'network_key')}</figcaption></figure>`;
   }
   return html`<section class="vc-sec vc-land-net" id="network">${sectionHead(1, title)}${markdown(rest)}
     ${drawing}${totals(net, env)}</section>`;
@@ -135,6 +136,42 @@ const TIE_STEPS = raw(`<script>
 })();
 </script>`);
 
+// Pressing a name (or its knot) lights that person's threads, with the pack's "sel" and
+// "lit" classes; pressing it again, or anywhere else on the drawing, puts it back. The
+// drawing reads the same with no script: the script only adds the pressing.
+const LIGHT_THREADS = raw(`<script>
+(() => {
+  document.querySelectorAll('svg.myc').forEach((svg) => {
+    const knots = svg.querySelectorAll('.pn');
+    knots.forEach((n) => {
+      n.setAttribute('tabindex', '0');
+      n.setAttribute('role', 'button');
+      n.setAttribute('aria-pressed', 'false');
+      n.setAttribute('aria-label', n.dataset.press);
+    });
+    const choose = (i) => {
+      const again = i !== null && svg.dataset.pick === i;
+      svg.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
+      knots.forEach((n) => n.setAttribute('aria-pressed', 'false'));
+      if (i === null || again) { svg.classList.remove('sel'); delete svg.dataset.pick; return; }
+      svg.dataset.pick = i;
+      svg.classList.add('sel');
+      const n = svg.querySelector('.pn[data-i="' + i + '"]');
+      n.classList.add('lit');
+      n.setAttribute('aria-pressed', 'true');
+      svg.querySelectorAll('.th[data-a="' + i + '"], .th[data-b="' + i + '"]').forEach((th) => th.classList.add('lit'));
+    };
+    svg.addEventListener('click', (e) => { const n = e.target.closest('.pn'); choose(n ? n.dataset.i : null); });
+    svg.addEventListener('keydown', (e) => {
+      const n = e.target.closest('.pn');
+      if (!n || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      choose(n.dataset.i);
+    });
+  });
+})();
+</script>`);
+
 function nextSection() {
   const block = (href, titleKey, textKey) => html`<a class="pk-card" href="${href}"><span class="nm">${t(titleKey)}</span><span class="ds">${t(textKey)}</span></a>`;
   return html`<section class="vc-sec vc-land-next" id="next">${sectionHead(3, t('blocks_title'))}
@@ -165,7 +202,7 @@ async function homepage(ctx) {
         ${stepsSection()}
         ${nextSection()}
         ${ask(ctx)}
-      </div>${TIE_STEPS}`,
+      </div>${TIE_STEPS}${LIGHT_THREADS}`,
   });
 }
 

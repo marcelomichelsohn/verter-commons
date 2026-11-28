@@ -37,7 +37,7 @@ function walkOrder(pairList) {
 }
 
 // Everything the homepage shows about the network, as one object:
-//   { people: [{ first_name, made_up }], links: [[i, j]], totals: { ... } }
+//   { people: [{ first_name, made_up, role }], links: [[i, j]], totals: { ... } }
 // People are numbered by their place in the list, never by their id in the ledger.
 // Totals sit under `totals`, apart from the rest, so the check reads them as totals and
 // never as one agreement's amount (public-page.js says why).
@@ -66,16 +66,22 @@ export async function networkPayload(db, now = new Date()) {
   const people = [];
   if (personIds.length) {
     const { results } = await db.prepare(
-      `SELECT id, first_name, made_up FROM person WHERE id IN (${personIds.map(() => '?').join(',')}) ORDER BY id`,
+      `SELECT id, first_name, made_up, is_provider, is_client FROM person WHERE id IN (${personIds.map(() => '?').join(',')}) ORDER BY id`,
     ).bind(...personIds).all();
     const byId = new Map(results.map((p) => [p.id, p]));
-    personIds.forEach((id) => { const p = byId.get(id); people.push({ id: p.id, first_name: p.first_name, made_up: p.made_up }); });
+    personIds.forEach((id) => {
+      const p = byId.get(id);
+      // Each knot's shape says what the person is (Marcelo, 28/11): a provider, a client, or
+      // someone a provider invited to the marketplace.
+      const role = p.is_provider === 1 ? 'provider' : p.is_client === 1 ? 'client' : 'invited';
+      people.push({ id: p.id, first_name: p.first_name, made_up: p.made_up, role });
+    });
   }
   const place = new Map(people.map((p, i) => [p.id, i]));
   const links = [...pairs.values()].map(([a, b]) => [place.get(a), place.get(b)]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 
   const payload = {
-    people: people.map((p) => ({ first_name: p.first_name, made_up: p.made_up === 1 })),
+    people: people.map((p) => ({ first_name: p.first_name, made_up: p.made_up === 1, role: p.role })),
     totals: totals({ agreements, entries, sales, now }),
   };
   // The links are pairs of places in the people list: structure, not amounts, so they
@@ -125,12 +131,18 @@ function along(a, c, b, t) {
 
 // Drawn twice, wide and narrow, so the names keep their size on a phone; the page shows
 // the one that fits (site.css).
-//   networkSvg(payload, { label })  label: the drawing's name for a screen reader
-export function networkSvg(payload, { label }) {
-  return raw(`${drawing(payload, { label, W: 900, most: 7, cls: 'wide' })}${drawing(payload, { label, W: 360, most: 3, cls: 'narrow' })}`);
+//   networkSvg(payload, { label, press })  label: the drawing's name for a screen reader;
+//   press(name): what pressing a knot does, said to a screen reader
+export function networkSvg(payload, { label, press = () => '' }) {
+  return raw(`${drawing(payload, { label, press, W: 900, most: 7, cls: 'wide' })}${drawing(payload, { label, press, W: 360, most: 3, cls: 'narrow' })}`);
 }
 
-function drawing({ people, links }, { label, W, most, cls }) {
+// A provider's knot is filled with ink, a client's is open, and someone invited to the
+// marketplace has a small open knot. Every knot carries the ring the pack lights when the
+// person is chosen; the homepage's script chooses one when its name is pressed.
+const KNOT = { provider: { cls: 'f-ink', r: 7 }, client: { cls: 'f-paper', r: 7 }, invited: { cls: 'f-paper', r: 4.5 } };
+
+function drawing({ people, links }, { label, press, W, most, cls }) {
   const { knots, height } = placeKnots(people.length, W, most);
   const threads = [];
   let hairs = '';
@@ -139,7 +151,7 @@ function drawing({ people, links }, { label, W, most, cls }) {
     const b = knots[j];
     const bend = (k % 2 ? 1 : -1) * 0.18;
     const c = { x: (a.x + b.x) / 2 - (b.y - a.y) * bend, y: (a.y + b.y) / 2 + (b.x - a.x) * bend };
-    threads.push(`<path class="th" d="M${f(a.x)} ${f(a.y)}Q${f(c.x)} ${f(c.y)} ${f(b.x)} ${f(b.y)}"/>`);
+    threads.push(`<path class="th" data-a="${i}" data-b="${j}" d="M${f(a.x)} ${f(a.y)}Q${f(c.x)} ${f(c.y)} ${f(b.x)} ${f(b.y)}"/>`);
     // the rootlets: fine hairs off the thread, alternating sides, as the pack draws them
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     for (let d = 14, s = 0; d < len - 10; d += 17 + ((k * 7 + d) % 9), s += 1) {
@@ -152,11 +164,14 @@ function drawing({ people, links }, { label, W, most, cls }) {
   });
   const nodes = people.map((p, i) => {
     const { x, y } = knots[i];
-    return `<g class="pn"><circle class="kc f-paper s-ink" cx="${f(x)}" cy="${f(y)}" r="7" stroke-width="3"/>`
+    const k = KNOT[p.role] ?? KNOT.client;
+    return `<g class="pn" data-i="${i}" data-press="${String(html`${press(p.first_name)}`)}">`
+      + `<circle class="ringn" cx="${f(x)}" cy="${f(y)}" r="13"/>`
+      + `<circle class="kc ${k.cls} s-ink" cx="${f(x)}" cy="${f(y)}" r="${k.r}" stroke-width="3"/>`
       + `<text class="t-lab halo" x="${f(x)}" y="${f(y + 32)}" text-anchor="middle">${String(html`${p.first_name}`)}</text>`
       + '</g>';
   });
-  return (`<svg class="myc ${cls}" viewBox="0 0 ${W} ${f(height)}" role="img" aria-label="${String(html`${label}`)}">`
+  return (`<svg class="myc ${cls}" viewBox="0 0 ${W} ${f(height)}" role="group" aria-label="${String(html`${label}`)}">`
     + `<path class="s-ink f-no" d="M0 ${GROUND + 4}C${W * 0.25} ${GROUND - 4} ${W * 0.62} ${GROUND + 10} ${W} ${GROUND}" stroke-width="2.4"/>`
     + threads.join('')
     + `<path class="s-ink f-no" stroke-width=".5" d="${hairs}"/>`

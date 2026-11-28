@@ -65,10 +65,19 @@ describe('the homepage with agreements in the ledger', () => {
     for (const last of ['Ploffington', 'Grumblewick', 'Thrumbleton', 'Vandermoot']) expect(html).not.toContain(last);
   });
 
-  it('draws every person the same way, with no made-up tag', () => {
-    expect(html.match(/<g class="pn">/g)).toHaveLength(8); // four people, drawn wide and narrow
+  it('draws a made-up person and a real one the same way, by role only, with no made-up tag', () => {
+    expect(html.match(/<g class="pn" /g)).toHaveLength(8); // four people, drawn wide and narrow
+    // two providers (filled knots) and two clients (open knots), made up or not
+    expect(html.match(/class="kc f-ink s-ink"[^>]*r="7"/g)).toHaveLength(4);
+    expect(html.match(/class="kc f-paper s-ink"[^>]*r="7"/g)).toHaveLength(4);
     expect(html).not.toContain('MADE UP');
     expect(html).not.toContain('class="pn mu"');
+  });
+
+  it('says what the knots mean, and lets a name be pressed to light its threads', () => {
+    expect(html).toContain(escapeHtml(t('network_key')));
+    expect(html).toContain(`data-press="${escapeHtml(t('network_press', { name: 'Plimby' }))}"`);
+    expect(html).toMatch(/<path class="th" data-a="\d+" data-b="\d+"/);
   });
 
   it('names the drawing for a screen reader with the names and the connections', () => {

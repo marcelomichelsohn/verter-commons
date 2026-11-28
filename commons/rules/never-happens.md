@@ -1,7 +1,7 @@
 # What never happens
 
 1. No one other than the two people in an agreement can open it through the system without the system recording who did and when. Emailing the two people each time this happens is planned, not built yet. in force since: 2026-11-26
-2. The public homepage never shows a last name, an amount from a single agreement, or a specific good or service: only first names, connections and totals. in force since: 2026-11-23
+2. The public homepage never shows a last name, an amount from a single agreement, or a specific good or service: only first names, each person's role (provider, client or someone invited to the marketplace), connections and totals. in force since: 2026-11-28
 3. Marketplace money never passes through anyone in the middle; it goes straight to the seller. The only money through Marcelo: the voluntary contributions and the 5%, shown openly. in force since: 2026-11-23
 4. No agreement changes without both people signing; every new version shows what changed. in force since: 2026-11-23
 5. No real money moves during the alpha: Stripe in test mode, contributions and the 5% in test mode, warning on every page. in force since: 2026-11-26

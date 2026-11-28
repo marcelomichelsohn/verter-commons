@@ -1,5 +1,6 @@
 // Must-never 2: the public homepage never shows a last name, an amount from a single
-// agreement, or a specific good or service: only first names, connections and totals.
+// agreement, or a specific good or service: only first names, each person's role, connections
+// and totals.
 import { GuardError } from './guard-error.js';
 
 const RULE = 'must-never 2';
