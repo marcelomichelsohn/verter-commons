@@ -9,7 +9,7 @@ The page only the admin reaches: the list of every agreement in the ledger, and 
 - `list_none`: There are no agreements in this ledger yet.
 - `col_provider`: Provider
 - `col_client`: Client
-- `col_state`: State
+- `col_state`: Status
 - `col_signed`: Signed
 - `in_force_yes`: In force
 - `in_force_no`: Not in force

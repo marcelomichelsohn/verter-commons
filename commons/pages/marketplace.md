@@ -26,7 +26,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `col_what`: What
 - `col_for_sale`: For sale now
 - `col_listed`: Listed
-- `col_state`: State
+- `col_state`: Status
 - `col_step`: Next step
 - `tag_open`: Open
 - `tag_closed`: Closed on {date}

@@ -12,7 +12,9 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `list_open`: Open
 - `list_tag_sign`: Waiting for your signature
 - `list_payments_due`: {count} installments due
+- `list_payments_due_one`: 1 installment due
 - `list_reports_to_send`: {count} reports to send
+- `list_reports_to_send_one`: 1 report to send
 - `list_write_link`: Write an agreement
 - `state_waiting`: waiting for signatures
 - `state_waiting_outside`: signed outside the system, waiting to be confirmed here
@@ -24,13 +26,13 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 ## Write an agreement
 - `write_title`: Write an agreement
 - `write_intro`: You write the agreement, your client reads it, and both of you sign it.
-- `write_in_force_note`: Nothing in it is in force until you both have.
+- `write_in_force_note`: Nothing in it is in force until you both sign.
 - `write_steps_label`: How an agreement is made
-- `step_write`: Write it
+- `step_write`: You write it
 - `step_client_reads`: Your client reads it
-- `step_both_sign`: Both sign
-- `step_propose`: Propose
-- `step_other_reads`: The other reads it
+- `step_both_sign`: You both sign
+- `step_propose`: You propose
+- `step_other_reads`: The other side reads it
 - `write_only_providers`: Only a provider can write an agreement. You can become a provider from your page.
 - `write_no_clients`: None of your clients has joined yet. Invite your client first, and write the agreement once they join.
 - `write_invite_link`: Invite a client

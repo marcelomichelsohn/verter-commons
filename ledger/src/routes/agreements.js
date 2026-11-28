@@ -99,8 +99,8 @@ async function tagsFor(ctx, opened, versions) {
   }
   if (opened.inForce) {
     const { due, toSend } = await waitingOn(ctx, opened);
-    if (due > 0) tags.push(html`<span class="vc-tag" data-waits="payments">${say(t, 'list_payments_due', { count: due })}</span>`);
-    if (toSend > 0) tags.push(html`<span class="vc-tag" data-waits="reports">${say(t, 'list_reports_to_send', { count: toSend })}</span>`);
+    if (due > 0) tags.push(html`<span class="vc-tag" data-waits="payments">${say(t, due === 1 ? 'list_payments_due_one' : 'list_payments_due', { count: due })}</span>`);
+    if (toSend > 0) tags.push(html`<span class="vc-tag" data-waits="reports">${say(t, toSend === 1 ? 'list_reports_to_send_one' : 'list_reports_to_send', { count: toSend })}</span>`);
   }
   return tags;
 }

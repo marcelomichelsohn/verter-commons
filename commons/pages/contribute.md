@@ -8,8 +8,8 @@ The page behind the line at the top of every page: what running the ledger costs
 - `alpha_note`: During the alpha, contributions are test payments: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any expiry date in the future and any three-digit security code.
 - `costs_title`: What running it costs each month
 - `cost_col_what`: What
-- `cost_col_month`: A month
-- `cost_total_row`: In all
+- `cost_col_month`: Per month
+- `cost_total_row`: Total
 - `where`: Until a foundation exists to hold them, contributions go to Marcelo's Stripe account. They are shown here, in the open.
 - `once_title`: Contribute once
 - `monthly_title`: Contribute every month
@@ -17,7 +17,7 @@ The page behind the line at the top of every page: what running the ledger costs
 - `once_button`: Contribute once
 - `monthly_button`: Contribute every month
 - `monthly_sign_in`: To contribute every month, sign in first, so you can stop it from this page whenever you want.
-- `fig_since`: Since
+- `fig_since`: Contributing since
 - `fig_stopped_on`: Stopped on
 - `monthly_stop`: Stop it
 - `not_set_up`: Card payments aren't set up here yet, so nothing can be contributed for now.

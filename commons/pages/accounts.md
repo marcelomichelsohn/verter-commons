@@ -55,7 +55,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `me_agreements_link`: Your agreements
 - `me_caps_agreements`: Agreements
 - `me_in_force`: In force
-- `me_caps_copy`: Your own copy
+- `me_caps_copy`: Your copy of the agreements
 - `me_caps_entry`: Providers page
 - `me_entry_on`: On the page
 - `me_entry_off`: Not written yet

@@ -28,7 +28,7 @@ describe('your agreements', () => {
       const inside = await (await b.get(`/agreements/${id}`)).text();
       for (const page of ['payments', 'reports', 'listings']) expect(inside).toContain(`class="k tab" href="/agreements/${id}/${page}"`);
       expect(html).not.toContain('data-waits=');
-      expect(html).not.toContain(shown(t, 'list_payments_due', { count: 1 }));
+      expect(html).not.toContain(shown(t, 'list_payments_due_one', { count: 1 }));
       expect(html).not.toContain('to send');
     }
   });
@@ -40,9 +40,9 @@ describe('your agreements', () => {
     const installments = JSON.parse(v.money_installments);
     installments[0].due = day;
     await env.DB.prepare('UPDATE agreement_version SET money_installments = ? WHERE id = ?').bind(JSON.stringify(installments), v.id).run();
-    for (const b of [p.provider, p.client]) expect(await listOf(b)).toContain(shown(t, 'list_payments_due', { count: 1 }));
+    for (const b of [p.provider, p.client]) expect(await listOf(b)).toContain(shown(t, 'list_payments_due_one', { count: 1 }));
     await p.client.post(`/agreements/${id}/payments`, { kind: 'money installment', amount: '560.00', on_date: day });
-    expect(await listOf(p.client)).not.toContain(shown(t, 'list_payments_due', { count: 1 }));
+    expect(await listOf(p.client)).not.toContain(shown(t, 'list_payments_due_one', { count: 1 }));
   });
 
   it('tells only the person who sends the report how many finished months have none', async () => {
@@ -55,12 +55,12 @@ describe('your agreements', () => {
     for (let yy = 2026, mm = 8; `${yy}-${String(mm).padStart(2, '0')}` <= last; mm += 1) { if (mm > 12) { mm = 1; yy += 1; } count += 1; }
     expect(count).toBeGreaterThan(0);
     // The helper's agreement names the client as the one who reports.
-    expect(await listOf(p.client)).toContain(shown(t, 'list_reports_to_send', { count }));
+    expect(await listOf(p.client)).toContain(shown(t, count === 1 ? 'list_reports_to_send_one' : 'list_reports_to_send', { count }));
     expect(await listOf(p.provider)).not.toContain('to send');
     // Sending one month's report takes one off.
     const res = await p.client.post(`/agreements/${id}/reports`, { period: '2026-08', figure: '12,000.00' });
     expect(res.status).toBe(303);
-    if (count > 1) expect(await listOf(p.client)).toContain(shown(t, 'list_reports_to_send', { count: count - 1 }));
+    if (count > 1) expect(await listOf(p.client)).toContain(shown(t, count - 1 === 1 ? 'list_reports_to_send_one' : 'list_reports_to_send', { count: count - 1 }));
     else expect(await listOf(p.client)).not.toContain('to send');
   });
 

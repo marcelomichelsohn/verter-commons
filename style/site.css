@@ -289,3 +289,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 .vc-group .fld,.vc-group .picks{margin:0}
 .vc-broke{width:min(100%,640px);margin:0 0 var(--s-24)}
 .vc-broke .errbig{margin:0}
+/* Critique of the second pass (27/11): the signed-in menu wraps instead of being cut; a
+   breadcrumb keeps the space around a label; numbers in a table keep their room. */
+.vc-nav{flex-wrap:wrap;row-gap:var(--s-8);overflow:visible}
+@media (min-width:769px){.vc-nav{column-gap:8px}.vc-nav .tab{padding-left:8px;padding-right:10px}}
+.vc-crumbs a,.vc-crumbs [aria-current]{gap:.3em;flex-wrap:wrap}
+.vc-table td.n,.vc-table th.n{padding-right:18px}
