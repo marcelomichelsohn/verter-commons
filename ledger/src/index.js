@@ -43,10 +43,18 @@ function crossSitePage(ctx) {
   });
 }
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 async function handle(request, env) {
   assertTestMode(env);
   readCommons();
   const url = new URL(request.url);
+  // Plain http goes to https, so a form is never sent over a connection that isn't secure.
+  // The Mac's own copy (localhost, 127.0.0.1) stays on http.
+  if (url.protocol === 'http:' && !LOCAL_HOSTS.has(url.hostname)) {
+    url.protocol = 'https:';
+    return new Response(null, { status: 301, headers: { Location: url.toString() } });
+  }
   // The look: one stylesheet, the same for everyone, read before any record or session.
   if (request.method === 'GET' && url.pathname === STYLESHEET_PATH) {
     return new Response(STYLESHEET, {

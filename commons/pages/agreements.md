@@ -150,12 +150,16 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `percent_value`: {percent}%
 - `installment_value`: {amount} on {date}
 - `summary_title`: What the client pays
-- `summary_money`: {amount} in money.
-- `summary_goods`: {units} × {unit} at {price}: {worth} in goods or services.
-- `summary_share`: {total} in revenue share: {percent}% of what comes in above {baseline} a month, until that total is paid.
-- `summary_share_months`: Revenue share: {percent}% of what comes in above the baseline, for {months} months.
-- `summary_total`: In all: {all}.
-- `summary_total_added`: In all: {all}, which is the price of {price} plus {added} added for waiting.
+- `summary_fig_money`: In money
+- `summary_fig_goods`: In goods or services
+- `summary_fig_units`: Units × price of one
+- `summary_units_value`: {units} × {price}
+- `summary_fig_share`: In revenue share
+- `summary_fig_rate`: Share of revenue
+- `summary_rate_value`: {percent}% above {baseline} a month
+- `summary_rate_months`: {percent}% above {baseline} a month, for {months} months
+- `summary_fig_all`: Total
+- `summary_fig_added`: Of which added for waiting
 - `next_title`: What happens next
 - `next_provider_sign`: Read it once more, then sign it. Your client can sign once you have.
 - `next_client_wait_provider`: {provider} hasn't signed it yet. You can sign once they have.

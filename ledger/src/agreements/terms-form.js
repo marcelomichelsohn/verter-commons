@@ -523,7 +523,7 @@ export function showValue(f, value, env) {
     case 'date': return formatDate(value, env);
     case 'installments': {
       const list = typeof value === 'string' ? JSON.parse(value) : value;
-      return html`<ul>${list.map((i) => html`<li>${say(t, 'installment_value', {
+      return html`<ul class="vc-terms-list">${list.map((i) => html`<li>${say(t, 'installment_value', {
         amount: formatMoney(i.amount, env), date: formatDate(i.due, env),
       })}</li>`)}</ul>`;
     }
@@ -531,42 +531,48 @@ export function showValue(f, value, env) {
   }
 }
 
-// What the client pays, in one place, worked out from a version.
+// What the client pays, in one place, worked out from a version: a plate of figures,
+// each with the line that says where it comes from.
+const figRow = (key, label, value, cls = '') => html`<div class="vc-fig-row${cls ? ` ${cls}` : ''}" data-fig="${key}"><dt>${label}</dt><dd>${value}</dd></div>`;
+
+// What makes up each figure sits under it as a smaller row: the units and their price,
+// the share's percentage and baseline, what was added for waiting. No sentence carries a number.
 export function summaryOf(row, env) {
   const m = (c) => formatMoney(c, env);
   const { rest, total, goods } = amountsOf(row);
-  const lines = [];
-  if (row.money_part > 0) lines.push(say(t, 'summary_money', { amount: m(row.money_part) }));
+  const rows = [];
+  if (row.money_part > 0) rows.push(figRow('terms.money', t('summary_fig_money'), m(row.money_part)));
   if (row.goods_units != null) {
-    lines.push(say(t, 'summary_goods', {
-      units: row.goods_units, unit: row.goods_unit, price: m(row.goods_unit_price), worth: m(goods),
-    }));
+    rows.push(figRow('terms.goods', t('summary_fig_goods'), m(goods)));
+    rows.push(figRow('terms.units', t('summary_fig_units'), t('summary_units_value', { units: row.goods_units, price: m(row.goods_unit_price) }), 'sub'));
   }
   if (row.share_cap != null && row.share_percent != null) {
-    lines.push(say(t, 'summary_share', {
-      total: m(row.share_cap), percent: row.share_percent, baseline: m(row.baseline ?? 0),
-    }));
+    rows.push(figRow('terms.share', t('summary_fig_share'), m(row.share_cap)));
   }
-  if (row.share_months != null) lines.push(say(t, 'summary_share_months', { months: row.share_months, percent: row.share_percent }));
-  if (row.price != null) {
-    const all = (row.money_part ?? 0) + (total ?? 0);
-    lines.push(rest > 0 && total != null && total > rest
-      ? say(t, 'summary_total_added', { all: m(all), price: m(row.price), added: m(total - rest) })
-      : say(t, 'summary_total', { all: m(all) }));
+  if (row.share_percent != null && (row.share_cap != null || row.share_months != null)) {
+    const vars = { percent: row.share_percent, baseline: m(row.baseline ?? 0), months: row.share_months };
+    rows.push(figRow('terms.rate', t('summary_fig_rate'), t(row.share_months != null ? 'summary_rate_months' : 'summary_rate_value', vars), 'sub'));
   }
-  return html`<ul>${lines.map((l) => html`<li>${l}</li>`)}</ul>`;
+  // The total is the money part plus the total not paid in money; with none stored there is no sum to show.
+  if (row.price != null && total != null) {
+    rows.push(figRow('terms.all', t('summary_fig_all'), m((row.money_part ?? 0) + total), 'lead'));
+    if (rest > 0 && total > rest) rows.push(figRow('terms.added', t('summary_fig_added'), m(total - rest), 'sub'));
+  }
+  return html`<div class="vc-plates one"><div class="vc-plate" data-plate="terms"><span class="caps">${t('summary_title')}</span>
+    <dl>${rows}</dl></div></div>`;
 }
 
-// The terms of one version, field by field, under the file's headings. Lines an
-// agreement doesn't have (empty and not required) are left out.
+// The terms of one version, field by field, under the file's headings, each heading a
+// two-column table. Lines an agreement doesn't have (empty and not required) are left out.
 export function showTerms(row, env) {
-  return [html`<h3>${t('summary_title')}</h3>${summaryOf(row, env)}`, ...sections().map((s) => {
+  return [summaryOf(row, env), ...sections().map((s) => {
     const shown = s.fields.filter((f) => row[f.key] != null && row[f.key] !== '');
     if (shown.length === 0) return '';
-    return html`<h3>${s.title}</h3><dl>
-      ${shown.map((f) => html`<dt>${f.label}</dt><dd>${showValue(f, row[f.key], env)}</dd>`)}
-      ${s.fields[0].key === 'not_in_money_total' && row.added_percent != null ? html`<dt>${t('added_percent_label')}</dt><dd>${t('percent_value', { percent: row.added_percent })}</dd>` : ''}
-    </dl>`;
+    const line = (key, label, value) => html`<tr data-term="${key}"><th scope="row">${label}</th><td>${value}</td></tr>`;
+    return html`<h3>${s.title}</h3><div class="vc-scroll"><table class="tbl vc-table vc-terms"><tbody>
+      ${shown.map((f) => line(f.key, f.label, showValue(f, row[f.key], env)))}
+      ${s.fields[0].key === 'not_in_money_total' && row.added_percent != null ? line('added_percent', t('added_percent_label'), t('percent_value', { percent: row.added_percent })) : ''}
+    </tbody></table></div>`;
   })];
 }
 

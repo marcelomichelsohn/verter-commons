@@ -275,8 +275,7 @@ export async function agreementPage(ctx, opened, {
 
       <section id="in-force">
         ${inForce ? drawer(t('in_force_title'), html`<p>${writtenLine(inForce, people, env)}</p>
-          ${signaturesBlock(opened, inForce, env)}
-          ${showTerms(inForce, env)}
+          ${(([summary, ...terms]) => html`${summary}${signaturesBlock(opened, inForce, env)}${terms}`)(showTerms(inForce, env))}
           ${!waiting && !readOnly ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`)
           : html`<h2>${t('in_force_title')}</h2><p>${say(t, 'none_in_force')}</p>`}
       </section>

@@ -187,6 +187,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 .vc-fig-row dt{font-size:var(--fs-small)}
 .vc-fig-row dd{margin:0;font-weight:var(--w-label);font-size:var(--fs-read);white-space:nowrap}
 .vc-fig-row.lead{margin-top:4px;padding-top:6px;border-top:var(--w-rule) solid var(--ink)}
+.vc-fig-row.sub{margin-top:-2px;padding-left:12px}
+.vc-fig-row.sub dt,.vc-fig-row.sub dd{font-size:var(--fs-small);font-weight:500}
 .vc-fig-row.lead dt{font-weight:var(--w-label);font-size:var(--fs-body)}
 .vc-fig-row.lead dd{font-size:var(--fs-head)}
 .vc-progress{position:relative;display:block;height:12px;margin-top:6px;background:var(--tan);border:2px solid var(--ink);border-radius:var(--r-s);overflow:hidden}
@@ -237,3 +239,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 }
 /* the bar takes the page's own, quieter grain */
 .vc-top{background:transparent}
+/* The terms of a version: a label on the left, the value on the right, row by row;
+   on a phone the label sits above its value. Long values wrap. */
+.vc-terms{table-layout:fixed}
+.vc-body .vc-terms th[scope=row]{background:none;color:var(--ink);padding:11px 12px 11px 8px;font-size:var(--fs-small);font-weight:var(--w-label);letter-spacing:0;text-transform:none;line-height:1.25;white-space:normal;width:46%;vertical-align:top;border-bottom:1.25px solid var(--ink)}
+.vc-body .vc-terms td{padding-left:0;vertical-align:top;height:auto;white-space:normal;overflow-wrap:anywhere}
+.vc-terms td:first-child::before{content:none}
+.vc-body .vc-terms-list{padding-left:0;list-style:none;gap:4px}
+.vc-body .vc-terms-list li{font-size:inherit;line-height:1.25}
+@media (max-width:560px){
+  .vc-terms,.vc-terms tbody,.vc-terms tr{display:block;width:100%}
+  .vc-terms tr{border-bottom:1.25px solid var(--ink);padding:8px 0}
+  .vc-body .vc-terms th[scope=row],.vc-body .vc-terms td{display:block;width:auto;height:auto;border:0;padding:0 8px}
+  .vc-body .vc-terms td{padding-top:2px}
+}
