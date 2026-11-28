@@ -15,23 +15,20 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 
 ## Sign in
 - `sign_in_title`: Sign in
-- `sign_in_intro`: There is no password. You get a link by email, and it signs you in once.
+- `sign_in_intro`: There is no password. You get a link by email that signs you in.
 - `sign_in_button`: Send me a link
 - `check_title`: Check your email
-- `check_text`: If that email has an account here, a sign-in link is on its way. The link works once, and only for {minutes} minutes.
+- `check_text`: If that email has an account here, a sign-in link is on its way. It works for {minutes} minutes.
 - `check_alert`: Look in your inbox
 - `check_text_local`: The system is running on your own computer, so the link is shown in the window where it runs instead of being emailed.
 - `mail_not_set_up`: Email is not set up in this system yet, so no link can be sent. The admin has to set it up first.
 - `mail_failed`: The email could not be sent. Try again in a moment.
-- `link_title`: Sign in
-- `link_text`: Press the button to sign in. The link works once, and only for {minutes} minutes after it was sent.
-- `link_button`: Sign in
 - `link_refused_title`: This link doesn't work
-- `link_refused_text`: The link was already used, it has expired, or part of it is missing. You can ask for a new one.
+- `link_refused_text`: The link has expired, or part of it is missing. You can ask for a new one.
 - `link_ask_again`: Ask for a new link
 - `sign_in_email_subject`: Your sign-in link for Verter Commons
 - `sign_in_email_body`: Open this link to sign in: {link}
-- `sign_in_email_limit`: It works once, and only for {minutes} minutes. If you didn't ask for it, you can ignore this email.
+- `sign_in_email_limit`: It works for {minutes} minutes. If you didn't ask for it, you can ignore this email.
 
 ## Terms
 - `terms_title`: The alpha warning and the terms of service

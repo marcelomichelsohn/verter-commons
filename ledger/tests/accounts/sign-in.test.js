@@ -32,24 +32,29 @@ describe('signing up as a provider and signing in by a link', () => {
     expect(link).not.toContain(row.token_hash);
   });
 
-  it('the link signs in once, and not twice', async () => {
+  it('opening the link signs in at once, and the link keeps working for its minutes', async () => {
     const b = browser(env);
     await b.post('/sign-up', { first_name: 'Plimby', last_name: 'Ploffington', email: EMAIL });
     const link = log.linkFor(EMAIL);
 
-    // Opening the link only shows a button, so a mail program opening it uses nothing up.
-    expect((await b.get(pathOf(link))).status).toBe(200);
-    expect((await b.get(pathOf(link))).status).toBe(200);
-
-    const first = await b.post('/sign-in/link', { token: tokenOf(link) });
+    // Opening the link signs in and goes on: to the terms first, here, since they aren't accepted.
+    const first = await b.get(pathOf(link));
     expect(first.status).toBe(303);
     expect(first.headers.get('Location')).toBe('/terms');
     expect(first.headers.get('Set-Cookie')).toMatch(/^session=[^;]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+$/);
 
+    // An email program that opened it first doesn't use it up: the person's own click still works.
     const again = browser(env);
-    expect((await again.post('/sign-in/link', { token: tokenOf(link) })).status).toBe(400);
-    expect(again.cookie).toBeNull();
-    expect((await again.get(pathOf(link))).status).toBe(400);
+    expect((await again.get(pathOf(link))).status).toBe(303);
+    expect(again.cookie).not.toBeNull();
+    expect((await browser(env).post('/sign-in/link', { token: tokenOf(link) })).status).toBe(303);
+  });
+
+  it('a link with part of it missing is refused', async () => {
+    const b = browser(env);
+    expect((await b.get('/sign-in/link?token=madeup')).status).toBe(400);
+    expect((await b.get('/sign-in/link')).status).toBe(400);
+    expect(b.cookie).toBeNull();
   });
 
   it('an expired link is refused', async () => {

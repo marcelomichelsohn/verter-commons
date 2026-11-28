@@ -13,7 +13,7 @@ import {
 } from '../accounts/people.js';
 import { startSession, endSession } from '../accounts/sessions.js';
 import {
-  SIGN_IN_MINUTES, howLinksGo, deliverLink, issueSignInLink, signInLinkIsValid, useSignInLink, tooManyRecentLinks,
+  SIGN_IN_MINUTES, howLinksGo, deliverLink, issueSignInLink, signInLinkEmail, tooManyRecentLinks,
 } from '../accounts/links.js';
 import { MailError } from '../mail.js';
 import { downloadButton, downloadNote } from '../pages/download-link.js';
@@ -134,16 +134,6 @@ function linkRefused(ctx) {
   });
 }
 
-// Opening the link shows a button; pressing it uses the link (see signInLinkIsValid).
-async function linkLanding(ctx) {
-  const token = ctx.url.searchParams.get('token') || '';
-  if (!(await signInLinkIsValid(ctx.db, token))) return linkRefused(ctx);
-  return page(ctx, {
-    title: t('link_title'),
-    body: signBlock(say(t, 'link_text', { minutes: SIGN_IN_MINUTES }), form({ action: '/sign-in/link', button: t('link_button'), fields: [hidden('token', token)] })),
-  });
-}
-
 // After signing in, a person who has not accepted the current terms lands on /terms.
 export async function signInAs(ctx, person) {
   const signedIn = await applyAdminFlag(ctx.db, ctx.env, person);
@@ -152,9 +142,13 @@ export async function signInAs(ctx, person) {
   return redirect(accepted ? '/me' : '/terms', { 'Set-Cookie': cookie });
 }
 
+// Opening the link signs you in and takes you to your page (or to the terms first). The
+// form post does the same, for a link pasted into the sign-in page by hand.
 async function useLink(ctx) {
-  const { token } = await readForm(ctx.request);
-  const email = await useSignInLink(ctx.db, token);
+  const token = ctx.request.method === 'POST'
+    ? (await readForm(ctx.request)).token
+    : ctx.url.searchParams.get('token') || '';
+  const email = await signInLinkEmail(ctx.db, token);
   const person = email && await findByEmail(ctx.db, email);
   if (!person) return linkRefused(ctx);
   return signInAs(ctx, person);
@@ -248,7 +242,7 @@ export const routes = [
   { method: 'GET', path: '/sign-in', handler: (ctx) => signInPage(ctx) },
   { method: 'POST', path: '/sign-in', handler: signIn },
   { method: 'GET', path: '/sign-in/check-your-email', handler: checkYourEmail },
-  { method: 'GET', path: '/sign-in/link', handler: linkLanding },
+  { method: 'GET', path: '/sign-in/link', handler: useLink },
   { method: 'POST', path: '/sign-in/link', handler: useLink },
   { method: 'POST', path: '/sign-out', handler: signOut },
   { method: 'GET', path: '/ledger', handler: ledgerDoor, signedIn: true },

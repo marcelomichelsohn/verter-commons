@@ -51,19 +51,12 @@ const lookup = async (db, token) => db.prepare(
   'SELECT email FROM sign_in_token WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
 ).bind(await sha256Hex(token), nowIso()).first();
 
-// True when the link can still be used. Opening the link only shows a button: some
-// email programs open links on their own, and that must not use the link up.
-export const signInLinkIsValid = async (db, token) => Boolean(token && await lookup(db, token));
-
-// Uses the link up and returns its email, or null when it is used, expired or unknown.
-// One UPDATE does the check and the marking, so the same link can't sign in twice.
-export async function useSignInLink(db, token) {
+// Returns the link's email while it works (for its minutes after it was sent), or null when
+// it has expired or is unknown. Opening the link signs you in and doesn't use it up: some
+// email programs open links on their own to check them, and that must not spend the link
+// before the person clicks it (Marcelo, 28/11: the link goes straight to your page).
+export const signInLinkEmail = async (db, token) => {
   if (!token) return null;
-  const now = nowIso();
-  const row = await db.prepare(
-    `UPDATE sign_in_token SET used_at = ?1
-      WHERE token_hash = ?2 AND used_at IS NULL AND expires_at > ?1
-      RETURNING email`,
-  ).bind(now, await sha256Hex(token)).first();
+  const row = await lookup(db, token);
   return row ? row.email : null;
-}
+};
