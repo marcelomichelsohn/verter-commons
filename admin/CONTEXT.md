@@ -19,3 +19,8 @@ Each task folder has one CONTEXT.md: what to load, what not to load, the steps, 
 ## Do NOT
 - Read an agreement's details (its versions, entries, reports) outside the system's admin page: the two people would never know you read it.
 - Settle a dispute between two people: the system never steps in (commons/rules/never-happens.md).
+
+## Known limit: the homepage shows an error page
+The homepage won't load if any word on it matches a last name stored in the ledger. It refuses on purpose: it can't tell whether that word is someone's last name going public (commons/rules/never-happens.md, rule 2). It happens when one person's last name is the same as another person's first name, for example a first name "Marcelo" and someone else's last name "Marcelo". The other pages keep working.
+
+What to do: find the two people. If one of them typed a name in the wrong field, ask them to fix it, or fix that record yourself after telling them. If both names are right, the homepage stays down until the check is changed in the code: that is the limit, and the change is not built. First seen on 27 November 2026, with two of the admin's own test accounts.
