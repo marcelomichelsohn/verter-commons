@@ -295,12 +295,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
    the menu. On a wide screen the name, the menu and the corner share one row; narrower,
    the name and the corner keep the first row and the menu takes the row under them. */
 .vc-corner{order:2;align-self:center;display:flex;align-items:center;gap:var(--s-12);margin-left:auto;padding-bottom:var(--s-8)}
-.vc-nav{order:3;width:100%;margin-left:0;justify-content:flex-end}
-@media (min-width:1180px){.vc-nav{order:2;width:auto;margin-left:auto}.vc-corner{order:3;margin-left:var(--s-8)}}
-@media (max-width:767px){.vc-nav{justify-content:flex-start}.vc-corner{gap:var(--s-8)}.vc-corner .k.b.sm{padding-left:10px;padding-right:12px}}
+.vc-nav{order:3;width:100%;margin-left:0;justify-content:flex-start}
+@media (min-width:1180px){.vc-nav{order:2;width:auto;margin-left:var(--s-8)}.vc-corner{order:3}}
+@media (max-width:767px){.vc-corner{gap:var(--s-8)}.vc-corner .k.b.sm{padding-left:10px;padding-right:12px}}
 .vc-me{display:inline-flex;border-radius:50%;color:var(--ink);text-decoration:none}
 .vc-me:focus-visible{outline:var(--w-out) solid var(--ink);outline-offset:4px}
-.vc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* the picture fills the circle, cropped to it, inside its ink ring, whatever its shape */
+.av.vc-av img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border:0;border-radius:50%}
 .vc-av.big{width:96px;height:96px;font-size:28px}
 /* Settings: the pack's settings block, one plate per job */
 .vc-set .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-24);margin-bottom:var(--s-24)}
