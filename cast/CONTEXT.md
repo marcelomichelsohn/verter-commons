@@ -1,25 +1,27 @@
 # cast/: the made-up people and agreements
 
 ## What this is
-The people and agreements invented to show how the commons works. Nobody here exists. They are typed into the live system by hand, to show it working. After they are erased from the live system, the homepage draws the network from these files.
+The people and agreements invented to show how the commons works. Nobody here exists, except Marcelo, the commons' admin, who appears as one of the providers. A script loads most of them into the live system, and a few are typed in by hand. Their dates are made up too: the agreements are signed in July 2026, so three months of reports and payments can be shown. After they are erased from the live system, the homepage draws the network from these files.
 
 ## Files
 | File | Holds |
 |---|---|
-| people/<first-name>.md ⏳ | one made-up person; the first line says MADE UP |
-| agreements/<nn>-<provider>-<client>.md ⏳ | one made-up agreement, field by field as in ../commons/rules/each-agreement-decides.md; the first line says MADE UP |
-| tools/generate.py ⏳ | writes the people and agreement files from a seed |
+| list.md | the whole cast on one page: who works for whom, the listings, the sales |
+| people/<first-name>.md | one made-up person; the first line says MADE UP |
+| agreements/<nn>-<provider>-<client>.md | one made-up agreement, field by field as in ../commons/rules/each-agreement-decides.md, and what happened in it; the first line says MADE UP |
+| cast.json | everything above as data, for the script that loads it |
+| tools/generate.py | writes all of the above from a seed |
 | tools/check.py ⏳ | compares the totals on the live homepage with these files |
 
 > ⏳ = not written yet: it is created when the work first needs it.
 
 ## Changing the cast
-- **Working inputs:** the seed in tools/generate.py.
+- **Working inputs:** the seed in tools/generate.py. Change it there and run it again; never edit the files it writes.
 - **Reference:** ../commons/rules/ (an agreement in the cast follows every rule a real one follows).
 - **Do NOT load:** ../ledger/src/.
-- **The one check:** the admin approves the cast list before anyone types it in.
+- **The one check:** the admin approves list.md before the cast goes into the live system.
 
 ## Never
 - A real person's name or business.
 - An amount taken from a real agreement.
-- A page that shows a made-up person without the line at the top saying that names are made up unless stated differently.
+- A page of the site that shows a made-up person without the line at the top saying that names are made up unless stated differently.

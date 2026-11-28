@@ -1,0 +1,6466 @@
+{
+ "about": "Made up. Written by cast/tools/generate.py; the loader reads this file.",
+ "anchor": "2026-11-28",
+ "email": "each made-up person's email is the admin's address with +cast-<key> before the @",
+ "people": [
+  {
+   "key": "marcelo",
+   "first_name": "Marcelo",
+   "last_name": null,
+   "roles": [
+    "provider"
+   ],
+   "about": "Builds systems for people who work on their own and for small businesses",
+   "let_in_by": null,
+   "real": true
+  },
+  {
+   "key": "beatriz",
+   "first_name": "Beatriz",
+   "last_name": "Xavier",
+   "roles": [
+    "provider"
+   ],
+   "about": "Bookkeeper for small businesses",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "rafael",
+   "first_name": "Rafael",
+   "last_name": "Macedo",
+   "roles": [
+    "provider",
+    "client"
+   ],
+   "about": "Web designer",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "juliana",
+   "first_name": "Juliana",
+   "last_name": "Freitas",
+   "roles": [
+    "provider"
+   ],
+   "about": "Brand and packaging designer",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "thiago",
+   "first_name": "Thiago",
+   "last_name": "Xavier",
+   "roles": [
+    "provider",
+    "client"
+   ],
+   "about": "Photographer for small brands",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "camila",
+   "first_name": "Camila",
+   "last_name": "Queiroz",
+   "roles": [
+    "provider",
+    "client"
+   ],
+   "about": "Nutritionist who plans menus for restaurants and cafés",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "lucas",
+   "first_name": "Lucas",
+   "last_name": "Xavier",
+   "roles": [
+    "provider"
+   ],
+   "about": "Lawyer who writes contracts for small businesses",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "fernanda",
+   "first_name": "Fernanda",
+   "last_name": "Almeida",
+   "roles": [
+    "provider"
+   ],
+   "about": "Social media manager",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "andre",
+   "first_name": "André",
+   "last_name": "Rocha",
+   "roles": [
+    "provider"
+   ],
+   "about": "Sales coach",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "renata",
+   "first_name": "Renata",
+   "last_name": "Gomes",
+   "roles": [
+    "provider"
+   ],
+   "about": "Architect for small shops",
+   "let_in_by": null,
+   "real": false
+  },
+  {
+   "key": "gilberto",
+   "first_name": "Gilberto",
+   "last_name": "Queiroz",
+   "roles": [
+    "client"
+   ],
+   "about": "Family restaurant",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "daniela",
+   "first_name": "Daniela",
+   "last_name": "Teixeira",
+   "roles": [
+    "client"
+   ],
+   "about": "Driving school",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "roberta",
+   "first_name": "Roberta",
+   "last_name": "Lacerda",
+   "roles": [
+    "client"
+   ],
+   "about": "Pet shop",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "wesley",
+   "first_name": "Wesley",
+   "last_name": "Queiroz",
+   "roles": [
+    "client"
+   ],
+   "about": "Print shop",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "paulo",
+   "first_name": "Paulo",
+   "last_name": "Moreira",
+   "roles": [
+    "client"
+   ],
+   "about": "Bike repair shop",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "raul",
+   "first_name": "Raul",
+   "last_name": "Duarte",
+   "roles": [
+    "client"
+   ],
+   "about": "Physiotherapist",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "alice",
+   "first_name": "Alice",
+   "last_name": "Macedo",
+   "roles": [
+    "client"
+   ],
+   "about": "Psychologist",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "jorge",
+   "first_name": "Jorge",
+   "last_name": "Coelho",
+   "roles": [
+    "client"
+   ],
+   "about": "House painter",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "vitor",
+   "first_name": "Vítor",
+   "last_name": "Barros",
+   "roles": [
+    "client"
+   ],
+   "about": "Bike courier",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "sonia",
+   "first_name": "Sônia",
+   "last_name": "Freitas",
+   "roles": [
+    "client"
+   ],
+   "about": "Seamstress",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "isabel",
+   "first_name": "Isabel",
+   "last_name": "Lacerda",
+   "roles": [
+    "client"
+   ],
+   "about": "Acupuncturist",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "mateus",
+   "first_name": "Mateus",
+   "last_name": "Peixoto",
+   "roles": [
+    "client"
+   ],
+   "about": "Surf school",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "nina",
+   "first_name": "Nina",
+   "last_name": "Rezende",
+   "roles": [
+    "client"
+   ],
+   "about": "Language teacher",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "ulisses",
+   "first_name": "Ulisses",
+   "last_name": "Esteves",
+   "roles": [
+    "client"
+   ],
+   "about": "Small theater company",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "wagner",
+   "first_name": "Wagner",
+   "last_name": "Esteves",
+   "roles": [
+    "client"
+   ],
+   "about": "Dog groomer",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "lia",
+   "first_name": "Lia",
+   "last_name": "Lacerda",
+   "roles": [
+    "client"
+   ],
+   "about": "Ceramics studio",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "mirela",
+   "first_name": "Mirela",
+   "last_name": "Pacheco",
+   "roles": [
+    "client"
+   ],
+   "about": "Jewelry maker",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "vera",
+   "first_name": "Vera",
+   "last_name": "Freitas",
+   "roles": [
+    "client"
+   ],
+   "about": "Leather goods maker",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "clara",
+   "first_name": "Clara",
+   "last_name": "Queiroz",
+   "roles": [
+    "client"
+   ],
+   "about": "Natural cosmetics maker",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "renan",
+   "first_name": "Renan",
+   "last_name": "Rezende",
+   "roles": [
+    "client"
+   ],
+   "about": "Coffee roaster",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "tania",
+   "first_name": "Tânia",
+   "last_name": "Xavier",
+   "roles": [
+    "client"
+   ],
+   "about": "Sweets maker",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "heloisa",
+   "first_name": "Heloísa",
+   "last_name": "Macedo",
+   "roles": [
+    "client"
+   ],
+   "about": "Small guesthouse",
+   "let_in_by": "thiago",
+   "real": false
+  },
+  {
+   "key": "caio",
+   "first_name": "Caio",
+   "last_name": "Coelho",
+   "roles": [
+    "client"
+   ],
+   "about": "Craft brewery",
+   "let_in_by": "thiago",
+   "real": false
+  },
+  {
+   "key": "larissa",
+   "first_name": "Larissa",
+   "last_name": "Esteves",
+   "roles": [
+    "client"
+   ],
+   "about": "Cake shop",
+   "let_in_by": "thiago",
+   "real": false
+  },
+  {
+   "key": "joana",
+   "first_name": "Joana",
+   "last_name": "Lacerda",
+   "roles": [
+    "client"
+   ],
+   "about": "Corner café",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "igor",
+   "first_name": "Igor",
+   "last_name": "Brandão",
+   "roles": [
+    "client"
+   ],
+   "about": "Pizza delivery",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "zeca",
+   "first_name": "Zeca",
+   "last_name": "Almeida",
+   "roles": [
+    "client"
+   ],
+   "about": "Neighborhood bar",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "rosa",
+   "first_name": "Rosa",
+   "last_name": "Nogueira",
+   "roles": [
+    "client"
+   ],
+   "about": "Event caterer",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "teresa",
+   "first_name": "Teresa",
+   "last_name": "Vasconcelos",
+   "roles": [
+    "client"
+   ],
+   "about": "Savory snacks maker",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "hugo",
+   "first_name": "Hugo",
+   "last_name": "Queiroz",
+   "roles": [
+    "client"
+   ],
+   "about": "Carpenter",
+   "let_in_by": "lucas",
+   "real": false
+  },
+  {
+   "key": "bruno",
+   "first_name": "Bruno",
+   "last_name": "Teixeira",
+   "roles": [
+    "client"
+   ],
+   "about": "Yoga teacher",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "elisa",
+   "first_name": "Elisa",
+   "last_name": "Pacheco",
+   "roles": [
+    "client"
+   ],
+   "about": "Home bakery",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "otavio",
+   "first_name": "Otávio",
+   "last_name": "Moreira",
+   "roles": [
+    "client"
+   ],
+   "about": "Organic produce stand",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "olga",
+   "first_name": "Olga",
+   "last_name": "Siqueira",
+   "roles": [
+    "client"
+   ],
+   "about": "Plant nursery",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "sergio",
+   "first_name": "Sérgio",
+   "last_name": "Barros",
+   "roles": [
+    "client"
+   ],
+   "about": "Music teacher",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "yara",
+   "first_name": "Yara",
+   "last_name": "Nogueira",
+   "roles": [
+    "client"
+   ],
+   "about": "Doula",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "fabio",
+   "first_name": "Fábio",
+   "last_name": "Barros",
+   "roles": [
+    "client"
+   ],
+   "about": "Personal trainer",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "henrique",
+   "first_name": "Henrique",
+   "last_name": "Pacheco",
+   "roles": [
+    "client"
+   ],
+   "about": "Urban farm",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "valeria",
+   "first_name": "Valéria",
+   "last_name": "Macedo",
+   "roles": [
+    "client"
+   ],
+   "about": "Dance school",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "nelson",
+   "first_name": "Nelson",
+   "last_name": "Coelho",
+   "roles": [
+    "client"
+   ],
+   "about": "Mechanic",
+   "let_in_by": "andre",
+   "real": false
+  },
+  {
+   "key": "diego",
+   "first_name": "Diego",
+   "last_name": "Mendes",
+   "roles": [
+    "client"
+   ],
+   "about": "Barbershop",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "priscila",
+   "first_name": "Priscila",
+   "last_name": "Fonseca",
+   "roles": [
+    "client"
+   ],
+   "about": "Hair salon",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "gabriela",
+   "first_name": "Gabriela",
+   "last_name": "Xavier",
+   "roles": [
+    "client"
+   ],
+   "about": "Small bookstore",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "marta",
+   "first_name": "Marta",
+   "last_name": "Lacerda",
+   "roles": [
+    "client"
+   ],
+   "about": "Florist",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "katia",
+   "first_name": "Kátia",
+   "last_name": "Moreira",
+   "roles": [
+    "client"
+   ],
+   "about": "Pilates studio",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "sabrina",
+   "first_name": "Sabrina",
+   "last_name": "Vasconcelos",
+   "roles": [
+    "client"
+   ],
+   "about": "Secondhand clothing store",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "leandro",
+   "first_name": "Leandro",
+   "last_name": "Cardoso",
+   "roles": [
+    "client"
+   ],
+   "about": "Tattoo artist",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "pedro",
+   "first_name": "Pedro",
+   "last_name": "Vasconcelos",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Marcelo",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "sara",
+   "first_name": "Sara",
+   "last_name": "Coelho",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Marcelo",
+   "let_in_by": "marcelo",
+   "real": false
+  },
+  {
+   "key": "vivi",
+   "first_name": "Vivi",
+   "last_name": "Xavier",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Beatriz",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "ana",
+   "first_name": "Ana",
+   "last_name": "Macedo",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Beatriz",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "luana",
+   "first_name": "Luana",
+   "last_name": "Pacheco",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Beatriz",
+   "let_in_by": "beatriz",
+   "real": false
+  },
+  {
+   "key": "icaro",
+   "first_name": "Ícaro",
+   "last_name": "Freitas",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Rafael",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "rita",
+   "first_name": "Rita",
+   "last_name": "Coelho",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Rafael",
+   "let_in_by": "rafael",
+   "real": false
+  },
+  {
+   "key": "davi",
+   "first_name": "Davi",
+   "last_name": "Peixoto",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Juliana",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "carlos",
+   "first_name": "Carlos",
+   "last_name": "Rocha",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Juliana",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "breno",
+   "first_name": "Breno",
+   "last_name": "Barros",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Juliana",
+   "let_in_by": "juliana",
+   "real": false
+  },
+  {
+   "key": "tomas",
+   "first_name": "Tomás",
+   "last_name": "Siqueira",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Thiago",
+   "let_in_by": "thiago",
+   "real": false
+  },
+  {
+   "key": "gui",
+   "first_name": "Gui",
+   "last_name": "Nogueira",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Thiago",
+   "let_in_by": "thiago",
+   "real": false
+  },
+  {
+   "key": "nanda",
+   "first_name": "Nanda",
+   "last_name": "Queiroz",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Camila",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "jessica",
+   "first_name": "Jéssica",
+   "last_name": "Xavier",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Camila",
+   "let_in_by": "camila",
+   "real": false
+  },
+  {
+   "key": "lorena",
+   "first_name": "Lorena",
+   "last_name": "Esteves",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Lucas",
+   "let_in_by": "lucas",
+   "real": false
+  },
+  {
+   "key": "kiko",
+   "first_name": "Kiko",
+   "last_name": "Mendes",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Lucas",
+   "let_in_by": "lucas",
+   "real": false
+  },
+  {
+   "key": "duda",
+   "first_name": "Duda",
+   "last_name": "Peixoto",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Fernanda",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "noemi",
+   "first_name": "Noemi",
+   "last_name": "Cardoso",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Fernanda",
+   "let_in_by": "fernanda",
+   "real": false
+  },
+  {
+   "key": "mario",
+   "first_name": "Mário",
+   "last_name": "Pacheco",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by André",
+   "let_in_by": "andre",
+   "real": false
+  },
+  {
+   "key": "helena",
+   "first_name": "Helena",
+   "last_name": "Coelho",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by André",
+   "let_in_by": "andre",
+   "real": false
+  },
+  {
+   "key": "bia",
+   "first_name": "Bia",
+   "last_name": "Pacheco",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Renata",
+   "let_in_by": "renata",
+   "real": false
+  },
+  {
+   "key": "flavia",
+   "first_name": "Flávia",
+   "last_name": "Coelho",
+   "roles": [
+    "marketplace"
+   ],
+   "about": "Invited by Renata",
+   "let_in_by": "renata",
+   "real": false
+  }
+ ],
+ "agreements": [
+  {
+   "nn": "01",
+   "provider": "beatriz",
+   "client": "paulo",
+   "signed_on": "2026-07-03",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 950000,
+   "client_business": "Everything the business brings in from bike repairs and parts.",
+   "money_part": 190000,
+   "money_installments": [
+    {
+     "amount": 63333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 63333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 63334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 912000,
+   "goods_unit": "bike tune-up",
+   "goods_unit_price": 12000,
+   "goods_units": 33,
+   "share_cap": 516000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1400000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-03",
+   "goal": "R$ 19,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Bike repair shop",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 63333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 63333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 63334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1670000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1190000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2040000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 54000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 128000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-08",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-26",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 30
+  },
+  {
+   "nn": "02",
+   "provider": "beatriz",
+   "client": "vitor",
+   "signed_on": "2026-07-03",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 700000,
+   "client_business": "Everything the business brings in from deliveries.",
+   "money_part": 140000,
+   "money_installments": [
+    {
+     "amount": 140000,
+     "due": "2026-07-03"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 746667,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 746667,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 1100000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-03",
+   "goal": "R$ 15,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Bike courier",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-03",
+      "amount": 140000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1260000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1100000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1070000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 48000,
+      "for": "2026-08"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "03",
+   "provider": "camila",
+   "client": "igor",
+   "signed_on": "2026-07-03",
+   "what_provider_does": "A new menu, with the cost of each dish worked out, and two days of training for the kitchen.",
+   "price": 1400000,
+   "client_business": "Everything the business brings in from pizzas sold.",
+   "money_part": 420000,
+   "money_installments": [
+    {
+     "amount": 140000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 140000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 140000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1306667,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 1306667,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 2500000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-03",
+   "goal": "R$ 35,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Pizza delivery",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 140000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 140000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 140000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2190000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2990000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2670000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 98000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 34000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "04",
+   "provider": "fernanda",
+   "client": "valeria",
+   "signed_on": "2026-07-03",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 600000,
+   "client_business": "Everything the business brings in from classes.",
+   "money_part": 120000,
+   "money_installments": [
+    {
+     "amount": 120000,
+     "due": "2026-07-03"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 576000,
+   "goods_unit": "dance class",
+   "goods_unit_price": 4000,
+   "goods_units": 55,
+   "share_cap": 356000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1600000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-03",
+   "goal": "R$ 22,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Dance school",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-03",
+      "amount": 120000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2380000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1760000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2310000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 156000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 32000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 142000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-11",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 53
+  },
+  {
+   "nn": "05",
+   "provider": "beatriz",
+   "client": "jorge",
+   "signed_on": "2026-07-04",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 450000,
+   "client_business": "Everything the business brings in from painting jobs.",
+   "money_part": 140000,
+   "money_installments": [
+    {
+     "amount": 140000,
+     "due": "2026-07-04"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 387500,
+   "goods_unit": "day of painting",
+   "goods_unit_price": 40000,
+   "goods_units": 4,
+   "share_cap": 227500,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1300000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-04",
+   "goal": "R$ 18,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "House painter",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-04",
+      "amount": 140000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1650000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1940000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1500000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 70000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 128000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 29500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-07",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-27",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-25",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "06",
+   "provider": "fernanda",
+   "client": "olga",
+   "signed_on": "2026-07-04",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from plants sold.",
+   "money_part": 100000,
+   "money_installments": [
+    {
+     "amount": 100000,
+     "due": "2026-07-04"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 480000,
+   "goods_unit": "potted plant",
+   "goods_unit_price": 4000,
+   "goods_units": 38,
+   "share_cap": 328000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 1000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-04",
+   "goal": "R$ 14,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Plant nursery",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-04",
+      "amount": 100000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1530000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1540000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1180000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 132500,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 135000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 45000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-05",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-01",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 36
+  },
+  {
+   "nn": "07",
+   "provider": "renata",
+   "client": "leandro",
+   "signed_on": "2026-07-04",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 550000,
+   "client_business": "Everything the business brings in from tattoos.",
+   "money_part": 160000,
+   "money_installments": [
+    {
+     "amount": 53333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 53333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 53334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 520000,
+   "goods_unit": "hour of tattooing",
+   "goods_unit_price": 40000,
+   "goods_units": 7,
+   "share_cap": 240000,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 1400000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-04",
+   "goal": "R$ 19,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Tattoo artist",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 53334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1690000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1700000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1740000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 87000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 90000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 63000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-10",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-26",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 5
+  },
+  {
+   "nn": "08",
+   "provider": "fernanda",
+   "client": "fabio",
+   "signed_on": "2026-07-05",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 650000,
+   "client_business": "Everything the business brings in from training sessions.",
+   "money_part": 130000,
+   "money_installments": [
+    {
+     "amount": 130000,
+     "due": "2026-07-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 24.62,
+   "not_in_money_total": 648000,
+   "goods_unit": "training session",
+   "goods_unit_price": 12000,
+   "goods_units": 54,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-05",
+   "goal": "R$ 12,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Personal trainer",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-05",
+      "amount": 130000
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-03",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-26",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-07",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 50
+  },
+  {
+   "nn": "09",
+   "provider": "rafael",
+   "client": "wagner",
+   "signed_on": "2026-07-05",
+   "what_provider_does": "A website that takes bookings or orders, and three months of changes as the business learns what works.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from grooming.",
+   "money_part": 200000,
+   "money_installments": [
+    {
+     "amount": 66667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 66667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 66666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 360000,
+   "goods_unit": "bath and grooming",
+   "goods_unit_price": 8000,
+   "goods_units": 16,
+   "share_cap": 232000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1200000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-05",
+   "goal": "R$ 17,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Dog groomer",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 66667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 66667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 66666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1420000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1230000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1710000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 44000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 6000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 102000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-10",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-09",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 14
+  },
+  {
+   "nn": "10",
+   "provider": "beatriz",
+   "client": "raul",
+   "signed_on": "2026-07-06",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 850000,
+   "client_business": "Everything the business brings in from physiotherapy sessions.",
+   "money_part": 170000,
+   "money_installments": [
+    {
+     "amount": 56667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 56667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 56666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 816000,
+   "goods_unit": "physio session",
+   "goods_unit_price": 16000,
+   "goods_units": 29,
+   "share_cap": 352000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1200000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-06",
+   "goal": "R$ 17,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Physiotherapist",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 56667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 56667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 56666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1060000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1460000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1760000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 52000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 112000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-01",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-11",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-11",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 26
+  },
+  {
+   "nn": "11",
+   "provider": "juliana",
+   "client": "renan",
+   "signed_on": "2026-07-06",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 1200000,
+   "client_business": "Everything the business brings in from coffee sold.",
+   "money_part": 240000,
+   "money_installments": [
+    {
+     "amount": 240000,
+     "due": "2026-07-06"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 1200000,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 1200000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 2000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-06",
+   "goal": "R$ 28,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Coffee roaster",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-06",
+      "amount": 240000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2970000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1740000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2910000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 242500,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 227500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "12",
+   "provider": "lucas",
+   "client": "hugo",
+   "signed_on": "2026-07-06",
+   "what_provider_does": "The contracts the business uses with its customers and suppliers, and a year of answers to questions about them.",
+   "price": 1450000,
+   "client_business": "Everything the business brings in from furniture made to order.",
+   "money_part": 580000,
+   "money_installments": [
+    {
+     "amount": 193333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 193333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 193334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1160000,
+   "goods_unit": "hour of carpentry",
+   "goods_unit_price": 12000,
+   "goods_units": 44,
+   "share_cap": 632000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 2000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-06",
+   "goal": "R$ 28,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Carpenter",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 193333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 193333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 193334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2550000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1930000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2960000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 110000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 192000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-06",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-15",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-21",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 39
+  },
+  {
+   "nn": "13",
+   "provider": "rafael",
+   "client": "ulisses",
+   "signed_on": "2026-07-06",
+   "what_provider_does": "A website that takes bookings or orders, and three months of changes as the business learns what works.",
+   "price": 700000,
+   "client_business": "Everything the business brings in from tickets and workshops.",
+   "money_part": 210000,
+   "money_installments": [
+    {
+     "amount": 210000,
+     "due": "2026-07-06"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 653333,
+   "goods_unit": "pair of tickets",
+   "goods_unit_price": 8000,
+   "goods_units": 45,
+   "share_cap": 293333,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 900000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-06",
+   "goal": "R$ 12,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Small theater company",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-06",
+      "amount": 210000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1200000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 840000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1200000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 60000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 60000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-10",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 43
+  },
+  {
+   "nn": "14",
+   "provider": "juliana",
+   "client": "clara",
+   "signed_on": "2026-07-08",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 800000,
+   "client_business": "Everything the business brings in from products sold.",
+   "money_part": 160000,
+   "money_installments": [
+    {
+     "amount": 160000,
+     "due": "2026-07-08"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 800000,
+   "goods_unit": "skin care kit",
+   "goods_unit_price": 12000,
+   "goods_units": 38,
+   "share_cap": 344000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1100000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-08",
+   "goal": "R$ 15,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Natural cosmetics maker",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-08",
+      "amount": 160000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1260000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1670000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1040000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 32000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 114000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-09",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 36
+  },
+  {
+   "nn": "15",
+   "provider": "beatriz",
+   "client": "isabel",
+   "signed_on": "2026-07-09",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 650000,
+   "client_business": "Everything the business brings in from sessions.",
+   "money_part": 260000,
+   "money_installments": [
+    {
+     "amount": 86667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 86667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 86666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 520000,
+   "goods_unit": "acupuncture session",
+   "goods_unit_price": 16000,
+   "goods_units": 11,
+   "share_cap": 344000,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 900000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-09",
+   "goal": "R$ 12,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Acupuncturist",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 86667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 86667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 86666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1040000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1010000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1250000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 42000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 33000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 105000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-04",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-23",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 8
+  },
+  {
+   "nn": "16",
+   "provider": "fernanda",
+   "client": "otavio",
+   "signed_on": "2026-07-09",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 850000,
+   "client_business": "Everything the business brings in from produce sold at the street market.",
+   "money_part": 260000,
+   "money_installments": [
+    {
+     "amount": 260000,
+     "due": "2026-07-09"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 786667,
+   "goods_unit": "produce box",
+   "goods_unit_price": 8000,
+   "goods_units": 41,
+   "share_cap": 458667,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1500000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-09",
+   "goal": "R$ 21,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Organic produce stand",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-09",
+      "amount": 260000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1360000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2040000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2110000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 108000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 122000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-20",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-27",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-13",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 38
+  },
+  {
+   "nn": "17",
+   "provider": "marcelo",
+   "client": "daniela",
+   "signed_on": "2026-07-09",
+   "what_provider_does": "A system that takes the orders and keeps the books, and three months of help putting it to work.",
+   "price": 1050000,
+   "client_business": "Everything the business brings in from driving lessons.",
+   "money_part": 520000,
+   "money_installments": [
+    {
+     "amount": 520000,
+     "due": "2026-07-09"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 706667,
+   "goods_unit": "driving lesson",
+   "goods_unit_price": 12000,
+   "goods_units": 9,
+   "share_cap": 598667,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 1800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-09",
+   "goal": "R$ 25,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Driving school",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-09",
+      "amount": 520000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2780000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2150000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1930000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 245000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 87500,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 32500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-24",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-24",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 6
+  },
+  {
+   "nn": "18",
+   "provider": "thiago",
+   "client": "heloisa",
+   "signed_on": "2026-07-09",
+   "what_provider_does": "Photos of the products and the place, for the website, social media and print, every three months.",
+   "price": 1400000,
+   "client_business": "Everything the business brings in from room nights.",
+   "money_part": 280000,
+   "money_installments": [
+    {
+     "amount": 280000,
+     "due": "2026-07-09"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1344000,
+   "goods_unit": "room night",
+   "goods_unit_price": 32000,
+   "goods_units": 23,
+   "share_cap": 608000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 3000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-09",
+   "goal": "R$ 42,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Small guesthouse",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-09",
+      "amount": 280000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 4290000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 3360000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2640000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 258000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 72000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-15",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-10-06",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 20
+  },
+  {
+   "nn": "19",
+   "provider": "thiago",
+   "client": "larissa",
+   "signed_on": "2026-07-09",
+   "what_provider_does": "Photos of the products and the place, for the website, social media and print, every three months.",
+   "price": 1050000,
+   "client_business": "Everything the business brings in from cakes sold.",
+   "money_part": 210000,
+   "money_installments": [
+    {
+     "amount": 210000,
+     "due": "2026-07-09"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1008000,
+   "goods_unit": "birthday cake",
+   "goods_unit_price": 16000,
+   "goods_units": 23,
+   "share_cap": 640000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1500000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-09",
+   "goal": "R$ 21,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Cake shop",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-09",
+      "amount": 210000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2080000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2170000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1610000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 116000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 134000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 22000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-20",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-21",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-23",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 19
+  },
+  {
+   "nn": "20",
+   "provider": "fernanda",
+   "client": "elisa",
+   "signed_on": "2026-07-10",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 450000,
+   "client_business": "Everything the business brings in from bread and cakes made to order.",
+   "money_part": 140000,
+   "money_installments": [
+    {
+     "amount": 140000,
+     "due": "2026-07-10"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 413333,
+   "goods_unit": "bread basket",
+   "goods_unit_price": 6000,
+   "goods_units": 31,
+   "share_cap": 227333,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 700000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-10",
+   "goal": "R$ 10,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Home bakery",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-10",
+      "amount": 140000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1060000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1070000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 700000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 72000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 74000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-03",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-13",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 28
+  },
+  {
+   "nn": "21",
+   "provider": "juliana",
+   "client": "vera",
+   "signed_on": "2026-07-10",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 600000,
+   "client_business": "Everything the business brings in from bags and wallets.",
+   "money_part": 300000,
+   "money_installments": [
+    {
+     "amount": 300000,
+     "due": "2026-07-10"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 375000,
+   "goods_unit": "wallet",
+   "goods_unit_price": 16000,
+   "goods_units": 10,
+   "share_cap": 215000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 900000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-10",
+   "goal": "R$ 12,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Leather goods maker",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-10",
+      "amount": 300000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 770000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 800000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1090000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-11-15",
+      "amount": 38000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-14",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-10-28",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-04",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 6
+  },
+  {
+   "nn": "22",
+   "provider": "marcelo",
+   "client": "wesley",
+   "signed_on": "2026-07-10",
+   "what_provider_does": "A system that takes the orders and keeps the books, and three months of help putting it to work.",
+   "price": 900000,
+   "client_business": "Everything the business brings in from printing jobs.",
+   "money_part": 180000,
+   "money_installments": [
+    {
+     "amount": 180000,
+     "due": "2026-07-10"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 864000,
+   "goods_unit": "box of business cards",
+   "goods_unit_price": 9000,
+   "goods_units": 17,
+   "share_cap": 711000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 1600000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-10",
+   "goal": "R$ 22,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Print shop",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-10",
+      "amount": 180000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1710000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1500000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2150000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 27500,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 137500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-13",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-11-01",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 14
+  },
+  {
+   "nn": "23",
+   "provider": "marcelo",
+   "client": "gilberto",
+   "signed_on": "2026-07-11",
+   "what_provider_does": "A system that takes the orders and keeps the books, and three months of help putting it to work.",
+   "price": 1600000,
+   "client_business": "Everything the business brings in from meals sold.",
+   "money_part": 320000,
+   "money_installments": [
+    {
+     "amount": 320000,
+     "due": "2026-07-11"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1706667,
+   "goods_unit": "lunch for two",
+   "goods_unit_price": 10000,
+   "goods_units": 29,
+   "share_cap": 1416667,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 3200000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-11",
+   "goal": "R$ 45,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Family restaurant",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-11",
+      "amount": 320000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 4000000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2810000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 3210000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 240000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 3000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-21",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-10-06",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-01",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 24
+  },
+  {
+   "nn": "24",
+   "provider": "renata",
+   "client": "katia",
+   "signed_on": "2026-07-11",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 850000,
+   "client_business": "Everything the business brings in from classes.",
+   "money_part": 170000,
+   "money_installments": [
+    {
+     "amount": 56667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 56667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 56666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 32.94,
+   "not_in_money_total": 904000,
+   "goods_unit": "pilates class",
+   "goods_unit_price": 8000,
+   "goods_units": 113,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-11",
+   "goal": "R$ 26,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Pilates studio",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 56667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 56667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 56666
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-25",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-28",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-12",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 109
+  },
+  {
+   "nn": "25",
+   "provider": "renata",
+   "client": "priscila",
+   "signed_on": "2026-07-11",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 1250000,
+   "client_business": "Everything the business brings in from hair services.",
+   "money_part": 250000,
+   "money_installments": [
+    {
+     "amount": 83333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 83333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 83334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1200000,
+   "goods_unit": "cut and color",
+   "goods_unit_price": 24000,
+   "goods_units": 27,
+   "share_cap": 552000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 2200000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-11",
+   "goal": "R$ 31,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Hair salon",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 83333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 83333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 83334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2150000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2950000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2400000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 187500,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 50000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-26",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 26
+  },
+  {
+   "nn": "26",
+   "provider": "camila",
+   "client": "rosa",
+   "signed_on": "2026-07-12",
+   "what_provider_does": "A new menu, with the cost of each dish worked out, and two days of training for the kitchen.",
+   "price": 1000000,
+   "client_business": "Everything the business brings in from catering.",
+   "money_part": 200000,
+   "money_installments": [
+    {
+     "amount": 66667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 66667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 66666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1066667,
+   "goods_unit": "dinner for ten",
+   "goods_unit_price": 80000,
+   "goods_units": 6,
+   "share_cap": 586667,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 2600000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-12",
+   "goal": "R$ 36,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Event caterer",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 66667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 66667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 66666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2490000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 3960000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2570000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 272000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-06",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-10-04",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-11",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 2
+  },
+  {
+   "nn": "27",
+   "provider": "fernanda",
+   "client": "henrique",
+   "signed_on": "2026-07-12",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 300000,
+   "client_business": "Everything the business brings in from vegetables sold.",
+   "money_part": 150000,
+   "money_installments": [
+    {
+     "amount": 150000,
+     "due": "2026-07-12"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 187500,
+   "goods_unit": "vegetable box",
+   "goods_unit_price": 8000,
+   "goods_units": 10,
+   "share_cap": 107500,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-12",
+   "goal": "R$ 11,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Urban farm",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-12",
+      "amount": 150000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1000000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 690000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1140000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 40000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 67500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-07",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-02",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-11-22",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 6
+  },
+  {
+   "nn": "28",
+   "provider": "camila",
+   "client": "teresa",
+   "signed_on": "2026-07-13",
+   "what_provider_does": "A new menu, with the cost of each dish worked out, and two days of training for the kitchen.",
+   "price": 550000,
+   "client_business": "Everything the business brings in from snacks for events.",
+   "money_part": 160000,
+   "money_installments": [
+    {
+     "amount": 53333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 53333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 53334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 487500,
+   "goods_unit": "tray of snacks",
+   "goods_unit_price": 12000,
+   "goods_units": 20,
+   "share_cap": 247500,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-13",
+   "goal": "R$ 11,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Savory snacks maker",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 53334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1230000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 690000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1180000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 86000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 76000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-15",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-13",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-13",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 17
+  },
+  {
+   "nn": "29",
+   "provider": "renata",
+   "client": "gabriela",
+   "signed_on": "2026-07-13",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 700000,
+   "client_business": "Everything the business brings in from books sold.",
+   "money_part": 210000,
+   "money_installments": [
+    {
+     "amount": 70000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 70000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 70000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 612500,
+   "goods_unit": "bookstore gift card",
+   "goods_unit_price": 8000,
+   "goods_units": 23,
+   "share_cap": 428500,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1700000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-13",
+   "goal": "R$ 24,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Small bookstore",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 70000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 70000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 70000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1930000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2070000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1460000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 46000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 74000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-10",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-07",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-17",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 19
+  },
+  {
+   "nn": "30",
+   "provider": "renata",
+   "client": "marta",
+   "signed_on": "2026-07-13",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 650000,
+   "client_business": "Everything the business brings in from flowers and arrangements.",
+   "money_part": 130000,
+   "money_installments": [
+    {
+     "amount": 130000,
+     "due": "2026-07-13"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 650000,
+   "goods_unit": "flower arrangement",
+   "goods_unit_price": 12000,
+   "goods_units": 18,
+   "share_cap": 434000,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 1600000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-13",
+   "goal": "R$ 22,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Florist",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-13",
+      "amount": 130000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2120000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2090000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1760000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 156000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 147000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 48000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-05",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-13",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 16
+  },
+  {
+   "nn": "31",
+   "provider": "beatriz",
+   "client": "sonia",
+   "signed_on": "2026-07-14",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 400000,
+   "client_business": "Everything the business brings in from tailoring and repairs.",
+   "money_part": 160000,
+   "money_installments": [
+    {
+     "amount": 53333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 53333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 53334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 288000,
+   "goods_unit": "hour of tailoring",
+   "goods_unit_price": 8000,
+   "goods_units": 13,
+   "share_cap": 184000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 600000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-14",
+   "goal": "R$ 8,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Seamstress",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 53333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 53334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 910000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 730000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 740000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 62000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 26000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 28000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-07",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-17",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 10
+  },
+  {
+   "nn": "32",
+   "provider": "camila",
+   "client": "joana",
+   "signed_on": "2026-07-14",
+   "what_provider_does": "A new menu, with the cost of each dish worked out, and two days of training for the kitchen.",
+   "price": 1450000,
+   "client_business": "Everything the business brings in from food and drinks sold at the café.",
+   "money_part": 290000,
+   "money_installments": [
+    {
+     "amount": 96667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 96667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 96666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1546667,
+   "goods_unit": "breakfast for two",
+   "goods_unit_price": 8000,
+   "goods_units": 101,
+   "share_cap": 738667,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 2800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-14",
+   "goal": "R$ 39,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Corner café",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 96667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 96667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 96666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 4240000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2470000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2820000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 360000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 5000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-06",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-10-18",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-25",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 96
+  },
+  {
+   "nn": "33",
+   "provider": "marcelo",
+   "client": "roberta",
+   "signed_on": "2026-07-14",
+   "what_provider_does": "A system that takes the orders and keeps the books, and three months of help putting it to work.",
+   "price": 1050000,
+   "client_business": "Everything the business brings in from products and baths sold.",
+   "money_part": 210000,
+   "money_installments": [
+    {
+     "amount": 70000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 70000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 70000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1008000,
+   "goods_unit": "bag of dog food",
+   "goods_unit_price": 15000,
+   "goods_units": 11,
+   "share_cap": 843000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 2100000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-14",
+   "goal": "R$ 29,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Pet shop",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 70000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 70000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 70000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 3010000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 3250000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2210000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 182000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 230000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 22000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-09",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-10-28",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-05",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 7
+  },
+  {
+   "nn": "34",
+   "provider": "renata",
+   "client": "sabrina",
+   "signed_on": "2026-07-14",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 750000,
+   "client_business": "Everything the business brings in from clothes sold.",
+   "money_part": 380000,
+   "money_installments": [
+    {
+     "amount": 126667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 126667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 126666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 493333,
+   "goods_unit": "store gift card",
+   "goods_unit_price": 10000,
+   "goods_units": 17,
+   "share_cap": 323333,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 1000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-14",
+   "goal": "R$ 14,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Secondhand clothing store",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 126667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 126667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 126666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1410000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1200000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1400000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 102500,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 50000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 100000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-25",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-27",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-24",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 14
+  },
+  {
+   "nn": "35",
+   "provider": "thiago",
+   "client": "caio",
+   "signed_on": "2026-07-15",
+   "what_provider_does": "Photos of the products and the place, for the website, social media and print, every three months.",
+   "price": 2000000,
+   "client_business": "Everything the business brings in from beer sold.",
+   "money_part": 800000,
+   "money_installments": [
+    {
+     "amount": 266667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 266667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 266666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1440000,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 1440000,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 3500000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-15",
+   "goal": "R$ 49,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Craft brewery",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 266667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 266667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 266666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 5390000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 4260000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 3930000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 567000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 228000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 129000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "36",
+   "provider": "fernanda",
+   "client": "bruno",
+   "signed_on": "2026-07-16",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from classes and private sessions.",
+   "money_part": 150000,
+   "money_installments": [
+    {
+     "amount": 150000,
+     "due": "2026-07-16"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 466667,
+   "goods_unit": "private yoga class",
+   "goods_unit_price": 16000,
+   "goods_units": 10,
+   "share_cap": 306667,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-16",
+   "goal": "R$ 11,000 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Yoga teacher",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-16",
+      "amount": 150000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 680000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 920000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 870000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-10-15",
+      "amount": 24000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 14000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-10",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-24",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-02",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 6
+  },
+  {
+   "nn": "37",
+   "provider": "rafael",
+   "client": "mateus",
+   "signed_on": "2026-07-16",
+   "what_provider_does": "A website that takes bookings or orders, and three months of changes as the business learns what works.",
+   "price": 450000,
+   "client_business": "Everything the business brings in from lessons and board rental.",
+   "money_part": 180000,
+   "money_installments": [
+    {
+     "amount": 180000,
+     "due": "2026-07-16"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 360000,
+   "goods_unit": "surf lesson",
+   "goods_unit_price": 12000,
+   "goods_units": 14,
+   "share_cap": 192000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1200000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-16",
+   "goal": "R$ 17,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Surf school",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-16",
+      "amount": 180000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1710000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1790000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1730000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 102000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 90000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-12",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-14",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-10",
+      "kind": "unit used",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 9
+  },
+  {
+   "nn": "38",
+   "provider": "fernanda",
+   "client": "camila",
+   "signed_on": "2026-07-17",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 600000,
+   "client_business": "Everything the business brings in from nutrition consulting.",
+   "money_part": 180000,
+   "money_installments": [
+    {
+     "amount": 60000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 60000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 60000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 504000,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 504000,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 1100000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-17",
+   "goal": "R$ 15,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Nutritionist who plans menus for restaurants and cafés",
+   "client_is_provider": true,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 60000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 60000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 60000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1060000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1030000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1060000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "39",
+   "provider": "fernanda",
+   "client": "yara",
+   "signed_on": "2026-07-17",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from birth support.",
+   "money_part": 150000,
+   "money_installments": [
+    {
+     "amount": 150000,
+     "due": "2026-07-17"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 437500,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 437500,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 700000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-17",
+   "goal": "R$ 10,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Doula",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-17",
+      "amount": 150000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 970000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 830000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 940000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 54000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 26000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 48000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "40",
+   "provider": "juliana",
+   "client": "mirela",
+   "signed_on": "2026-07-17",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from jewelry sold.",
+   "money_part": 250000,
+   "money_installments": [
+    {
+     "amount": 83333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 83333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 83334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 21.6,
+   "not_in_money_total": 304000,
+   "goods_unit": "pair of earrings",
+   "goods_unit_price": 16000,
+   "goods_units": 19,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-17",
+   "goal": "R$ 11,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Jewelry maker",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 83333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 83333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 83334
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-03",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 18
+  },
+  {
+   "nn": "41",
+   "provider": "rafael",
+   "client": "nina",
+   "signed_on": "2026-07-17",
+   "what_provider_does": "A website that takes bookings or orders, and three months of changes as the business learns what works.",
+   "price": 550000,
+   "client_business": "Everything the business brings in from English and Spanish lessons.",
+   "money_part": 280000,
+   "money_installments": [
+    {
+     "amount": 93333,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 93333,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 93334,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 324000,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 324000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 700000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-17",
+   "goal": "R$ 10,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Language teacher",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 93333
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 93333
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 93334
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 860000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 990000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 630000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 40000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 72500,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "42",
+   "provider": "beatriz",
+   "client": "alice",
+   "signed_on": "2026-07-19",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 400000,
+   "client_business": "Everything the business brings in from therapy sessions.",
+   "money_part": 120000,
+   "money_installments": [
+    {
+     "amount": 40000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 40000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 40000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 373333,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 373333,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1000000,
+   "share_pay_day": 15,
+   "report_by": "the provider",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-19",
+   "goal": "R$ 14,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Psychologist",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 40000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 40000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 40000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1000000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 910000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1050000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-11-15",
+      "amount": 10000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "43",
+   "provider": "camila",
+   "client": "zeca",
+   "signed_on": "2026-07-21",
+   "what_provider_does": "A new menu, with the cost of each dish worked out, and two days of training for the kitchen.",
+   "price": 1500000,
+   "client_business": "Everything the business brings in from food and drinks.",
+   "money_part": 600000,
+   "money_installments": [
+    {
+     "amount": 200000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 200000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 200000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 1200000,
+   "goods_unit": "dinner for two",
+   "goods_unit_price": 12000,
+   "goods_units": 54,
+   "share_cap": 552000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 3000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-21",
+   "goal": "R$ 42,000 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Neighborhood bar",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 200000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 200000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 200000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 3110000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 3680000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 3780000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 22000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 136000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 156000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-13",
+      "kind": "unit used",
+      "units": 1
+     },
+     {
+      "on": "2026-10-09",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-11-09",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 50
+  },
+  {
+   "nn": "44",
+   "provider": "lucas",
+   "client": "thiago",
+   "signed_on": "2026-07-21",
+   "what_provider_does": "The contracts the business uses with its customers and suppliers, and a year of answers to questions about them.",
+   "price": 600000,
+   "client_business": "Everything the business brings in from photo shoots.",
+   "money_part": 300000,
+   "money_installments": [
+    {
+     "amount": 100000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 100000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 100000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 400000,
+   "goods_unit": "photo shoot",
+   "goods_unit_price": 40000,
+   "goods_units": 4,
+   "share_cap": 240000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 1000000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-21",
+   "goal": "R$ 14,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Photographer for small brands",
+   "client_is_provider": true,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 100000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 100000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 100000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 1260000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 1350000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1420000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 52000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 70000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 84000,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-10",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-11-13",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 1
+  },
+  {
+   "nn": "45",
+   "provider": "fernanda",
+   "client": "sergio",
+   "signed_on": "2026-07-23",
+   "what_provider_does": "Three posts a week and the replies to messages, with a plan made together every month.",
+   "price": 300000,
+   "client_business": "Everything the business brings in from lessons.",
+   "money_part": 150000,
+   "money_installments": [
+    {
+     "amount": 150000,
+     "due": "2026-07-23"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 187500,
+   "goods_unit": "guitar lesson",
+   "goods_unit_price": 12000,
+   "goods_units": 4,
+   "share_cap": 139500,
+   "share_percent": 30,
+   "share_counted_on": "revenue",
+   "baseline": 600000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-23",
+   "goal": "R$ 8,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Music teacher",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-23",
+      "amount": 150000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 850000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 770000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 780000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 75000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 51000,
+      "for": "2026-09"
+     },
+     {
+      "on": "2026-11-15",
+      "amount": 13500,
+      "for": "2026-10"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-15",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-10-03",
+      "kind": "unit given",
+      "units": 2
+     }
+    ]
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "46",
+   "provider": "beatriz",
+   "client": "rafael",
+   "signed_on": "2026-07-27",
+   "what_provider_does": "The monthly books and taxes, and a one-page report at the end of each month.",
+   "price": 500000,
+   "client_business": "Everything the business brings in from web design projects.",
+   "money_part": 200000,
+   "money_installments": [
+    {
+     "amount": 200000,
+     "due": "2026-07-27"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 17.33,
+   "not_in_money_total": 352000,
+   "goods_unit": "web design hour",
+   "goods_unit_price": 16000,
+   "goods_units": 22,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-27",
+   "goal": "R$ 12,500 a month, on average, over three months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Web designer",
+   "client_is_provider": true,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-07-27",
+      "amount": 200000
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-10-13",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 21
+  },
+  {
+   "nn": "47",
+   "provider": "juliana",
+   "client": "lia",
+   "signed_on": "2026-07-27",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 550000,
+   "client_business": "Everything the business brings in from ceramic pieces and classes.",
+   "money_part": 110000,
+   "money_installments": [
+    {
+     "amount": 36667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 36667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 36666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 23.64,
+   "not_in_money_total": 544000,
+   "goods_unit": "ceramics class",
+   "goods_unit_price": 16000,
+   "goods_units": 34,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-27",
+   "goal": "R$ 12,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Ceramics studio",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 36667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 36667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 36666
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-11",
+      "kind": "unit used",
+      "units": 2
+     },
+     {
+      "on": "2026-11-24",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 31
+  },
+  {
+   "nn": "48",
+   "provider": "renata",
+   "client": "diego",
+   "signed_on": "2026-07-27",
+   "what_provider_does": "A new layout for the shop, the drawings, and visits while the work is done.",
+   "price": 1100000,
+   "client_business": "Everything the business brings in from haircuts and shaves.",
+   "money_part": 440000,
+   "money_installments": [
+    {
+     "amount": 146667,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 146667,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 146666,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 25.0,
+   "not_in_money_total": 825000,
+   "goods_unit": null,
+   "goods_unit_price": null,
+   "goods_units": null,
+   "share_cap": 825000,
+   "share_percent": 25,
+   "share_counted_on": "revenue",
+   "baseline": 1800000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-27",
+   "goal": "R$ 25,000 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Barbershop",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 146667
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 146667
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 146666
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 2740000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2620000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 1720000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 235000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 205000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": []
+   },
+   "units_free": 0
+  },
+  {
+   "nn": "49",
+   "provider": "andre",
+   "client": "nelson",
+   "signed_on": "2026-07-28",
+   "what_provider_does": "Six months of weekly sessions on selling, and the scripts for the calls.",
+   "price": 1650000,
+   "client_business": "Everything the business brings in from car repairs.",
+   "money_part": 330000,
+   "money_installments": [
+    {
+     "amount": 110000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 110000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 110000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 20.0,
+   "not_in_money_total": 1584000,
+   "goods_unit": "hour of car repair",
+   "goods_unit_price": 16000,
+   "goods_units": 47,
+   "share_cap": 832000,
+   "share_percent": 20,
+   "share_counted_on": "revenue",
+   "baseline": 2400000,
+   "share_pay_day": 15,
+   "report_by": "the client",
+   "report_day": 10,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-07-28",
+   "goal": "R$ 33,500 a month, on average, over two months.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Mechanic",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 110000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 110000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 110000
+     }
+    ],
+    "reports": [
+     {
+      "period": "2026-08",
+      "revenue": 3610000,
+      "sent_on": "2026-09-10"
+     },
+     {
+      "period": "2026-09",
+      "revenue": 2620000,
+      "sent_on": "2026-10-10"
+     },
+     {
+      "period": "2026-10",
+      "revenue": 2360000,
+      "sent_on": "2026-11-10"
+     }
+    ],
+    "share_payments": [
+     {
+      "on": "2026-09-15",
+      "amount": 242000,
+      "for": "2026-08"
+     },
+     {
+      "on": "2026-10-15",
+      "amount": 44000,
+      "for": "2026-09"
+     }
+    ],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-06",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-10-03",
+      "kind": "unit used",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 45
+  },
+  {
+   "nn": "50",
+   "provider": "juliana",
+   "client": "tania",
+   "signed_on": "2026-07-28",
+   "what_provider_does": "A new brand and the packaging for the main products.",
+   "price": 600000,
+   "client_business": "Everything the business brings in from sweets for parties and events.",
+   "money_part": 180000,
+   "money_installments": [
+    {
+     "amount": 60000,
+     "due": "2026-09-05"
+    },
+    {
+     "amount": 60000,
+     "due": "2026-10-05"
+    },
+    {
+     "amount": 60000,
+     "due": "2026-11-05"
+    }
+   ],
+   "late_money_rule": "1% a month from the due date, or the installment moves into revenue share.",
+   "added_percent": 33.33,
+   "not_in_money_total": 560000,
+   "goods_unit": "box of sweets",
+   "goods_unit_price": 8000,
+   "goods_units": 70,
+   "share_cap": null,
+   "share_percent": null,
+   "share_counted_on": null,
+   "baseline": null,
+   "share_pay_day": null,
+   "report_by": null,
+   "report_day": null,
+   "monthly_fee": null,
+   "fee_covers": null,
+   "fee_from": null,
+   "fee_until": null,
+   "end_date": "2027-01-28",
+   "goal": "R$ 12,500 a month, for three months in a row.",
+   "ends_earlier_if": null,
+   "if_business_closes": "The money part stays owed, including installments not yet due. The revenue share stops. Units not yet sold are no longer owed. Units already sold are delivered where possible; if not, the provider refunds the buyer.",
+   "other_terms": null,
+   "client_does": "Sweets maker",
+   "client_is_provider": false,
+   "records": {
+    "installments": [
+     {
+      "on": "2026-09-05",
+      "amount": 60000
+     },
+     {
+      "on": "2026-10-05",
+      "amount": 60000
+     },
+     {
+      "on": "2026-11-05",
+      "amount": 60000
+     }
+    ],
+    "reports": [],
+    "share_payments": [],
+    "fees": [],
+    "units": [
+     {
+      "on": "2026-09-08",
+      "kind": "unit given",
+      "units": 2
+     },
+     {
+      "on": "2026-10-12",
+      "kind": "unit given",
+      "units": 1
+     },
+     {
+      "on": "2026-11-02",
+      "kind": "unit given",
+      "units": 1
+     }
+    ]
+   },
+   "units_free": 66
+  }
+ ],
+ "listings": [
+  {
+   "id": "l01",
+   "agreement": "01",
+   "seller": "beatriz",
+   "description": "Bike tune-up, from Paulo (bike repair shop).",
+   "price": 12000,
+   "picture": "bike-tune-up.jpg",
+   "units_listed": 3,
+   "units_left": 0,
+   "created_on": "2026-10-22"
+  },
+  {
+   "id": "l02",
+   "agreement": "10",
+   "seller": "beatriz",
+   "description": "Physio session, from Raul (physiotherapist).",
+   "price": 16000,
+   "picture": "physio-session.jpg",
+   "units_listed": 4,
+   "units_left": 2,
+   "created_on": "2026-10-10"
+  },
+  {
+   "id": "l03",
+   "agreement": "15",
+   "seller": "beatriz",
+   "description": "Acupuncture session, from Isabel (acupuncturist).",
+   "price": 16000,
+   "picture": "acupuncture-session.jpg",
+   "units_listed": 5,
+   "units_left": 4,
+   "created_on": "2026-10-05"
+  },
+  {
+   "id": "l04",
+   "agreement": "09",
+   "seller": "rafael",
+   "description": "Bath and grooming, from Wagner (dog groomer).",
+   "price": 8000,
+   "picture": "bath-and-grooming.jpg",
+   "units_listed": 4,
+   "units_left": 4,
+   "created_on": "2026-10-22"
+  },
+  {
+   "id": "l05",
+   "agreement": "13",
+   "seller": "rafael",
+   "description": "Pair of tickets, from Ulisses (small theater company).",
+   "price": 8000,
+   "picture": "pair-of-tickets.jpg",
+   "units_listed": 4,
+   "units_left": 1,
+   "created_on": "2026-10-15"
+  },
+  {
+   "id": "l06",
+   "agreement": "37",
+   "seller": "rafael",
+   "description": "Surf lesson, from Mateus (surf school).",
+   "price": 12000,
+   "picture": "surf-lesson.jpg",
+   "units_listed": 3,
+   "units_left": 0,
+   "created_on": "2026-10-09"
+  },
+  {
+   "id": "l07",
+   "agreement": "14",
+   "seller": "juliana",
+   "description": "Skin care kit, from Clara (natural cosmetics maker).",
+   "price": 12000,
+   "picture": "skin-care-kit.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-08"
+  },
+  {
+   "id": "l08",
+   "agreement": "21",
+   "seller": "juliana",
+   "description": "Wallet, from Vera (leather goods maker).",
+   "price": 16000,
+   "picture": "wallet.jpg",
+   "units_listed": 4,
+   "units_left": 2,
+   "created_on": "2026-10-22"
+  },
+  {
+   "id": "l09",
+   "agreement": "47",
+   "seller": "juliana",
+   "description": "Ceramics class, from Lia (ceramics studio).",
+   "price": 16000,
+   "picture": "ceramics-class.jpg",
+   "units_listed": 3,
+   "units_left": 0,
+   "created_on": "2026-10-09"
+  },
+  {
+   "id": "l10",
+   "agreement": "18",
+   "seller": "thiago",
+   "description": "Room night, from Heloísa (small guesthouse).",
+   "price": 32000,
+   "picture": "room-night.jpg",
+   "units_listed": 4,
+   "units_left": 2,
+   "created_on": "2026-10-08"
+  },
+  {
+   "id": "l11",
+   "agreement": "19",
+   "seller": "thiago",
+   "description": "Birthday cake, from Larissa (cake shop).",
+   "price": 16000,
+   "picture": "birthday-cake.jpg",
+   "units_listed": 5,
+   "units_left": 1,
+   "created_on": "2026-10-06"
+  },
+  {
+   "id": "l12",
+   "agreement": "26",
+   "seller": "camila",
+   "description": "Dinner for ten, from Rosa (event caterer).",
+   "price": 80000,
+   "picture": "dinner-for-ten.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-12"
+  },
+  {
+   "id": "l13",
+   "agreement": "28",
+   "seller": "camila",
+   "description": "Tray of snacks, from Teresa (savory snacks maker).",
+   "price": 12000,
+   "picture": "tray-of-snacks.jpg",
+   "units_listed": 5,
+   "units_left": 5,
+   "created_on": "2026-10-05"
+  },
+  {
+   "id": "l14",
+   "agreement": "43",
+   "seller": "camila",
+   "description": "Dinner for two, from Zeca (neighborhood bar).",
+   "price": 12000,
+   "picture": "dinner-for-two.jpg",
+   "units_listed": 5,
+   "units_left": 5,
+   "created_on": "2026-10-13"
+  },
+  {
+   "id": "l15",
+   "agreement": "12",
+   "seller": "lucas",
+   "description": "Hour of carpentry, from Hugo (carpenter).",
+   "price": 12000,
+   "picture": "hour-of-carpentry.jpg",
+   "units_listed": 4,
+   "units_left": 1,
+   "created_on": "2026-10-19"
+  },
+  {
+   "id": "l16",
+   "agreement": "44",
+   "seller": "lucas",
+   "description": "Photo shoot, from Thiago (photographer for small brands).",
+   "price": 40000,
+   "picture": "photo-shoot.jpg",
+   "units_listed": 1,
+   "units_left": 0,
+   "created_on": "2026-10-18"
+  },
+  {
+   "id": "l17",
+   "agreement": "04",
+   "seller": "fernanda",
+   "description": "Dance class, from Valéria (dance school).",
+   "price": 4000,
+   "picture": "dance-class.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-18"
+  },
+  {
+   "id": "l18",
+   "agreement": "06",
+   "seller": "fernanda",
+   "description": "Potted plant, from Olga (plant nursery).",
+   "price": 4000,
+   "picture": "potted-plant.jpg",
+   "units_listed": 2,
+   "units_left": 2,
+   "created_on": "2026-10-24"
+  },
+  {
+   "id": "l19",
+   "agreement": "08",
+   "seller": "fernanda",
+   "description": "Training session, from Fábio (personal trainer).",
+   "price": 12000,
+   "picture": "training-session.jpg",
+   "units_listed": 4,
+   "units_left": 4,
+   "created_on": "2026-10-20"
+  },
+  {
+   "id": "l20",
+   "agreement": "49",
+   "seller": "andre",
+   "description": "Hour of car repair, from Nelson (mechanic).",
+   "price": 16000,
+   "picture": "hour-of-car-repair.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-20"
+  },
+  {
+   "id": "l21",
+   "agreement": "07",
+   "seller": "renata",
+   "description": "Hour of tattooing, from Leandro (tattoo artist).",
+   "price": 40000,
+   "picture": "hour-of-tattooing.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-05"
+  },
+  {
+   "id": "l22",
+   "agreement": "24",
+   "seller": "renata",
+   "description": "Pilates class, from Kátia (pilates studio).",
+   "price": 8000,
+   "picture": "pilates-class.jpg",
+   "units_listed": 2,
+   "units_left": 0,
+   "created_on": "2026-10-07"
+  },
+  {
+   "id": "l23",
+   "agreement": "25",
+   "seller": "renata",
+   "description": "Cut and color, from Priscila (hair salon).",
+   "price": 24000,
+   "picture": "cut-and-color.jpg",
+   "units_listed": 3,
+   "units_left": 2,
+   "created_on": "2026-10-09"
+  }
+ ],
+ "sales": [
+  {
+   "id": "s01",
+   "listing": "l11",
+   "buyer": "olga",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-10",
+   "redeemed_on": "2026-10-15"
+  },
+  {
+   "id": "s02",
+   "listing": "l22",
+   "buyer": "alice",
+   "units": 1,
+   "price": 8000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-17",
+   "redeemed_on": "2026-10-22"
+  },
+  {
+   "id": "s03",
+   "listing": "l10",
+   "buyer": "andre",
+   "units": 2,
+   "price": 64000,
+   "five_percent": 3200,
+   "payment_method": "card",
+   "sold_on": "2026-10-20",
+   "redeemed_on": "2026-10-25"
+  },
+  {
+   "id": "s04",
+   "listing": "l01",
+   "buyer": "lucas",
+   "units": 2,
+   "price": 24000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-27",
+   "redeemed_on": "2026-11-02"
+  },
+  {
+   "id": "s05",
+   "listing": "l15",
+   "buyer": "ana",
+   "units": 2,
+   "price": 24000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-29",
+   "redeemed_on": "2026-11-03"
+  },
+  {
+   "id": "s06",
+   "listing": "l12",
+   "buyer": "roberta",
+   "units": 1,
+   "price": 80000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-30",
+   "redeemed_on": "2026-11-02"
+  },
+  {
+   "id": "s07",
+   "listing": "l20",
+   "buyer": "helena",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-10-31",
+   "redeemed_on": "2026-11-05"
+  },
+  {
+   "id": "s08",
+   "listing": "l11",
+   "buyer": "andre",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 800,
+   "payment_method": "card",
+   "sold_on": "2026-11-01",
+   "redeemed_on": null
+  },
+  {
+   "id": "s09",
+   "listing": "l05",
+   "buyer": "alice",
+   "units": 1,
+   "price": 8000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-03",
+   "redeemed_on": "2026-11-07"
+  },
+  {
+   "id": "s10",
+   "listing": "l17",
+   "buyer": "tania",
+   "units": 1,
+   "price": 4000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-04",
+   "redeemed_on": null
+  },
+  {
+   "id": "s11",
+   "listing": "l21",
+   "buyer": "roberta",
+   "units": 1,
+   "price": 40000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-04",
+   "redeemed_on": "2026-11-07"
+  },
+  {
+   "id": "s12",
+   "listing": "l06",
+   "buyer": "gui",
+   "units": 1,
+   "price": 12000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-05",
+   "redeemed_on": "2026-11-09"
+  },
+  {
+   "id": "s13",
+   "listing": "l17",
+   "buyer": "davi",
+   "units": 1,
+   "price": 4000,
+   "five_percent": 200,
+   "payment_method": "card",
+   "sold_on": "2026-11-05",
+   "redeemed_on": "2026-11-07"
+  },
+  {
+   "id": "s14",
+   "listing": "l09",
+   "buyer": "roberta",
+   "units": 2,
+   "price": 32000,
+   "five_percent": 1600,
+   "payment_method": "card",
+   "sold_on": "2026-11-09",
+   "redeemed_on": null
+  },
+  {
+   "id": "s15",
+   "listing": "l07",
+   "buyer": "vitor",
+   "units": 2,
+   "price": 24000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-10",
+   "redeemed_on": null
+  },
+  {
+   "id": "s16",
+   "listing": "l02",
+   "buyer": "diego",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-14",
+   "redeemed_on": null
+  },
+  {
+   "id": "s17",
+   "listing": "l05",
+   "buyer": "clara",
+   "units": 1,
+   "price": 8000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-14",
+   "redeemed_on": "2026-11-18"
+  },
+  {
+   "id": "s18",
+   "listing": "l15",
+   "buyer": "henrique",
+   "units": 1,
+   "price": 12000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-14",
+   "redeemed_on": null
+  },
+  {
+   "id": "s19",
+   "listing": "l16",
+   "buyer": "roberta",
+   "units": 1,
+   "price": 40000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-14",
+   "redeemed_on": "2026-11-16"
+  },
+  {
+   "id": "s20",
+   "listing": "l05",
+   "buyer": "noemi",
+   "units": 1,
+   "price": 8000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-16",
+   "redeemed_on": "2026-11-19"
+  },
+  {
+   "id": "s21",
+   "listing": "l03",
+   "buyer": "clara",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 800,
+   "payment_method": "card",
+   "sold_on": "2026-11-18",
+   "redeemed_on": "2026-11-21"
+  },
+  {
+   "id": "s22",
+   "listing": "l20",
+   "buyer": "daniela",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-19",
+   "redeemed_on": "2026-11-21"
+  },
+  {
+   "id": "s23",
+   "listing": "l21",
+   "buyer": "sara",
+   "units": 1,
+   "price": 40000,
+   "five_percent": 2000,
+   "payment_method": "card",
+   "sold_on": "2026-11-19",
+   "redeemed_on": null
+  },
+  {
+   "id": "s24",
+   "listing": "l09",
+   "buyer": "mario",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 800,
+   "payment_method": "card",
+   "sold_on": "2026-11-20",
+   "redeemed_on": "2026-11-24"
+  },
+  {
+   "id": "s25",
+   "listing": "l23",
+   "buyer": "tania",
+   "units": 1,
+   "price": 24000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-20",
+   "redeemed_on": "2026-11-23"
+  },
+  {
+   "id": "s26",
+   "listing": "l02",
+   "buyer": "andre",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-23",
+   "redeemed_on": null
+  },
+  {
+   "id": "s27",
+   "listing": "l22",
+   "buyer": "yara",
+   "units": 1,
+   "price": 8000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-23",
+   "redeemed_on": null
+  },
+  {
+   "id": "s28",
+   "listing": "l06",
+   "buyer": "teresa",
+   "units": 2,
+   "price": 24000,
+   "five_percent": 1200,
+   "payment_method": "card",
+   "sold_on": "2026-11-24",
+   "redeemed_on": null
+  },
+  {
+   "id": "s29",
+   "listing": "l01",
+   "buyer": "duda",
+   "units": 1,
+   "price": 12000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-25",
+   "redeemed_on": null
+  },
+  {
+   "id": "s30",
+   "listing": "l08",
+   "buyer": "ulisses",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-25",
+   "redeemed_on": null
+  },
+  {
+   "id": "s31",
+   "listing": "l11",
+   "buyer": "gilberto",
+   "units": 2,
+   "price": 32000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-25",
+   "redeemed_on": null
+  },
+  {
+   "id": "s32",
+   "listing": "l12",
+   "buyer": "ana",
+   "units": 1,
+   "price": 80000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-25",
+   "redeemed_on": null
+  },
+  {
+   "id": "s33",
+   "listing": "l08",
+   "buyer": "icaro",
+   "units": 1,
+   "price": 16000,
+   "five_percent": 0,
+   "payment_method": "card",
+   "sold_on": "2026-11-27",
+   "redeemed_on": null
+  }
+ ],
+ "impressions": [
+  {
+   "sale": "s01",
+   "by": "olga",
+   "about": "thiago",
+   "text": "Answered the same day and told me when I could come. Easy."
+  },
+  {
+   "sale": "s02",
+   "by": "alice",
+   "about": "renata",
+   "text": "Took four days to reply, but everything was as described."
+  },
+  {
+   "sale": "s03",
+   "by": "andre",
+   "about": "thiago",
+   "text": "The voucher code worked on the first try."
+  },
+  {
+   "sale": "s04",
+   "by": "beatriz",
+   "about": "lucas",
+   "text": "Paid right away and came for it the same week."
+  },
+  {
+   "sale": "s05",
+   "by": "lucas",
+   "about": "ana",
+   "text": "Changed the day once, with a day's notice."
+  }
+ ],
+ "contributions": [
+  {
+   "by": "beatriz",
+   "kind": "suggested two percent",
+   "on": "2026-11-26",
+   "amount": 54470
+  },
+  {
+   "by": "fernanda",
+   "kind": "suggested two percent",
+   "on": "2026-11-19",
+   "amount": 64070
+  },
+  {
+   "by": "lucas",
+   "kind": "suggested two percent",
+   "on": "2026-11-19",
+   "amount": 32400
+  },
+  {
+   "by": "renata",
+   "kind": "suggested two percent",
+   "on": "2026-11-21",
+   "amount": 73300
+  },
+  {
+   "by": "thiago",
+   "kind": "suggested two percent",
+   "on": "2026-11-26",
+   "amount": 62080
+  },
+  {
+   "by": "andre",
+   "kind": "five percent",
+   "on": "2026-10-20",
+   "amount": 3200,
+   "sale": "s03"
+  },
+  {
+   "by": "andre",
+   "kind": "five percent",
+   "on": "2026-11-01",
+   "amount": 800,
+   "sale": "s08"
+  },
+  {
+   "by": "davi",
+   "kind": "five percent",
+   "on": "2026-11-05",
+   "amount": 200,
+   "sale": "s13"
+  },
+  {
+   "by": "roberta",
+   "kind": "five percent",
+   "on": "2026-11-09",
+   "amount": 1600,
+   "sale": "s14"
+  },
+  {
+   "by": "clara",
+   "kind": "five percent",
+   "on": "2026-11-18",
+   "amount": 800,
+   "sale": "s21"
+  },
+  {
+   "by": "sara",
+   "kind": "five percent",
+   "on": "2026-11-19",
+   "amount": 2000,
+   "sale": "s23"
+  },
+  {
+   "by": "mario",
+   "kind": "five percent",
+   "on": "2026-11-20",
+   "amount": 800,
+   "sale": "s24"
+  },
+  {
+   "by": "teresa",
+   "kind": "five percent",
+   "on": "2026-11-24",
+   "amount": 1200,
+   "sale": "s28"
+  }
+ ]
+}
