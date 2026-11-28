@@ -145,6 +145,21 @@ describe('the made-up cast, loaded', () => {
     }
   });
 
+  it('says on each made-up agreement that its dates are invented, not that it came before the rules', async () => {
+    const { words } = await import('../../src/commons.js');
+    const { escapeHtml } = await import('../../src/guards/made-up-notice.js');
+    const t = words('agreements');
+    const before = escapeHtml(t('rules_after_intro', { date: 'X' }).split('X')[1]);
+    for (const a of cast.agreements) {
+      const b = browser(env);
+      b.cookie = await sessionFor(db, loaded.ids.get(a.provider));
+      await b.post('/terms');
+      const body = await (await b.get(`/agreements/${loaded.agreementId.get(a.nn)}`)).text();
+      expect(body, `agreement ${a.nn}`).toContain(escapeHtml(t('rules_after_made_up')));
+      expect(body, `agreement ${a.nn}`).not.toContain(before);
+    }
+  });
+
   it('writes the SQL for the live database when asked', () => {
     const out = process.env.CAST_SQL_OUT;
     const realFile = process.env.CAST_REAL_PEOPLE;

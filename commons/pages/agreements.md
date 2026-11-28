@@ -158,6 +158,7 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `rules_after_title`: Rules that came into force after this agreement was signed
 - `rules_after_intro`: This agreement was signed on {date}, before these rules came into force. It is kept as it was signed.
 - `rules_after_none`: This agreement was signed on {date}, and no rule has come into force since.
+- `rules_after_made_up`: This agreement is made up, and so are its dates. It follows the rules as they are today, so there are none to list here.
 - `waiting_title`: A version waiting for signatures
 - `waiting_intro`: Until the provider and the client both sign it, the version in force stays as it is. What this version changes:
 - `withdraw_note`: You wrote this version, so you can withdraw it while it is not in force.
