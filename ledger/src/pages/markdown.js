@@ -1,6 +1,6 @@
 // A small markdown renderer for the commons files: headings, paragraphs, lists
 // (- and 1.), **bold** and `code`. Everything else is shown as plain text, escaped.
-import { escapeHtml } from '../guards/made-up-label.js';
+import { escapeHtml } from '../guards/made-up-notice.js';
 import { raw } from './html.js';
 
 const inline = (text) => escapeHtml(text)

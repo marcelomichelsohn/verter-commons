@@ -1,10 +1,10 @@
 // The homepage network and its totals (B5): first names, threads and sums only, checked by
-// must-never 2 before they are drawn; a made-up person carries the label.
+// must-never 2 before they are drawn; names carry no tag (the notice at the top says it).
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';
 import { seedAgreement, insert, VERSION_ONE } from '../helpers/fixtures.js';
 import { words, homepageSteps } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { today } from '../../src/pages/format.js';
 
 const t = words('home');
@@ -65,11 +65,10 @@ describe('the homepage with agreements in the ledger', () => {
     for (const last of ['Ploffington', 'Grumblewick', 'Thrumbleton', 'Vandermoot']) expect(html).not.toContain(last);
   });
 
-  it('labels the made-up people, and only them', () => {
-    expect(html.match(/<g class="pn mu">/g)).toHaveLength(4); // two people, drawn wide and narrow
-    expect(html.match(/<g class="pn">/g)).toHaveLength(4);
-    expect(html).toContain('>MADE UP</text>');
-    expect(html).toContain(escapeHtml(t('network_made_up_note')));
+  it('draws every person the same way, with no made-up tag', () => {
+    expect(html.match(/<g class="pn">/g)).toHaveLength(8); // four people, drawn wide and narrow
+    expect(html).not.toContain('MADE UP');
+    expect(html).not.toContain('class="pn mu"');
   });
 
   it('names the drawing for a screen reader with the names and the connections', () => {

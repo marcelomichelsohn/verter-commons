@@ -3,9 +3,9 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   fields, defaults, rules, neverHappens, versionFields, RULE_FILES, AGREEMENT_LEVEL_FIELDS,
-  parseFields, parseDefaults, parseRules, parseNeverHappens,
+  parseFields, parseDefaults, parseRules, parseNeverHappens, alphaWarning,
 } from '../src/commons.js';
-import { MADE_UP_LABEL } from '../src/guards/made-up-label.js';
+import { MADE_UP_NOTICE } from '../src/guards/made-up-notice.js';
 import { freshDb } from './helpers/db.js';
 
 const RULES_DIR = fileURLToPath(new URL('../../commons/rules/', import.meta.url));
@@ -35,10 +35,10 @@ describe('the commons files parse', () => {
     for (const r of rules()) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('numbers the must-nevers and uses the same made-up label as the code', () => {
+  it('numbers the must-nevers, and the alpha warning carries the made-up notice the code checks', () => {
     const list = neverHappens();
     list.forEach((m, i) => expect(m.number).toBe(i + 1));
-    expect(list.some((m) => m.text.includes(`"${MADE_UP_LABEL}"`))).toBe(true);
+    expect(alphaWarning().short).toContain(MADE_UP_NOTICE);
   });
 });
 

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, writeAgreement, section, figures, installmentRows, entryRowsOf } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { formatDate, today } from '../../src/pages/format.js';
 
 const t = words('agreements');

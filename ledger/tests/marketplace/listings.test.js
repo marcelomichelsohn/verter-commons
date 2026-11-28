@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser, captureLog, shown, signUpAndIn, ADMIN_EMAIL, ORIGIN } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, termsForm, section, figures, installmentRows } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml, assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { today } from '../../src/pages/format.js';
 import { isMadeUpEmail } from '../../src/accounts/people.js';
 
@@ -195,7 +195,7 @@ describe('closing a listing', () => {
   });
 });
 
-describe('made-up people: the label comes with the address', () => {
+describe('made-up people: the mark comes with the address', () => {
   it('an address in the plus form of the admin\'s email is made up; the admin\'s own is not', () => {
     const [local, domain] = ADMIN_EMAIL.split('@');
     expect(isMadeUpEmail(env, `${local}+debora@${domain}`)).toBe(true);
@@ -205,7 +205,7 @@ describe('made-up people: the label comes with the address', () => {
     expect(isMadeUpEmail({}, `${local}+debora@${domain}`)).toBe(false);
   });
 
-  it('an account made with such an address carries the label, and its listing shows it; buying is not closed for it', async () => {
+  it('an account made with such an address is marked made up, and its listing names it by first name; buying is not closed for it', async () => {
     const [local, domain] = ADMIN_EMAIL.split('@');
     const sellerEmail = `${local}+seller@${domain}`;
     const clientEmail = `${local}+maker@${domain}`;
@@ -221,14 +221,16 @@ describe('made-up people: the label comes with the address', () => {
     expect((await list(seller, good, madeUpId)).status).toBe(303);
     const l = await lastListing();
     const html = await (await p.client.get(`/listings/${l.id}`)).text();
-    assertMadeUpLabelled(html, ['Thessaly']);
+    expect(html).toContain('Thessaly');
+    expect(html).not.toContain('made-up-label');
     expect(html).toContain(shown(t, 'buy_not_set_up'));
     expect(html).not.toContain(shown(t, 'listing_buying_closed'));
-    assertMadeUpLabelled(await (await p.client.get('/marketplace')).text(), ['Thessaly']);
-    // The picture request names the made-up seller with the label, as plain text.
+    expect(await (await p.client.get('/marketplace')).text()).toContain('Thessaly');
+    // The picture request names the seller by first name, as plain text.
     await seller.post(`/listings/${l.id}/ask`);
     const asked = await env.DB.prepare("SELECT text FROM message WHERE about_listing_id = ?").bind(l.id).first();
-    expect(asked.text).toContain('Thessaly (made up)');
+    expect(asked.text).toContain('Thessaly');
+    expect(asked.text).not.toContain('(made up)');
     // The client sees a mark next to "Messages" until they open them; the link in the
     // message can be clicked; an address of another site stays plain text.
     const mark = 'class="unread-dot"';

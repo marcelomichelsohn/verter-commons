@@ -3,7 +3,7 @@ import { setup, browser, captureLog, pathOf, tokenOf, signUpAndIn, shown } from 
 import { words } from '../../src/commons.js';
 import { formatDate, today } from '../../src/pages/format.js';
 import { INVITATION_DAYS } from '../../src/accounts/links.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 
 const t = words('accounts');
 

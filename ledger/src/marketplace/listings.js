@@ -39,7 +39,7 @@ export async function findListing(db, idText) {
 }
 
 // Buying is closed during the alpha on a listing from an agreement with a real person:
-// either of its two people not labelled made up.
+// either of its two people not marked made up.
 export const withRealPerson = (found) => found.seller.made_up !== 1 || found.client.made_up !== 1;
 
 // Units being paid for right now on a listing.

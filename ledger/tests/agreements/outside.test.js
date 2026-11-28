@@ -8,7 +8,7 @@ import {
   providerAndClient, formWithOriginal, idFrom, sign, section,
 } from '../helpers/agreements.js';
 import { words, rules } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { formatDate, today } from '../../src/pages/format.js';
 
 const t = words('agreements');

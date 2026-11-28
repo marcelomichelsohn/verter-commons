@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
 import { providerAndClient, agreementInForce, section, figures, installmentRows } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { formatDate, formatMonth, today } from '../../src/pages/format.js';
 
 const r = words('results');

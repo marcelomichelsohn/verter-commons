@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setup, browser, captureLog, tokenOf, signUpAndIn, ADMIN_EMAIL } from '../helpers/worker.js';
 import { person } from '../helpers/fixtures.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });

@@ -64,13 +64,15 @@ describe('the homepage and the Docs page', () => {
   });
 });
 
-describe('a made-up person is printed with the label', () => {
+describe('a made-up person is printed by first name, with no tag', () => {
   it('on their own page', async () => {
     const { db, env, dispose } = await setup();
     const id = await person(db, { first_name: 'Plimby', email: 'plimby@example.test', is_provider: 1, made_up: 1 });
     const b = browser(env);
     b.cookie = await sessionFor(db, id);
-    expect(await (await b.get('/me')).text()).toContain('Plimby <span class="made-up-label">made up</span>');
+    const html = await (await b.get('/me')).text();
+    expect(html).toContain('Plimby');
+    expect(html).not.toContain('made-up-label');
     await dispose();
   });
 });

@@ -97,8 +97,7 @@ function networkSection(net, env) {
     const label = net.links.length === 1
       ? t('network_label_one', { names })
       : t('network_label', { names, count: net.links.length });
-    drawing = html`<figure class="vc-net">${networkSvg(net, { label })}
-      ${net.people.some((p) => p.made_up) ? html`<figcaption>${say(t, 'network_made_up_note')}</figcaption>` : ''}</figure>`;
+    drawing = html`<figure class="vc-net">${networkSvg(net, { label })}</figure>`;
   }
   return html`<section class="vc-sec vc-land-net" id="network">${sectionHead(1, title)}${markdown(rest)}
     ${drawing}${totals(net, env)}</section>`;

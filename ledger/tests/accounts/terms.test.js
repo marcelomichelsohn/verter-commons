@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setup, browser, captureLog, tokenOf, sessionFor, shown } from '../helpers/worker.js';
 import { person } from '../helpers/fixtures.js';
 import { termsOfService, words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { termsVersion } from '../../src/accounts/terms-version.js';
 import { formatDate } from '../../src/pages/format.js';
 

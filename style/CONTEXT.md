@@ -14,7 +14,7 @@ A button that can't be undone never sits next to a link in a list. It lives on t
 ## How the parts are used
 - The main next step on a page is a teal block. Everything else you can press is a bark block. A button in a list is a small bark block.
 - A refusal lies on the vermilion hatching. A note is mint. The alpha warning is the tan band at the top of every page.
-- A made-up person always carries the "made up" badge, in text and in the network drawing (a dashed knot and the words under the name).
+- Names carry no badge: the alpha line at the top of every page says that names are made up unless stated differently.
 
 ## Files, in the order to read them
 1. `sign-off.md`: who approved the look, when, and the fingerprints of the two signed files. **If tokens.css or pack.css changes, the sign-off is void** and the look must be approved again.

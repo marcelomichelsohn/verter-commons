@@ -5,7 +5,7 @@
 3. Marketplace money never passes through anyone in the middle; it goes straight to the seller. The only money through Marcelo: the voluntary contributions and the 5%, shown openly. in force since: 2026-11-23
 4. No agreement changes without both people signing; every new version shows what changed. in force since: 2026-11-23
 5. No real money moves during the alpha: Stripe in test mode, contributions and the 5% in test mode, warning on every page. in force since: 2026-11-26
-6. A made-up person is never shown as real; the made-up network stays on the homepage only with its "made up" label. in force since: 2026-11-23
+6. A made-up person is never shown as real: every page says at the top that names are made up unless stated differently. in force since: 2026-11-28
 7. Nobody uses the platform before accepting the terms of service. in force since: 2026-11-23
 8. The system never steps into a dispute between the two people. in force since: 2026-11-23
 

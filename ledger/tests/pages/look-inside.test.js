@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';
 import { seedAgreement } from '../helpers/fixtures.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 
 const t = words('look-inside');
 const openings = async (db, id) => (await db.prepare(

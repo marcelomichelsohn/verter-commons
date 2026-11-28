@@ -6,7 +6,7 @@
 // threads"), worked out here on the server, so it needs no script and every visitor
 // sees the same picture.
 import { html, raw } from './html.js';
-import { assertPublicSafe, versionInForce, MADE_UP_LABEL } from '../guards/index.js';
+import { assertPublicSafe, versionInForce } from '../guards/index.js';
 import { liveEntries } from '../agreements/read.js';
 import { totals } from '../money/totals.js';
 
@@ -152,9 +152,8 @@ function drawing({ people, links }, { label, W, most, cls }) {
   });
   const nodes = people.map((p, i) => {
     const { x, y } = knots[i];
-    return `<g class="pn${p.made_up ? ' mu' : ''}"><circle class="kc f-paper s-ink" cx="${f(x)}" cy="${f(y)}" r="7" stroke-width="3"/>`
+    return `<g class="pn"><circle class="kc f-paper s-ink" cx="${f(x)}" cy="${f(y)}" r="7" stroke-width="3"/>`
       + `<text class="t-lab halo" x="${f(x)}" y="${f(y + 32)}" text-anchor="middle">${String(html`${p.first_name}`)}</text>`
-      + (p.made_up ? `<text class="t-caps halo" x="${f(x)}" y="${f(y + 48)}" text-anchor="middle">${String(html`${MADE_UP_LABEL}`).toUpperCase()}</text>` : '')
       + '</g>';
   });
   return (`<svg class="myc ${cls}" viewBox="0 0 ${W} ${f(height)}" role="img" aria-label="${String(html`${label}`)}">`

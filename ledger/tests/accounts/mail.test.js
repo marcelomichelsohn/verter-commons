@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setup, browser, captureLog, tokenOf } from '../helpers/worker.js';
 import { sendMail, RESEND_URL } from '../../src/mail.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { SIGN_IN_MINUTES } from '../../src/accounts/links.js';
 
 const t = words('accounts');

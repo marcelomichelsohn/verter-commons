@@ -2,7 +2,7 @@
 // contributes without an account, and a person who hasn't accepted the terms can too;
 // a contribution is written once; the top of every page shows the cost and the total;
 // the 2% counts what the rules say; a provider is on the public page only once they
-// wrote their entry, with the made-up label when they are made up.
+// wrote their entry.
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import {
   setup, browser, captureLog, shown, signUpAndIn, sessionFor, tokenOf, ADMIN_EMAIL,
@@ -11,7 +11,6 @@ import { agreementInForce, figures } from '../helpers/agreements.js';
 import { person } from '../helpers/fixtures.js';
 import { words, costs } from '../../src/commons.js';
 import { STRIPE_API } from '../../src/stripe.js';
-import { assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
 import { receivedThroughLedger, twoPercentOf } from '../../src/money/received.js';
 import { today } from '../../src/pages/format.js';
 
@@ -182,7 +181,8 @@ describe('the providers page', () => {
     expect((await provider.post('/providers/mine', { shown_name: 'Thessaly Web', offers: 'Small online shops.', contact: 'thessaly@example.test', links: 'https://example.test/thessaly' })).status).toBe(303);
     const html = await (await visitor.get('/providers')).text();
     expect(html).toContain('Small online shops.');
-    assertMadeUpLabelled(html, ['Thessaly Web']);
+    expect(html).toContain('Thessaly Web');
+    expect(html).not.toContain('made-up-label');
     expect(html).not.toContain('Corwen');
   });
 

@@ -7,7 +7,7 @@ import {
   providerAndClient, writeAgreement, agreementInForce, sign, waitingVersionId, termsForm, section,
 } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 
 const t = words('agreements');
 const says = async (res, key) => expect(await res.text()).toContain(escapeHtml(t(key)));

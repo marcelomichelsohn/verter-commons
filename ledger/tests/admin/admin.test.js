@@ -12,8 +12,8 @@ import {
 } from '../helpers/agreements.js';
 import { seedAgreement } from '../helpers/fixtures.js';
 import { words } from '../../src/commons.js';
-import { assertReadLeavesOpening, assertMadeUpLabelled } from '../../src/guards/index.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { assertReadLeavesOpening } from '../../src/guards/index.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { findByEmail } from '../../src/accounts/people.js';
 import { formatMoment } from '../../src/pages/format.js';
 import * as admin from '../../src/routes/admin.js';
@@ -65,10 +65,12 @@ describe('the list', () => {
     }
   });
 
-  it('prints a made-up person with the label', async () => {
+  it('prints a made-up person by first name, with no tag', async () => {
     await seedAgreement(env.DB, { madeUp: true, provider: { first_name: 'Orvak' }, client: { first_name: 'Selbin' } });
     const html = await (await adminB.get('/admin')).text();
-    assertMadeUpLabelled(html, ['Orvak', 'Selbin']);
+    expect(html).toContain('Orvak');
+    expect(html).toContain('Selbin');
+    expect(html).not.toContain('made-up-label');
   });
 });
 

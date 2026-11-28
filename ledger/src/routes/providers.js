@@ -1,5 +1,5 @@
 // The providers page: public, no sign-in. Each provider writes their own entry and
-// appears only once they have; a made-up provider carries the label.
+// appears only once they have.
 import { words } from '../commons.js';
 import { personName } from '../guards/index.js';
 import { html, raw, say } from '../pages/html.js';
@@ -9,12 +9,12 @@ import { plateOf } from '../pages/people-parts.js';
 import { field, form, readForm } from '../pages/form.js';
 
 const t = words('providers');
-// One provider's entry as the pack's card: their initials, the shown name (with the label
-// when made up), what they offer, and how to reach them. The public page and the preview
+// One provider's entry as the pack's card: their initials, the shown name, what they
+// offer, and how to reach them. The public page and the preview
 // on the provider's own form use the same card.
-const entryCard = (e, madeUp) => card({
+const entryCard = (e) => card({
   initials: initialsOf(e.shown_name),
-  name: raw(personName({ first_name: e.shown_name, made_up: madeUp })),
+  name: raw(personName({ first_name: e.shown_name })),
   text: say(t, 'offers', { text: e.offers }),
   action: html`<p class="vc-prov-line">${say(t, 'contact', { text: e.contact })}</p>
     ${e.links ? html`<p class="vc-prov-line">${say(t, 'links', { text: e.links })}</p>` : ''}`,
@@ -25,7 +25,7 @@ const MAX = { shown_name: 80, offers: 600, contact: 200, links: 400 };
 
 async function providersPage(ctx) {
   const { results } = await ctx.db.prepare(
-    `SELECT e.*, p.made_up FROM provider_entry e JOIN person p ON p.id = e.person_id
+    `SELECT e.* FROM provider_entry e JOIN person p ON p.id = e.person_id
       WHERE p.is_provider = 1 ORDER BY e.shown_name COLLATE NOCASE, e.person_id`,
   ).all();
   const common = words('common');
@@ -36,7 +36,7 @@ async function providersPage(ctx) {
     body: html`<p>${say(t, 'intro')}</p>
       ${results.length === 0
     ? html`<div class="vc-prov-empty">${empty(say(t, 'none'), '', mine || (ctx.person ? '' : linkButton('/sign-up', say(common, 'nav_sign_up'), { look: 'bark', small: true })))}</div>`
-    : html`${mine ? html`<div class="actions">${mine}</div>` : ''}${cards(results.map((e) => entryCard(e, e.made_up)))}`}`,
+    : html`${mine ? html`<div class="actions">${mine}</div>` : ''}${cards(results.map((e) => entryCard(e)))}`}`,
   });
 }
 
@@ -63,7 +63,7 @@ async function minePage(ctx, { values = null, error = null, status = 200 } = {})
         ],
       }))}
         ${entry ? plateOf(null, form({ action: '/providers/mine/remove', button: t('remove_button'), look: 'verm' }), { tone: 'tan', attrs: html` data-plate="remove"` }) : ''}</div>
-        ${entry ? html`<div class="vc-mine-preview"><span class="caps">${t('preview_caps')}</span>${cards(entryCard(entry, ctx.person.made_up))}</div>` : ''}</div>
+        ${entry ? html`<div class="vc-mine-preview"><span class="caps">${t('preview_caps')}</span>${cards(entryCard(entry))}</div>` : ''}</div>
       <p><a href="/providers">${t('title')}</a></p>`,
   });
 }

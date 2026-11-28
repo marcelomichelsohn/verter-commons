@@ -1,7 +1,7 @@
 # cast/: the made-up people and agreements
 
 ## What this is
-The people and agreements invented to show how the commons works. Nobody here exists. They are typed into the live system by hand, to show it working. After they are erased from the live system, the homepage draws the network, labeled as made up, from these files.
+The people and agreements invented to show how the commons works. Nobody here exists. They are typed into the live system by hand, to show it working. After they are erased from the live system, the homepage draws the network from these files.
 
 ## Files
 | File | Holds |
@@ -22,4 +22,4 @@ The people and agreements invented to show how the commons works. Nobody here ex
 ## Never
 - A real person's name or business.
 - An amount taken from a real agreement.
-- A made-up person shown anywhere without the label.
+- A page that shows a made-up person without the line at the top saying that names are made up unless stated differently.

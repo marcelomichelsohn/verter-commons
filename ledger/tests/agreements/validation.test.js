@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog } from '../helpers/worker.js';
 import { providerAndClient, termsForm, idFrom } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 
 const t = words('agreements');
 const NO_INSTALLMENTS = Object.fromEntries([0, 1, 2].flatMap((i) => [

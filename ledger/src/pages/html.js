@@ -1,7 +1,7 @@
 // HTML with escaping by default: every value put into html`...` is escaped unless it is
 // already HTML (made by html`...`, raw(), say() or name()).
 import { personName } from '../guards/index.js';
-import { escapeHtml } from '../guards/made-up-label.js';
+import { escapeHtml } from '../guards/made-up-notice.js';
 
 class Html {
   constructor(text) { this.text = text; }
@@ -29,5 +29,5 @@ export function html(strings, ...values) {
 //   say(t, 'me_let_in_by', { name: name(inviter) })
 export const say = (t, key, vars) => raw(t.parts(key, vars, (piece) => render(piece)).join(''));
 
-// The one way a page prints a person: through the made-up label helper.
+// The one way a page prints a person: first name only.
 export const name = (person) => raw(personName(person));

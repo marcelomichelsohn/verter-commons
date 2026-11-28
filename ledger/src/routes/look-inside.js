@@ -49,7 +49,7 @@ async function list(ctx) {
   });
 }
 
-// "Ilka [made up] and Toma [made up]": the two people of a listed agreement.
+// "Ilka and Toma": the two people of a listed agreement.
 const pairOf = (r) => say(t, 'line_pair', {
   provider: name({ first_name: r.provider_first_name, made_up: 1 }),
   client: name({ first_name: r.client_first_name, made_up: 1 }),

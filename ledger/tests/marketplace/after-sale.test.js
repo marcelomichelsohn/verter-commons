@@ -9,7 +9,6 @@ import {
 } from '../helpers/worker.js';
 import { agreementInForce } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
-import { assertMadeUpLabelled } from '../../src/guards/made-up-label.js';
 import { recordSale } from '../../src/routes/checkout.js';
 
 const t = words('marketplace');
@@ -105,14 +104,15 @@ describe('impressions', () => {
   const about = (id) => `/people/${id}/impressions`;
   const impressions = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM impression').first()).n;
 
-  it('the buyer writes about the seller; the page shows who delivered, and the made-up label', async () => {
+  it('the buyer writes about the seller; the page shows who delivered, by first name', async () => {
     const res = await buyer.post(`/sales/${saleId}/impression`, { text: 'Kind and on time.' });
     expect(res.status).toBe(303);
     expect(res.headers.get('Location')).toBe(about(ids.seller));
     const html = await (await outsider.get(about(ids.seller))).text();
     expect(html).toContain('Kind and on time.');
     expect(html).toContain('delivered by Corwen');
-    assertMadeUpLabelled(html, ['Thessaly', 'Corwen']);
+    expect(html).toContain('Thessaly');
+    expect(html).not.toContain('made-up-label');
     expect(html).toContain(shown(t, 'impressions_report', { address: ADMIN_EMAIL }));
   });
 

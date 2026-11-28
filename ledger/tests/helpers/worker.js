@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import worker from '../../src/index.js';
 import { GuardError } from '../../src/guards/index.js';
 import { alphaWarning } from '../../src/commons.js';
-import { escapeHtml } from '../../src/guards/made-up-label.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import { sha256Hex, inMinutes } from '../../src/accounts/tokens.js';
 import { readFileSync } from 'node:fs';
 import { freshDb } from './db.js';

@@ -6,6 +6,7 @@ import { html, say, raw } from './html.js';
 import { formatMoney } from './format.js';
 import { STYLESHEET_PATH, FONTS_HREF } from './style.js';
 import { linkButton } from './parts.js';
+import { assertMadeUpNotice } from '../guards/index.js';
 
 const common = words('common');
 const KNOT = raw('<span class="kn" aria-hidden="true"></span>');
@@ -80,6 +81,7 @@ ${body}
 </div>
 </body>
 </html>`;
+  assertMadeUpNotice(String(doc));
   return new Response(String(doc), {
     status,
     headers: { 'content-type': 'text/html; charset=utf-8', ...headers },

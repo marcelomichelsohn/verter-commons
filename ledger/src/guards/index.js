@@ -5,7 +5,7 @@ export { assertPublicSafe } from './public-page.js';
 export { paymentPlan, assertStraightToSeller, fivePercentOf } from './straight-to-seller.js';
 export { versionInForce, assertBothSigned } from './both-sign.js';
 export { assertTestMode } from './test-mode.js';
-export { personName, personNameText, assertMadeUpLabelled, MADE_UP_LABEL } from './made-up-label.js';
+export { personName, personNameText, assertMadeUpNotice, MADE_UP_NOTICE } from './made-up-notice.js';
 export {
   requireTerms, acceptedCurrentTerms, TermsRequired, isOpenBeforeTerms,
 } from './terms-first.js';
