@@ -11,9 +11,8 @@ The people and agreements invented to show how the commons works. Nobody here ex
 | agreements/<nn>-<provider>-<client>.md | one made-up agreement, field by field as in ../commons/rules/each-agreement-decides.md, and what happened in it; the first line says MADE UP |
 | cast.json | everything above as data, for the script that loads it |
 | tools/generate.py | writes all of the above from a seed |
-| tools/check.py ⏳ | compares the totals on the live homepage with these files |
-
-> ⏳ = not written yet: it is created when the work first needs it.
+| tools/load.js | turns cast.json into the SQL that loads it into an empty ledger; ../ledger/tests/cast/load.test.js checks it first |
+| tools/check.py | compares the totals and names on the live homepage with these files, once, right after the load |
 
 ## Changing the cast
 - **Working inputs:** the seed in tools/generate.py. Change it there and run it again; never edit the files it writes.

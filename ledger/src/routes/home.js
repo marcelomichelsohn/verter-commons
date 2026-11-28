@@ -84,7 +84,8 @@ function totals(net, env) {
       ${figure(t('total_goods', { days }), m(net.totals.goodsLastMonth))}
       ${figure(t('total_connections'), String(net.people.length))}
     </div>
-    <p>${say(t, 'totals_note')}</p></div>`;
+    <p>${say(t, 'totals_note')}</p>
+    <p>${say(t, 'cast_line')}</p></div>`;
 }
 
 function networkSection(net, env) {

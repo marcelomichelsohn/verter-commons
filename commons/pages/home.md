@@ -14,6 +14,7 @@ The words around the network and its totals, the button to look inside, the bloc
 - `total_goods`: Goods and services exchanged, in the last {days} days
 - `total_connections`: People joined by an agreement or a sale
 - `totals_note`: These are sums for the whole network. No single agreement's amount is shown here.
+- `cast_line`: Most of the made-up people and their agreements were added by a computer program, not typed in on this site. Their dates are invented too, starting in July 2026.
 - `blocks_title`: Where to go next
 - `block_marketplace_title`: The marketplace
 - `block_marketplace_text`: Clients can pay providers with their own goods and services, and providers sell them here for money. Open to providers, their clients and anyone a provider invites.
