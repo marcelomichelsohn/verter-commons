@@ -1,0 +1,7 @@
+Homepage read at 2026-11-28T20:37:18+00:00 from https://vertercommons.org/
+ok   Paid in money, last 30 days: homepage R$ 25,333.32, cast R$ 25,333.32
+ok   Paid as a share of revenue: homepage R$ 100,025.00, cast R$ 100,025.00
+ok   Goods and services, last 30 days: homepage R$ 12,720.00, cast R$ 12,720.00
+ok   People joined by an agreement or a sale: homepage 66, cast 66
+ok   names in the network: 66 on the homepage, 66 in the cast
+MATCH

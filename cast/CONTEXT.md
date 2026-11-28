@@ -13,6 +13,7 @@ The people and agreements invented to show how the commons works. Nobody here ex
 | tools/generate.py | writes all of the above from a seed |
 | tools/load.js | turns cast.json into the SQL that loads it into an empty ledger; ../ledger/tests/cast/load.test.js checks it first |
 | tools/check.py | compares the totals and names on the live homepage with these files, once, right after the load |
+| check-output-2026-11-28.txt | what check.py printed when it ran on the live homepage right after the load |
 
 ## Changing the cast
 - **Working inputs:** the seed in tools/generate.py. Change it there and run it again; never edit the files it writes.
