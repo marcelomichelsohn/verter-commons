@@ -6,11 +6,13 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `list_title`: Your agreements
 - `list_as_provider`: As the provider
 - `list_as_client`: As the client
-- `list_none`: None yet.
-- `list_line`: With {name}: {state}.
-- `list_open`: Open it
-- `list_payments_due`: {count} due
-- `list_reports_to_send`: {count} to send
+- `list_empty_title`: No agreements yet
+- `list_count`: {count} agreements
+- `list_count_one`: 1 agreement
+- `list_open`: Open
+- `list_tag_sign`: Waiting for your signature
+- `list_payments_due`: {count} installments due
+- `list_reports_to_send`: {count} reports to send
 - `list_write_link`: Write an agreement
 - `state_waiting`: waiting for signatures
 - `state_waiting_outside`: signed outside the system, waiting to be confirmed here
@@ -21,7 +23,14 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 
 ## Write an agreement
 - `write_title`: Write an agreement
-- `write_intro`: You write the agreement, your client reads it, and both of you sign it. Nothing in it is in force until you both have.
+- `write_intro`: You write the agreement, your client reads it, and both of you sign it.
+- `write_in_force_note`: Nothing in it is in force until you both have.
+- `write_steps_label`: How an agreement is made
+- `step_write`: Write it
+- `step_client_reads`: Your client reads it
+- `step_both_sign`: Both sign
+- `step_propose`: Propose
+- `step_other_reads`: The other reads it
 - `write_only_providers`: Only a provider can write an agreement. You can become a provider from your page.
 - `write_no_clients`: None of your clients has joined yet. Invite your client first, and write the agreement once they join.
 - `write_invite_link`: Invite a client
@@ -39,6 +48,9 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `outside_question`: Already signed somewhere else?
 - `outside_help`: Leave it empty if the two of you sign it here.
 - `errors_intro`: The agreement was not saved. Fix these, then save again:
+- `broke_caps`: Not saved
+- `broke_title`: {count} things to fix
+- `broke_title_one`: One thing to fix
 
 ## What the form refuses
 - `error_client`: Choose your client from the list.
@@ -95,6 +107,13 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 
 ## The agreement's page
 - `page_title`: Agreement
+- `crumbs_label`: Where you are
+- `crumb_with`: Agreement with {name}
+- `slip_since`: since {date}
+- `steps_label`: Where the agreement stands
+- `step_written`: Written
+- `step_signed`: Signed by both
+- `step_in_force`: In force
 - `page_between`: {provider} is the provider and {client} is the client.
 - `outside_note`: This agreement was signed outside the system on {date}, and its original is attached.
 - `outside_download`: Download the original
@@ -125,12 +144,12 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `version_written`: Version {number}, written by {name} on {date}.
 - `signatures_title`: Signatures
 - `confirmations_title`: Recorded and confirmed here
-- `signed_by`: Signed by {name} on {date}.
-- `recorded_by`: Recorded here by {name} on {date}.
-- `confirmed_by`: Confirmed here by {name} on {date}.
-- `not_signed_yet`: {name} hasn't signed yet.
-- `not_recorded_yet`: {name} hasn't recorded it here yet.
-- `not_confirmed_yet`: {name} hasn't confirmed it here yet.
+- `signed_by`: Signed by {name} on {date}
+- `recorded_by`: Recorded here by {name} on {date}
+- `confirmed_by`: Confirmed here by {name} on {date}
+- `not_signed_yet`: {name} hasn't signed yet
+- `not_recorded_yet`: {name} hasn't recorded it here yet
+- `not_confirmed_yet`: {name} hasn't confirmed it here yet
 - `sign_button`: Sign this version
 - `record_button`: Record it here
 - `confirm_button`: Confirm it here
@@ -240,8 +259,5 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `entry_unit_one`: 1 unit
 - `entry_unit_one_for`: 1 unit, {amount}
 - `entry_by_marketplace`: The marketplace
-- `entry_line_amount`: {date}: {kind}, {amount}. Entered by {name} on {entered}.
-- `entry_line_units`: {date}: {kind}, {units}. Entered by {name} on {entered}.
-- `entry_line_sale`: {date}: {kind}, {units}, for {amount}. Entered by the marketplace on {entered}.
 - `payments_help_short`: Record each payment here so you both see the same balance.
 - `payments_how_title`: How payments work

@@ -11,6 +11,7 @@ The public page where providers are found, and the form where each provider writ
 - `mine_link`: Write or change your own entry
 - `mine_title`: Your entry on the providers page
 - `mine_intro`: This page is public: anyone on the internet can read what you write here. You appear on it only once you save an entry, and you can remove it at any time.
+- `preview_caps`: How it looks on the providers page
 - `name_label`: The name to show
 - `name_help`: Your own name, or the name you work under.
 - `offers_label`: What you offer

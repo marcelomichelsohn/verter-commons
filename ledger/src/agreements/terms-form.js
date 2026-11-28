@@ -353,7 +353,7 @@ function installmentsInput(f, values, error) {
       ${box({ id: a, label: t('installment_amount_label'), control: html`<input id="${a}" type="text" name="${a}" value="${values[a] ?? ''}" inputmode="decimal" data-installment>` })}
       ${box({ id: d, label: t('installment_due_label'), control: html`<input id="${d}" type="date" name="${d}" value="${values[d] ?? ''}">` })}</li>`);
   }
-  return html`<fieldset class="installments" id="${anchorOf(f.key)}" tabindex="-1"${error ? html` aria-invalid="true"` : ''}><legend>${f.label}</legend>
+  return html`<fieldset class="installments vc-installments" id="${anchorOf(f.key)}" tabindex="-1"${error ? html` aria-invalid="true"` : ''}><legend>${f.label}</legend>
     <small>${helpFor(f)} ${t('installments_help')}</small>
     <ol>${rows}</ol>
     <p class="worked-out" data-out="installments-left"></p>
@@ -387,6 +387,12 @@ function input(f, values, { exempt, errorOf }) {
 const checkbox = (name, label, values, error) => html`<div class="picks" id="${anchorOf(name)}" tabindex="-1">${pick(html`<input type="checkbox" class="k ck" name="${name}"${isOn(values[name]) ? html` checked` : ''}>`, label)}
   ${error ? html`<strong class="error">${error}</strong>` : ''}</div>`;
 
+// One part of the form on a plate, its heading the plate's caps title (the pack's settings
+// block), still a fieldset so the heading names the fields in it.
+//   attrs  already-escaped attributes (html`...`): an id to link a refusal to, a data-part
+export const setPlate = (title, body, attrs = '') => html`<fieldset class="blk-plate vc-group vc-set"${attrs}><legend class="caps">${title}</legend>
+  ${body}</fieldset>`;
+
 // The fieldsets of the terms, in the order of each-agreement-decides.md, with the
 // worked-out lines between them.
 //   values           what the form shows
@@ -408,10 +414,10 @@ export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null
     if (first === 'not_in_money_total') {
       // The percentage comes first: the two decide it, and the total comes from it.
       before = html`<p class="worked-out" data-out="rest">${say(t, 'form_rest_needs_price')}</p>
-        <p>${field({
+        ${field({
           name: ADDED_PERCENT, id: anchorOf(ADDED_PERCENT), label: t('added_percent_label'), value: values[ADDED_PERCENT] ?? '',
           help: t('added_percent_help'), required: false, inputmode: 'decimal',
-        })}</p>`;
+        })}`;
       after = html`<p class="worked-out" data-out="total"></p>`;
     }
     if (first === 'goods_unit') {
@@ -424,11 +430,9 @@ export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null
     if (first === 'monthly_fee') before = html`<p>${say(t, shown.length ? 'form_running_costs_fee' : 'form_running_costs')}</p>`;
     if (shown.length === 0 && !before) return '';
     const wrap = first === 'goods_unit' || first === 'not_in_money_total' ? 'rest' : part;
-    return html`<fieldset${wrap ? html` data-part="${wrap}"` : ''}><legend>${s.title}</legend>
-      ${before}
-      ${shown.map((f) => html`<p>${input(f, values, opts)}</p>`)}
-      ${after}
-    </fieldset>`;
+    return setPlate(s.title, html`${before}
+      ${shown.map((f) => input(f, values, opts))}
+      ${after}`, wrap ? html` data-part="${wrap}"` : '');
   });
 }
 

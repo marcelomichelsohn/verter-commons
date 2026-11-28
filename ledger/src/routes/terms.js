@@ -3,6 +3,8 @@
 import { alphaWarning, termsOfService, words } from '../commons.js';
 import { html, say } from '../pages/html.js';
 import { markdown } from '../pages/markdown.js';
+import { alert } from '../pages/parts.js';
+import { plateOf } from '../pages/people-parts.js';
 import { page, redirect } from '../pages/layout.js';
 import { form } from '../pages/form.js';
 import { formatDate } from '../pages/format.js';
@@ -19,18 +21,14 @@ async function termsPage(ctx) {
   // Accepted before, but the terms changed since.
   const changed = p && !current && p.terms_accepted_at;
   let accept = '';
-  if (current) accept = html`<p>${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at, ctx.env) })}</p>`;
-  else if (p) accept = form({ action: '/terms', button: t('terms_button') });
+  if (current) accept = plateOf(null, html`<p><span class="vc-tag done">${say(t, 'terms_accepted_on', { date: formatDate(p.terms_accepted_at, ctx.env) })}</span></p>`, { attrs: html` data-plate="accept"` });
+  else if (p) accept = plateOf(null, form({ action: '/terms', button: t('terms_button') }), { tone: 'mint', attrs: html` data-plate="accept"` });
   return page(ctx, {
     title: t('terms_title'),
-    body: html`${changed ? html`<p class="notice" role="status">${say(t, 'terms_changed', {
+    body: html`${changed ? alert('warning', say(t, 'terms_changed_title'), say(t, 'terms_changed', {
       date: formatDate(p.terms_accepted_at, ctx.env),
-    })}</p>` : ''}<p>${say(t, 'terms_intro')}</p>
-      <section>
-        <h2>${alpha.heading}</h2>
-        <p>${alpha.short}</p>
-        ${markdown(alpha.list)}
-      </section>
+    })) : ''}<p>${say(t, 'terms_intro')}</p>
+      <div class="vc-terms-alpha" id="alpha">${alert('warning', alpha.heading, alpha.short, markdown(alpha.list))}</div>
       <section>${markdown(termsOfService(), { shift: 1 })}</section>
       ${accept}`,
   });

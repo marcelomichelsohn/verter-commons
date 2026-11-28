@@ -88,10 +88,21 @@ ${body}
 
 export const redirect = (to, headers = {}) => new Response(null, { status: 303, headers: { Location: to, ...headers } });
 
+// The two pages for when something goes wrong: the pack's 404 block (the way back home,
+// the short text, one button) and its 500 block (the error state, its thread broken).
+import { crumbs, broke } from './parts.js';
+
+const LOST = raw('<svg class="vc-lost" viewBox="0 0 420 80" aria-hidden="true" focusable="false"><path class="s-ink f-no" d="M10 46C80 30 160 60 230 44" stroke-width="2.4"/><circle class="f-ink" cx="10" cy="46" r="6"/><circle class="f-paper s-ink" cx="236" cy="44" r="8" stroke-width="3"/><path class="s-ink f-no" d="M250 44C280 40 300 50 330 44M350 44h10M380 44h10" stroke-width="1.4" stroke-dasharray="3 5"/><path class="s-ink f-no" d="M60 40l-4-10M120 46l3 9M180 46l-3-9" stroke-width=".5"/></svg>');
+
 export const notFound = (ctx) => page(ctx, {
-  title: common('not_found_title'), body: html`<p>${say(common, 'not_found_text')}</p><div class="actions">${linkButton('/', say(common, 'nav_home'))}</div>`, status: 404,
+  title: common('not_found_title'),
+  above: crumbs([['/', say(common, 'nav_home')], [null, say(common, 'not_found_title')]], common('not_found_crumbs')),
+  body: html`<div class="vc-404" data-page="not-found">${LOST}<p>${say(common, 'not_found_text')}</p><div class="actions">${linkButton('/', say(common, 'nav_home'))}</div></div>`,
+  status: 404,
 });
 
 export const errorPage = (ctx, status = 500) => page(ctx, {
-  title: common('error_title'), body: html`<p>${say(common, 'error_text')}</p>`, status,
+  title: common('error_title'),
+  body: html`<div class="vc-500" data-page="error">${broke(String(status), say(common, 'error_broke'), say(common, 'error_text'), linkButton('/', say(common, 'nav_home')))}</div>`,
+  status,
 });

@@ -1,1 +1,75 @@
 /* The people pages: placement only, on top of the pack's parts (B5, the second pass). */
+
+/* a plate's heading is the pack's caps label, not the page's display h2 */
+.vc-body .vc-group[data-p] > h2.caps{border-top:0;padding-top:0;font-size:var(--fs-caps);letter-spacing:var(--ls-caps)}
+.vc-body .vc-group[data-p] > h2.caps::before{display:none}
+.vc-group[data-p] .vc-pnote{margin:0;font-size:var(--fs-body);line-height:1.4}
+.vc-group[data-p] dl{margin:0;display:flex;flex-direction:column;gap:4px}
+.vc-group[data-p] > .k.b,.vc-group[data-p] > form.only-button{margin-top:auto}
+.vc-group[data-p] > .k.b{align-self:flex-start;margin-left:24px}
+.vc-group[data-p] > form.only-button{margin-left:0}
+.vc-alert .abt b:empty{display:none}
+.vc-alert .abt b{overflow-wrap:anywhere}
+.vc-lead{font-size:var(--fs-read)}
+
+/* your page: the pack's dashboard, a plate per thing you come for, two across on a computer */
+.vc-me-who{margin:0;font-size:var(--fs-body);font-style:italic}
+.vc-me-phone{display:none}
+@media (max-width:640px){.vc-me-phone{display:inline}}
+.vc-me-plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--s-24)}
+.vc-me-plates .vc-group[data-p]{margin:0}
+.vc-me-plates .vc-fig-row.lead{margin-top:0;padding-top:0;border-top:0;align-items:center}
+.vc-me-plates .vc-fig-row.lead dd{font-size:var(--fs-title);line-height:1}
+.vc-body .vc-group[data-p] .vc-table{max-width:none}
+.vc-group[data-p] .vc-scroll{margin:0}
+.vc-group[data-p] > .k.b.sm{margin-top:var(--s-4)}
+
+/* the sign-in block: a lead, the form on a plate, at the width of a form */
+.vc-sign{display:flex;flex-direction:column;gap:var(--s-16);max-width:560px}
+.vc-sign .vc-group[data-p]{margin:0}
+.vc-sign .vc-group[data-p] form{gap:var(--s-16)}
+.vc-sign .fld{width:100%}
+.vc-body .vc-kinds > legend.caps{margin-bottom:var(--s-4);font-size:var(--fs-caps);letter-spacing:var(--ls-caps);text-transform:uppercase}
+.vc-kinds .pick small{margin-top:2px;font-size:var(--fs-small);font-style:italic}
+
+/* the providers page: one card per provider; your entry beside its preview */
+.vc-body .vc-prov-empty .emp p:empty{display:none}
+.vc-prov-empty .emp > div{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-12)}
+@media (max-width:560px){.vc-body .vc-prov-empty .emp{grid-template-columns:64px minmax(0,1fr)}}
+.vc-body .vc-prov-line{margin:0;font-size:var(--fs-small);line-height:1.35;overflow-wrap:anywhere}
+.vc-mine{display:grid;grid-template-columns:minmax(0,560px) 290px;gap:var(--s-24) var(--s-40);align-items:start}
+.vc-mine.alone{grid-template-columns:minmax(0,560px)}
+.vc-mine-form{display:flex;flex-direction:column;gap:var(--s-24)}
+.vc-mine-form .vc-group[data-p]{margin:0}
+.vc-mine-form .fld{width:100%}
+.vc-mine-preview{display:flex;flex-direction:column;gap:var(--s-8)}
+.vc-mine-preview .vc-cards .card{width:100%}
+@container (max-width:900px){.vc-mine{grid-template-columns:minmax(0,560px)}.vc-mine-preview{max-width:320px}}
+
+/* contributing: the totals as the pack's big number, the ways two across */
+.vc-contrib-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--s-24)}
+.vc-contrib-figs .vc-bign{max-width:none;margin:0}
+.vc-contrib-figs .bign .num{font-size:clamp(34px,15cqw,64px);line-height:1.15;white-space:nowrap}
+.vc-body .vc-table[data-table=costs]{max-width:520px}
+.vc-body .vc-table[data-table=costs] td:first-child{padding-left:30px}
+.vc-contrib-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--s-24);align-items:start}
+.vc-contrib-ways .vc-group[data-p]{margin:0}
+.vc-contrib-ways form{gap:var(--s-12)}
+.vc-contrib-ways .fld{width:100%}
+.vc-monthly{display:flex;flex-direction:column;gap:var(--s-4);padding-bottom:var(--s-12);border-bottom:var(--w-rule) solid var(--ink)}
+.vc-monthly .vc-fig-row.lead{margin-top:0;padding-top:0;border-top:0}
+.vc-monthly form.only-button{margin:var(--s-4) 0 0}
+.vc-body .vc-contrib-ways + section,.vc-body .vc-alert + section{margin-top:var(--s-8)}
+
+/* the terms: the alpha warning as the pack's waiting notice, its points as a list inside it */
+.vc-terms-alpha .vc-alert{margin:0}
+.vc-terms-alpha .vc-alert-act{display:block;padding-left:0;margin-top:var(--s-8)}
+.vc-terms-alpha .vc-alert-act ul{margin:0}
+.vc-terms-alpha .vc-alert-act li{font-size:var(--fs-body);line-height:1.4}
+
+/* not found and the error page: the pack's 404 and 500 blocks */
+.vc-404{display:flex;flex-direction:column;gap:var(--s-16)}
+.vc-lost{width:min(100%,420px);height:auto}
+.vc-500 .vc-broke .err .k.b{margin-left:24px}
+.vc-body .vc-500 .errbig{border-top:0;padding-top:0}
+.vc-body .vc-500 .errbig::before{display:none}

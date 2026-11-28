@@ -62,6 +62,8 @@ afterAll(async () => { vi.unstubAllGlobals(); log.stop(); await dispose(); });
 const total = async () => (await env.DB.prepare('SELECT COALESCE(SUM(amount), 0) AS n FROM contribution').first()).n;
 const lastPage = () => [...pages.keys()].at(-1);
 const pay = (id) => { pages.get(id).payment_status = 'paid'; };
+// The totals on the page's big numbers, as { 'contributed.everyone': 'R$ 0.00', ... } (data-big marks each one).
+const bigs = (html) => Object.fromEntries([...html.matchAll(/data-big="([a-z.]+)"><span class="caps">[^<]*<\/span><span class="num">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]));
 
 describe('contributing', () => {
   it('the top of every page shows the cost and the total, signed in or not', async () => {
@@ -160,8 +162,9 @@ describe('the 2% a provider is asked for', () => {
     // The page keeps apart what everyone gave and what this person gave.
     const mine = (await env.DB.prepare('SELECT SUM(amount) AS n FROM contribution WHERE person_id = (SELECT provider_id FROM agreement WHERE id = ?)').bind(agreementId).first()).n;
     const after = await (await provider.get('/contribute')).text();
-    expect(figures(after)['contributed.yours']).toBe(`R$ ${(mine / 100).toFixed(2)}`);
-    expect(figures(await (await browser(env).get('/contribute')).text())['contributed.yours']).toBeUndefined();
+    expect(bigs(after)['contributed.yours']).toBe(`R$ ${(mine / 100).toFixed(2)}`);
+    expect(bigs(after)['contributed.everyone']).toBe(`R$ ${((await total()) / 100).toFixed(2)}`);
+    expect(bigs(await (await browser(env).get('/contribute')).text())['contributed.yours']).toBeUndefined();
     expect((await client.post('/contribute', { kind: 'two', amount: '1.00' })).status).toBe(404);
     // Once the 2% is given, asking again opens no payment page.
     const before = calls.length;

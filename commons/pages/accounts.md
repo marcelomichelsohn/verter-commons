@@ -19,6 +19,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `sign_in_button`: Send me a link
 - `check_title`: Check your email
 - `check_text`: If that email has an account here, a sign-in link is on its way. The link works once, and only for {minutes} minutes.
+- `check_alert`: Look in your inbox
 - `check_text_local`: The system is running on your own computer, so the link is shown in the window where it runs instead of being emailed.
 - `mail_not_set_up`: Email is not set up in this system yet, so no link can be sent. The admin has to set it up first.
 - `mail_failed`: The email could not be sent. Try again in a moment.
@@ -37,6 +38,7 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `terms_intro`: Read both before you go on. You can use the system only after you accept them.
 - `terms_button`: I accept the terms
 - `terms_accepted_on`: You accepted these terms on {date}.
+- `terms_changed_title`: The terms changed
 - `terms_changed`: The terms changed after you accepted them on {date}. Read them again: you can go on using the system once you accept them as they are now.
 
 ## Your page
@@ -51,6 +53,14 @@ Signing up, signing in, the terms, your own page and invitations, and the emails
 - `me_admin`: You are this ledger's admin.
 - `me_admin_link`: Go to the admin's page
 - `me_agreements_link`: Your agreements
+- `me_caps_agreements`: Agreements
+- `me_in_force`: In force
+- `me_caps_copy`: Your own copy
+- `me_caps_entry`: Providers page
+- `me_entry_on`: On the page
+- `me_entry_off`: Not written yet
+- `me_two_percent_link`: See your 2%
+- `me_caps_admin`: Admin
 - `me_become_provider_text`: A client can also be a provider and write agreements with clients of their own.
 - `me_become_provider_button`: Become a provider
 - `me_invitations_title`: Invitations you sent

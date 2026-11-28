@@ -3,7 +3,10 @@
 // sales; and impressions, with their one reply and the admin's removal of abusive ones.
 import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
-import { button, drawer } from '../pages/parts.js';
+import {
+  button, drawer, empty, crumbs,
+} from '../pages/parts.js';
+import { marketTabs, note, group } from '../marketplace/page-parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { formatMoney, formatDate } from '../pages/format.js';
@@ -13,6 +16,7 @@ import { inMarketplace, idFrom } from '../marketplace/listings.js';
 import { mailIsSetUp, sendMail, MailError } from '../mail.js';
 
 const t = words('marketplace');
+const common = words('common');
 const TEXT_MAX = 1000;
 
 // A sale with everything around it, or null.
@@ -105,52 +109,70 @@ async function messagesPage(ctx, { error = null, status = 200 } = {}) {
     if (!threads.has(key)) threads.set(key, { found, other, messages: [] });
     threads.get(key).messages.push(m);
   }
-  const line = async (m) => html`<li>${m.from_id == null ? say(t, 'message_from_system') : (m.from_id === me ? say(t, 'message_from_you') : say(t, 'message_from', { name: name(await person(m.from_id)) }))},
-    ${formatDate(m.sent_at, ctx.env)}: ${withLinks(m.text)}</li>`;
+  // Each message a dated note: who wrote it and when on a caps line, the words under it.
+  const line = async (m) => note({
+    head: html`${m.from_id == null ? say(t, 'message_from_system') : (m.from_id === me ? say(t, 'message_from_you') : say(t, 'message_from', { name: name(await person(m.from_id)) }))} · ${formatDate(m.sent_at, ctx.env)}`,
+    text: withLinks(m.text),
+    mine: m.from_id === me,
+  });
   const blocks = [];
   for (const [key, th] of [...threads].reverse()) {
-    blocks.push(html`<section id="sale-${key}">
+    blocks.push(html`<section id="sale-${key}" class="vc-thread">
       <h2>${say(t, 'thread_title', { units: th.found.sale.units, description: th.found.sale.description, name: name(th.other) })}</h2>
-      <ul>${await Promise.all(th.messages.map(line))}</ul>
-      ${messageForm(th.found.sale.id, th.other)}</section>`);
+      <ol class="vc-notes">${await Promise.all(th.messages.map(line))}</ol>
+      ${group(null, messageForm(th.found.sale.id, th.other))}</section>`);
   }
   return page(ctx, {
     title: t('messages_title'),
     status,
     body: html`${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${results.length === 0 ? html`<p>${say(t, 'messages_none')}</p>` : ''}
+      ${results.length === 0 ? empty(say(t, 'messages_none'), '') : ''}
       ${blocks}
-      ${loose.length ? html`<section id="other"><ul>${await Promise.all(loose.map(line))}</ul></section>` : ''}`,
+      ${loose.length ? html`<section id="other" class="vc-thread"><ol class="vc-notes">${await Promise.all(loose.map(line))}</ol></section>` : ''}`,
   });
 }
 
 // ---------- the seller's sales ----------
 
+// One row per sale: what, how many, to whom, for how much, when, delivered or not, and
+// the messages with the buyer. Under the table, the impression of each buyer, closed.
 async function salesPage(ctx) {
   const { results } = await ctx.db.prepare(
     `SELECT s.id FROM sale s JOIN listing l ON l.id = s.listing_id WHERE l.seller_id = ? ORDER BY s.id DESC`,
   ).bind(ctx.person.id).all();
-  const blocks = [];
+  const rows = [];
+  const impressions = [];
   for (const r of results) {
     const found = await findSale(ctx.db, r.id);
     const { sale, buyer } = found;
-    blocks.push(html`<li id="sale-${sale.id}">${say(t, 'sale_line', {
-      units: sale.units, description: sale.description, buyer: name(buyer), total: formatMoney(sale.price, ctx.env), date: formatDate(sale.sold_at, ctx.env),
-    })}
-      ${sale.redeemed_at ? say(t, 'purchase_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : say(t, 'purchase_not_delivered')}
-      <a href="/messages#sale-${sale.id}-${buyer.id}">${say(t, 'messages_title')}</a> ·
+    rows.push(html`<tr id="sale-${sale.id}" data-sale="${sale.id}"><td>${sale.description}</td>
+      <td class="n" data-label="${t('buy_units_label')}">${String(sale.units)}</td>
+      <td data-label="${t('col_buyer')}">${name(buyer)}</td>
+      <td class="n" data-label="${t('fig_total')}">${formatMoney(sale.price, ctx.env)}</td>
+      <td data-label="${t('col_when')}">${formatDate(sale.sold_at, ctx.env)}</td>
+      <td data-label="${t('col_state')}"><span class="vc-tag${sale.redeemed_at ? ' done' : ''}">${sale.redeemed_at ? t('tag_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : t('tag_waiting')}</span></td>
+      <td class="vc-step"><a class="vc-msg" href="/messages#sale-${sale.id}-${buyer.id}">${say(t, 'messages_title')}</a></td></tr>`);
+    impressions.push(html`<div class="vc-impression-of" id="impression-sale-${sale.id}">
+      <h3>${say(t, 'thread_title', { units: sale.units, description: sale.description, name: name(buyer) })}</h3>
       <a href="/people/${buyer.id}/impressions">${say(t, 'impressions_link', { name: name(buyer) })}</a>
-      ${await impressionForm(ctx, found)}</li>`);
+      ${await impressionForm(ctx, found)}</div>`);
   }
   return page(ctx, {
     title: t('sales_title'),
-    body: html`${blocks.length === 0 ? html`<p>${say(t, 'sales_none')}</p>` : html`<ul>${blocks}</ul>`}
-      <p><a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
+    wide: true,
+    body: html`${marketTabs(ctx, 'sales')}
+      ${rows.length === 0 ? empty(say(t, 'sales_none'), '') : html`<div class="vc-scroll"><table class="tbl vc-table wide stack vc-market-table" data-table="sales">
+        <thead><tr><th scope="col">${t('col_what')}</th><th scope="col" class="n">${t('buy_units_label')}</th><th scope="col">${t('col_buyer')}</th><th scope="col" class="n">${t('fig_total')}</th><th scope="col">${t('col_when')}</th><th scope="col">${t('col_state')}</th><th scope="col"><span class="vc-hide">${t('messages_title')}</span></th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      ${group(t('impressions_heading'), impressions, { attrs: html` id="impressions"` })}`}`,
   });
 }
 
 // ---------- to deliver (the client) ----------
 
+// What to deliver, one row each: what, how many, for whom, sold by whom (with the
+// messages with the seller), when, the voucher code to check, and the button. What was
+// delivered sits closed under its heading.
 async function deliveriesPage(ctx, { error = null, status = 200 } = {}) {
   const { results } = await ctx.db.prepare(
     `SELECT s.id FROM sale s JOIN listing l ON l.id = s.listing_id JOIN agreement a ON a.id = l.agreement_id
@@ -160,22 +182,33 @@ async function deliveriesPage(ctx, { error = null, status = 200 } = {}) {
   const done = [];
   for (const r of results) {
     const { sale, buyer, seller } = await findSale(ctx.db, r.id);
-    const vars = { units: sale.units, description: sale.description, buyer: name(buyer) };
+    const what = html`<td>${sale.description}</td><td class="n" data-label="${t('buy_units_label')}">${String(sale.units)}</td><td data-label="${t('col_buyer')}">${name(buyer)}</td>`;
     if (sale.redeemed_at) {
-      done.push(html`<li>${say(t, 'delivered_line', { ...vars, date: formatDate(sale.redeemed_at, ctx.env) })}</li>`);
+      done.push(html`<tr data-sale="${sale.id}">${what}<td data-label="${t('col_state')}"><span class="vc-tag done">${t('tag_delivered', { date: formatDate(sale.redeemed_at, ctx.env) })}</span></td></tr>`);
     } else {
-      open.push(html`<li>${say(t, 'delivery_line', { ...vars, seller: name(seller), date: formatDate(sale.sold_at, ctx.env), code: sale.code })}
-        <a href="/messages#sale-${sale.id}-${seller.id}">${say(t, 'messages_title')}</a>
-        <form method="post" class="only-button apart" action="/deliveries/${sale.id}">${button(t('delivered_button'), { look: 'bark', small: true })}</form></li>`);
+      // The messages link sits with the seller, apart from the button: a button that can't
+      // be undone never sits next to a link (style/CONTEXT.md, the second rule).
+      open.push(html`<tr data-sale="${sale.id}">${what}
+        <td data-label="${t('seller_caps')}">${name(seller)} <a class="vc-msg" href="/messages#sale-${sale.id}-${seller.id}">${say(t, 'messages_title')}</a></td>
+        <td data-label="${t('col_sold_on')}">${formatDate(sale.sold_at, ctx.env)}</td>
+        <td data-label="${t('col_code')}"><code class="vc-code-cell" data-code="${sale.code}">${sale.code}</code></td>
+        <td class="vc-step"><form method="post" class="only-button" action="/deliveries/${sale.id}">${button(t('delivered_button'), { look: 'bark', small: true })}</form></td></tr>`);
     }
   }
+  const head = (cols) => html`<thead><tr>${cols.map(([key, n]) => html`<th scope="col"${n ? html` class="n"` : ''}>${key ? t(key) : ''}</th>`)}</tr></thead>`;
   return page(ctx, {
     title: t('deliveries_title'),
     status,
-    body: html`<p>${say(t, 'deliveries_intro')}</p>
+    wide: true,
+    body: html`${marketTabs(ctx, 'deliveries')}
+      <p>${say(t, 'deliveries_intro')}</p>
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${open.length === 0 ? html`<p>${say(t, 'deliveries_none')}</p>` : html`<ul>${open}</ul>`}
-      ${done.length ? drawer(say(t, 'delivered_title'), html`<ul>${done}</ul>`) : ''}`,
+      ${open.length === 0 ? empty(say(t, 'deliveries_none'), '') : html`<div class="vc-scroll"><table class="tbl vc-table wide stack vc-market-table" data-table="deliveries">
+        ${head([['col_what'], ['buy_units_label', true], ['col_buyer'], ['seller_caps'], ['col_sold_on'], ['col_code'], [null]])}
+        <tbody>${open}</tbody></table></div>`}
+      ${done.length ? drawer(say(t, 'delivered_title'), html`<div class="vc-scroll"><table class="tbl vc-table wide stack vc-market-table" data-table="delivered">
+        ${head([['col_what'], ['buy_units_label', true], ['col_buyer'], ['col_state']])}
+        <tbody>${done}</tbody></table></div>`) : ''}`,
   });
 }
 
@@ -285,6 +318,15 @@ async function impressionsPage(ctx) {
   const isAdmin = ctx.person.is_admin === 1;
   const removeButton = (impressionId, what) => (isAdmin ? html`
     <form method="post" class="only-button" action="/impressions/${impressionId}/remove/${what}">${button(t('remove_button'), { look: 'bark', small: true })}</form>` : '');
+  // Each impression a note: who wrote it, about what, and when on the caps line, the words
+  // under it; the reply, if there is one, a note set in under it.
+  // The one reply: open while it isn't written; once it is, its edit sits closed.
+  const replyForm = (i, reply) => {
+    const f = html`<form method="post" action="/impressions/${i.id}/reply">
+      <p>${field({ name: 'text', type: 'textarea', label: t('reply_label'), value: reply?.text ?? '', help: t('reply_help') })}</p>
+      <div class="actions">${button(t('reply_button'))}</div></form>`;
+    return reply ? drawer(t('reply_label'), f, { level: 3 }) : group(null, f);
+  };
   const blocks = [];
   for (const i of results) {
     const found = await findSale(ctx.db, i.sale_id);
@@ -295,23 +337,27 @@ async function impressionsPage(ctx) {
       ? say(t, 'impression_by_buyer', { author: name(author), description: found.sale.description, client: name(found.client), date })
       : say(t, 'impression_by_seller', { author: name(author), description: found?.sale.description ?? '', date });
     const canReply = ctx.person.id === about.id && !i.removed_at && !reply?.removed_at;
-    blocks.push(html`<li id="impression-${i.id}"><small>${who}</small>
-      ${i.removed_at ? html`<p>${say(t, 'impression_removed', { date: formatDate(i.removed_at, ctx.env) })}</p>` : html`
-        <p>${i.text}${i.edited_at ? html` <small>(${t('impression_edited')})</small>` : ''}</p>${removeButton(i.id, 'impression')}`}
-      ${reply && !i.removed_at ? html`<small>${say(t, 'reply_by', { name: name(about) })}</small>
-        ${reply.removed_at ? html`<p>${say(t, 'impression_removed', { date: formatDate(reply.removed_at, ctx.env) })}</p>` : html`
-        <p>${reply.text}${reply.edited_at ? html` <small>(${t('impression_edited')})</small>` : ''}</p>${i.removed_at ? '' : removeButton(i.id, 'reply')}`}` : ''}
-      ${canReply ? html`<form method="post" action="/impressions/${i.id}/reply">
-        <p>${field({ name: 'text', type: 'textarea', label: t('reply_label'), value: reply?.text ?? '', help: t('reply_help') })}</p>
-        <div class="actions">${button(t('reply_button'))}</div></form>` : ''}</li>`);
+    const said = (row) => (row.removed_at ? html`<p>${say(t, 'impression_removed', { date: formatDate(row.removed_at, ctx.env) })}</p>`
+      : html`<p>${row.text}${row.edited_at ? html` <small>(${t('impression_edited')})</small>` : ''}</p>`);
+    const replyNote = reply && !i.removed_at ? html`<ol class="vc-notes vc-replies">${note({
+      head: say(t, 'reply_by', { name: name(about) }),
+      text: html`${said(reply)}${reply.removed_at ? '' : removeButton(i.id, 'reply')}`,
+    })}</ol>` : '';
+    blocks.push(note({
+      head: who,
+      text: html`${said(i)}${i.removed_at ? '' : removeButton(i.id, 'impression')}
+        ${replyNote}
+        ${canReply ? replyForm(i, reply) : ''}`,
+      attrs: html` id="impression-${i.id}"`,
+    }));
   }
   const admin = normalizeEmail(ctx.env.ADMIN_EMAIL);
   return page(ctx, {
     title: t('impressions_heading'),
+    above: crumbs([['/marketplace', say(common, 'nav_marketplace')], [null, t('impressions_heading')]], common('not_found_crumbs')),
     body: html`<p>${say(t, 'impressions_title', { name: name(about) })}</p>
-      ${blocks.length === 0 ? html`<p>${say(t, 'impressions_none', { name: name(about) })}</p>` : html`<ul>${blocks}</ul>`}
-      ${admin ? html`<p><small>${say(t, 'impressions_report', { address: admin })}</small></p>` : ''}
-      <p><a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
+      ${blocks.length === 0 ? empty(say(t, 'impressions_none', { name: name(about) }), '') : html`<ol class="vc-notes vc-impressions">${blocks}</ol>`}
+      ${admin ? html`<p><small>${say(t, 'impressions_report', { address: admin })}</small></p>` : ''}`,
   });
 }
 

@@ -6,13 +6,15 @@ import { words, rules } from '../commons.js';
 import { html, raw, say, name } from '../pages/html.js';
 import { ruleText } from '../pages/rules.js';
 import { page } from '../pages/layout.js';
-import { box, button, drawer, linkTabs } from '../pages/parts.js';
+import {
+  box, button, drawer, linkTabs, linkButton, crumbs, steps, alert, pick,
+} from '../pages/parts.js';
 import { field, form, hidden } from '../pages/form.js';
 import { formatMoney, formatDate } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
 import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
 import {
-  versionsOf, waitingVersion, entriesOf, reportsOf, liveEntries, listedUnitsOf,
+  versionsOf, waitingVersion, entriesOf, reportsOf, liveEntries, listedUnitsOf, stateOf,
 } from './read.js';
 import { showTerms, showDiff } from './terms-form.js';
 import { reportsList } from './reports.js';
@@ -46,6 +48,31 @@ export function pagesNav(opened, here) {
   if (opened.inForce && hasGoods(opened.inForce)) links.push(['listings', `/agreements/${id}/listings`, 'listings_link']);
   // The agreement's own pages as tabs; the one you are on is open (pack tabs).
   return linkTabs(t('page_title'), links.map(([k, href, key]) => ({ href, words: say(t, key), current: k === here })));
+}
+
+// The way back up from one of the agreement's pages: Your agreements, the agreement, and
+// the page you are on (here: its title, or null on the agreement's own page).
+export function agreementCrumbs(opened, here = null) {
+  const id = opened.agreement.id;
+  const agreement = say(t, 'crumb_with', { name: name(opened.other) });
+  const items = [['/agreements', say(t, 'list_title')]];
+  items.push(here ? [`/agreements/${id}`, agreement] : [null, agreement]);
+  if (here) items.push([null, here]);
+  return crumbs(items, t('crumbs_label'));
+}
+
+// A plate of fields under its caps heading (the pack's settings block), as a <div>, so the
+// <section id> around it still closes where the tests and the anchors expect.
+export const formPlate = (title, body) => html`<div class="blk-plate vc-group vc-aplate">${title ? html`<h2 class="caps">${title}</h2>` : ''}${body}</div>`;
+
+// A refusal at the top of a page (pack alert banner, error).
+export const refusal = (error) => (error ? alert('error', error, '') : '');
+
+// One choice out of a few, as the pack's radio group under a caps legend.
+export function picks({ name: field, legend, options, value, id = null, help = null, error = null }) {
+  return html`<fieldset class="picks"${id ? html` id="${id}"` : ''} tabindex="-1"${error ? raw(' aria-invalid="true"') : ''}><legend class="caps">${legend}</legend>${options.map((o) => pick(
+    html`<input type="radio" class="k rd" name="${field}" value="${o.value}"${o.value === value ? raw(' checked') : ''} required>`, o.label,
+  ))}${help ? html`<small>${help}</small>` : ''}${error ? html`<strong class="error">${error}</strong>` : ''}</fieldset>`;
 }
 
 // ---------- paid so far and still owed ----------
@@ -126,23 +153,24 @@ export function paidSection(opened, entries, reports, env, listed = 0, { closed 
 // original signatures: they say the provider recorded it here and the client confirmed it.
 const isOutsideRecord = (opened, version) => Boolean(opened.agreement.signed_outside_on) && version.version === 1;
 
-function signatureLines(opened, version, env) {
+// Each person's signature as a tag: mint once signed, bark while it waits.
+function signatureTags(opened, version, env) {
   const outside = isOutsideRecord(opened, version);
   return [opened.provider, opened.client].map((p) => {
     const sig = version.signatures.find((s) => s.person_id === p.id);
     const isProvider = p.id === opened.provider.id;
     if (sig) {
       const key = outside ? (isProvider ? 'recorded_by' : 'confirmed_by') : 'signed_by';
-      return html`<li>${say(t, key, { name: name(p), date: formatDate(sig.signed_at, env) })}</li>`;
+      return html`<span class="vc-tag done" data-signed="${p.id}">${say(t, key, { name: name(p), date: formatDate(sig.signed_at, env) })}</span>`;
     }
     const key = outside ? (isProvider ? 'not_recorded_yet' : 'not_confirmed_yet') : 'not_signed_yet';
-    return html`<li>${say(t, key, { name: name(p) })}</li>`;
+    return html`<span class="vc-tag" data-unsigned="${p.id}">${say(t, key, { name: name(p) })}</span>`;
   });
 }
 
 function signaturesBlock(opened, version, env) {
   const title = isOutsideRecord(opened, version) ? 'confirmations_title' : 'signatures_title';
-  return html`<h3>${t(title)}</h3><ul>${signatureLines(opened, version, env)}</ul>`;
+  return html`<h3>${t(title)}</h3><div class="vc-sigs">${signatureTags(opened, version, env)}</div>`;
 }
 
 const hasSigned = (version, person) => version.signatures.some((s) => s.person_id === person.id);
@@ -209,26 +237,58 @@ function linkToSend(ctx, opened) {
 </script>`)}`;
 }
 
-// The next step for the person looking, by where the agreement stands.
+// The next step for the person looking, by where the agreement stands, as the pack's
+// alert banner: a warning when it waits on them (with the button that does it), a note
+// when it waits on the other person (with the link to send). Proposing a change sits
+// beside it as a lesser block.
 function nextStep(ctx, opened, waiting) {
   if (!waiting) return '';
   const me = opened.me;
   const other = opened.other;
   const firstVersion = !opened.inForce;
-  let body;
+  const change = linkButton(`/agreements/${opened.agreement.id}/change`, say(t, 'change_link'), { look: 'bark', small: true });
+  let kind = 'info';
+  let text;
+  let act;
   if (!hasSigned(waiting, me)) {
-    if (mustWaitForProvider(opened, waiting)) body = html`<p>${say(t, 'next_client_wait_provider', { provider: name(opened.provider) })}</p>`;
-    else if (!firstVersion) body = html`<p>${say(t, 'next_you_sign_change')}</p>`;
-    else if (opened.role === 'provider') body = html`<p>${say(t, 'next_provider_sign')}</p>`;
-    else body = html`<p>${say(t, 'next_client_sign', { provider: name(opened.provider) })}</p>`;
-    body = html`${body}${signButton(opened, waiting)}`;
+    if (mustWaitForProvider(opened, waiting)) text = say(t, 'next_client_wait_provider', { provider: name(opened.provider) });
+    else {
+      kind = 'warning';
+      if (!firstVersion) text = say(t, 'next_you_sign_change');
+      else if (opened.role === 'provider') text = say(t, 'next_provider_sign');
+      else text = say(t, 'next_client_sign', { provider: name(opened.provider) });
+    }
+    act = html`${signButton(opened, waiting)}${change}`;
   } else if (opened.role === 'provider' && firstVersion) {
-    body = html`<p>${say(t, 'next_tell_client', { client: name(opened.client) })}</p>${linkToSend(ctx, opened)}`;
+    text = say(t, 'next_tell_client', { client: name(opened.client) });
+    act = html`${linkToSend(ctx, opened)}${change}`;
   } else {
-    body = html`<p>${say(t, 'next_waiting_for', { name: name(other) })}</p>${linkToSend(ctx, opened)}`;
+    text = say(t, 'next_waiting_for', { name: name(other) });
+    act = html`${linkToSend(ctx, opened)}${change}`;
   }
-  return html`<section id="next"><h2>${t('next_title')}</h2>${body}
-    <p><a href="/agreements/${opened.agreement.id}/change">${say(t, 'change_link')}</a></p></section>`;
+  return html`<section id="next">${alert(kind, t('next_title'), text, act)}</section>`;
+}
+
+// Where the agreement stands, as the pack's steps: written, signed by both, in force.
+function standing(opened, versions, env) {
+  const state = stateOf(opened, versions, env);
+  if (state === 'withdrawn') return '';
+  const signed = Boolean(opened.inForce);
+  const ended = state === 'ended';
+  return steps([
+    { words: t('step_written'), state: 'done' },
+    { words: t('step_signed'), state: signed ? 'done' : 'cur' },
+    { words: t('step_in_force'), state: ended ? 'done' : (signed ? 'cur' : '') },
+  ], t('steps_label'));
+}
+
+// The paper tag on the title band: where it stands, and since when.
+function slipOf(opened, versions, env) {
+  const state = stateOf(opened, versions, env);
+  const word = { change_waiting: 'state_in_force', waiting_outside: 'state_waiting' }[state] ?? `state_${state}`;
+  const since = opened.agreement.signed_on && (state === 'in_force' || state === 'change_waiting')
+    ? say(t, 'slip_since', { date: formatDate(opened.agreement.signed_on) }) : null;
+  return { caps: t(word), text: since };
 }
 
 // ---------- the agreement's page ----------
@@ -236,9 +296,10 @@ function nextStep(ctx, opened, waiting) {
 //   error         a refusal to show at the top
 //   readOnly      the same content with no form, button or link to the original, for the admin
 //   notice        a line shown first (the admin's: this opening was recorded)
+//   above         the way back up, for a read-only view (the admin's page, the look-inside list)
 //   title         the page's title, if not the agreement page's own
 export async function agreementPage(ctx, opened, {
-  error = null, status = 200, readOnly = false, notice = null, title = t('page_title'),
+  error = null, status = 200, readOnly = false, notice = null, above = null, title = t('page_title'),
 } = {}) {
   const { db, env } = ctx;
   const versions = await versionsOf(db, opened);
@@ -249,19 +310,24 @@ export async function agreementPage(ctx, opened, {
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   const inForce = opened.inForce ? versions.find((v) => v.id === opened.inForce.id) : null;
   const id = opened.agreement.id;
+  const changeLink = !waiting && !readOnly
+    ? linkButton(`/agreements/${id}/change`, say(t, 'change_link'), { look: 'bark', small: true }) : '';
 
   return page(ctx, {
     title,
     status,
-    body: html`${notice ? html`<p class="notice" role="note">${notice}</p>` : ''}
+    above: readOnly ? (above ?? '') : agreementCrumbs(opened),
+    slip: slipOf(opened, versions, env),
+    body: html`${notice ? alert('info', '', notice) : ''}
+      ${readOnly ? '' : pagesNav(opened, 'agreement')}
       <p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
-      ${opened.agreement.signed_outside_on ? html`<p>${say(t, 'outside_note', { date: formatDate(opened.agreement.signed_outside_on) })}
-        ${readOnly ? '' : html`<a href="/agreements/${id}/original">${say(t, 'outside_download')}</a>`}</p>` : ''}
-      ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
+      ${standing(opened, versions, env)}
+      ${opened.agreement.signed_outside_on ? html`<div class="vc-outside"><p>${say(t, 'outside_note', { date: formatDate(opened.agreement.signed_outside_on) })}</p>
+        ${readOnly ? '' : linkButton(`/agreements/${id}/original`, say(t, 'outside_download'), { look: 'bark', small: true })}</div>` : ''}
+      ${refusal(error)}
       ${versions.length === 0 ? html`<p>${say(t, 'withdrawn_note')}</p>` : ''}
 
       ${readOnly ? '' : nextStep(ctx, opened, waiting)}
-      ${readOnly ? '' : pagesNav(opened, 'agreement')}
 
       ${waiting ? html`<section id="waiting">
         <h2>${t('waiting_title')}</h2>
@@ -272,11 +338,10 @@ export async function agreementPage(ctx, opened, {
       </section>` : ''}
       ${paidSection(opened, entries, reports, env, listed, { closed: true })}
 
-
       <section id="in-force">
         ${inForce ? drawer(t('in_force_title'), html`<p>${writtenLine(inForce, people, env)}</p>
           ${(([summary, ...terms]) => html`${summary}${signaturesBlock(opened, inForce, env)}${terms}`)(showTerms(inForce, env))}
-          ${!waiting && !readOnly ? html`<p><a href="/agreements/${id}/change">${say(t, 'change_link')}</a></p>` : ''}`)
+          ${changeLink ? html`<div class="vc-after">${changeLink}</div>` : ''}`)
           : html`<h2>${t('in_force_title')}</h2><p>${say(t, 'none_in_force')}</p>`}
       </section>
 
@@ -296,20 +361,15 @@ export async function agreementPage(ctx, opened, {
 
 // ---------- payments and units ----------
 
-function entryText(e, people, env) {
-  // A sale is written by the marketplace when a payment is confirmed, not entered by
-  // either of the two people (the buyer isn't one of them), so its line names nobody.
-  if (e.kind === 'sale') {
-    return say(t, 'entry_line_sale', {
-      date: formatDate(e.on_date), kind: kindWord(e.kind), units: e.units, amount: formatMoney(e.amount, env), entered: formatDate(e.entered_at, env),
-    });
-  }
-  const vars = {
-    date: formatDate(e.on_date), kind: kindWord(e.kind), name: name(people[e.entered_by]), entered: formatDate(e.entered_at, env),
-  };
-  return UNIT_KINDS.has(e.kind)
-    ? say(t, 'entry_line_units', { ...vars, units: e.units })
-    : say(t, 'entry_line_amount', { ...vars, amount: formatMoney(e.amount, env) });
+// The line being corrected, as figures on a plate: the day, what happened, the amount or
+// units, who entered it (never a sentence carrying the numbers).
+function entryPlate(e, people, env) {
+  return html`<div class="vc-plates one">${plate('correcting', null, [
+    fig('correcting.day', t('entries_col_day'), formatDate(e.on_date)),
+    fig('correcting.what', t('entries_col_what'), kindWord(e.kind)),
+    fig('correcting.amount', t('entries_col_amount'), entryFigure(e, env), { lead: true }),
+    fig('correcting.by', t('entries_col_by'), html`${name(people[e.entered_by])}, ${formatDate(e.entered_at, env)}`),
+  ])}</div>`;
 }
 
 // Every line, oldest first; a replaced line is crossed out with who corrected it.
@@ -355,18 +415,20 @@ function entriesTable(opened, entries, people, env, canCorrect) {
 function entryFields(version, values) {
   const isUnits = UNIT_KINDS.has(values.kind);
   const isMoney = values.kind && !isUnits;
-  return [
-    field({
-      name: 'kind', type: 'radio', label: t('entry_kind_label'), value: values.kind,
+  return [html`<div class="vc-entry">
+    ${picks({
+      name: 'kind', legend: t('entry_kind_label'), value: values.kind,
       options: kindsFor(version).map((k) => ({ value: k, label: kindWord(k) })),
-    }),
-    html`<span data-entry="amount"${isUnits ? html` hidden` : ''}>${field({
+    })}
+    <div class="vc-entry-boxes">
+    <span data-entry="amount"${isUnits ? html` hidden` : ''}>${field({
       name: 'amount', label: t('entry_amount_label'), value: isUnits ? '' : values.amount, help: t('entry_amount_help'), required: false, inputmode: 'decimal',
-    })}</span>`,
-    html`<span data-entry="units"${isMoney ? html` hidden` : ''}>${field({
+    })}</span>
+    <span data-entry="units"${isMoney ? html` hidden` : ''}>${field({
       name: 'units', label: t('entry_units_label'), value: isMoney ? '' : values.units, help: t('entry_units_help'), required: false, inputmode: 'numeric',
-    })}</span>`,
-    field({ name: 'on_date', type: 'date', label: t('entry_date_label'), value: values.on_date }),
+    })}</span>
+    ${field({ name: 'on_date', type: 'date', label: t('entry_date_label'), value: values.on_date })}
+    </div></div>`,
     raw(`<script>
 (() => {
   const f = document.currentScript.closest('form');
@@ -404,26 +466,27 @@ export async function paymentsPage(ctx, opened, {
   return page(ctx, {
     title: t('payments_title'),
     status,
+    above: agreementCrumbs(opened, say(t, 'payments_title')),
     // What to do now comes first (a correction being made, or a new line); then where the
     // agreement stands, in figures; the lines already recorded sit closed (style/CONTEXT.md,
     // the first law). How the page works is help under the button, not a paragraph on top.
-    body: html`<p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
-      ${pagesNav(opened, 'payments')}
-      ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${version && correcting ? html`<section id="correct"><h2>${t('correct_title')}</h2>
-        <p>${entryText(correcting, people, env)}</p><p>${say(t, 'correct_intro')}</p>
+    body: html`${pagesNav(opened, 'payments')}
+      <p>${say(t, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
+      ${refusal(error)}
+      ${version && correcting ? html`<section id="correct">${formPlate(t('correct_title'), html`
+        ${entryPlate(correcting, people, env)}<p>${say(t, 'correct_intro')}</p>
         ${form({
           action: `/agreements/${id}/payments/${correcting.id}/correct`,
           button: t('correct_save_button'),
           fields: entryFields(version, Object.keys(values).length ? values : fromEntry(correcting)),
         })}
-        <p>${say(t, 'remove_note')}</p>
-        ${form({ action: `/agreements/${id}/payments/${correcting.id}/remove`, button: t('remove_button'), look: 'bark' })}</section>` : ''}
-      ${version ? html`<section id="record"><h2>${t('entry_form_title')}</h2>${form({
+        <div class="vc-remove"><p>${say(t, 'remove_note')}</p>
+        ${form({ action: `/agreements/${id}/payments/${correcting.id}/remove`, button: t('remove_button'), look: 'bark' })}</div>`)}</section>` : ''}
+      ${version ? html`<section id="record">${formPlate(t('entry_form_title'), html`${form({
         action: `/agreements/${id}/payments`,
         button: t('entry_button'),
         fields: entryFields(version, correcting ? {} : values),
-      })}<p class="help-under">${say(t, 'payments_help_short')}</p>${drawer(t('payments_how_title'), html`<p>${say(t, 'payments_intro')}</p>`, { level: 3 })}</section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}
+      })}<p class="help-under">${say(t, 'payments_help_short')}</p>${drawer(t('payments_how_title'), html`<p>${say(t, 'payments_intro')}</p>`, { level: 3 })}`)}</section>` : html`<p>${say(t, 'entry_needs_in_force')}</p>`}
       ${paidSection(opened, entries, reports, env, listed)}
       <section id="entries">
         ${!lines ? html`<p>${say(t, 'entries_none')}</p>` : drawer(t('entries_title'), lines)}

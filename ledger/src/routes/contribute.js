@@ -4,7 +4,8 @@
 // All of it is test payments during the alpha.
 import { words, costs } from '../commons.js';
 import { html, say } from '../pages/html.js';
-import { button, drawer, linkButton } from '../pages/parts.js';
+import { button, drawer, linkButton, bigNumber, alert } from '../pages/parts.js';
+import { plateOf } from '../pages/people-parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { parseMoney, formatMoney, formatDate } from '../pages/format.js';
@@ -57,30 +58,38 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
   const two = usesPlatform && ctx.person.is_provider === 1 ? await twoPercentFor(ctx.db, ctx.person) : null;
   const amountForm = (kind, words, value = '') => html`<form method="post" action="/contribute">
       <input type="hidden" name="kind" value="${kind}">
-      <p>${field({ name: 'amount', label: t('amount_label'), value: values.kind === kind ? (values.amount ?? value) : value, inputmode: 'decimal' })}</p>
+      ${field({ name: 'amount', label: t('amount_label'), value: values.kind === kind ? (values.amount ?? value) : value, inputmode: 'decimal' })}
       <div class="actions">${button(words)}</div></form>`;
+  // What it costs a month, line by line, as a table with its total.
+  const costTable = html`<table class="tbl vc-table" data-table="costs">
+      <thead><tr><th scope="col">${t('cost_col_what')}</th><th scope="col" class="n">${t('cost_col_month')}</th></tr></thead>
+      <tbody>${c.lines.map((l) => html`<tr data-cost="${l.label}"><td>${l.label}</td><td class="n">${m(l.amount)}</td></tr>`)}
+        <tr class="vc-total" data-cost="total"><td><strong>${t('cost_total_row')}</strong></td><td class="n"><strong>${m(c.total)}</strong></td></tr></tbody>
+    </table>`;
+  // A monthly contribution of this person's: how much, since when, and the button to stop it.
+  const monthlyRow = (s) => html`<div class="vc-monthly" data-monthly="${s.stopped_at ? 'stopped' : 'on'}"><dl>
+      ${fig('monthly.amount', t('cost_col_month'), m(s.amount), { lead: true })}
+      ${fig('monthly.since', t('fig_since'), formatDate(s.started_at, ctx.env))}
+      ${s.stopped_at ? fig('monthly.stopped', t('fig_stopped_on'), formatDate(s.stopped_at, ctx.env)) : ''}</dl>
+      ${s.stopped_at ? '' : html`<form method="post" class="only-button" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}">${button(t('monthly_stop'), { look: 'bark', small: true })}</form>`}</div>`;
   return page(ctx, {
     title: t('title'),
     status,
-    body: html`${notice ? html`<p class="notice" role="note">${notice}</p>` : ''}
+    body: html`${notice ? alert(notice.kind, notice.text, '') : ''}
       <p>${say(t, 'intro')}</p>
-      <div class="vc-plates one">${plate('contributed', t('fig_contributions_title'), [
-        fig('contributed.everyone', t('fig_by_everyone'), m(total), { lead: mine === 0 }),
-        ...(mine > 0 ? [fig('contributed.yours', t('fig_from_you'), m(mine), { lead: true })] : []),
-      ])}</div>
+      <div class="vc-contrib-figs">
+        ${bigNumber(t('fig_contributions_title'), m(total), '', html` data-big="contributed.everyone"`)}
+        ${mine > 0 ? bigNumber(t('fig_from_you'), m(mine), '', html` data-big="contributed.yours"`) : ''}
+      </div>
       <p>${say(t, 'where')}</p>
-      ${drawer(say(t, 'costs_title'), html`
-        <ul>${c.lines.map((l) => html`<li>${say(t, 'cost_line', { label: l.label, amount: m(l.amount) })}</li>`)}</ul>
-        <p>${say(t, 'costs_total', { total: m(c.total) })}</p>`, { level: 3 })}
+      ${drawer(say(t, 'costs_title'), costTable, { level: 3 })}
       ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
-      ${ready ? html`<section id="once"><h2>${t('once_title')}</h2>${amountForm('once', t('once_button'))}
-          <p class="help-under">${say(t, 'alpha_note')}</p></section>
-        <section id="monthly"><h2>${t('monthly_title')}</h2>
-          ${monthly.map((s) => (s.stopped_at
-    ? html`<p>${say(t, 'monthly_stopped', { amount: m(s.amount), date: formatDate(s.stopped_at, ctx.env) })}</p>`
-    : html`<p>${say(t, 'monthly_yours', { amount: m(s.amount), date: formatDate(s.started_at, ctx.env) })}</p>
-            <form method="post" class="only-button" action="/contribute/stop"><input type="hidden" name="id" value="${s.id}">${button(t('monthly_stop'), { look: 'bark', small: true })}</form>`))}
-          ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p>${say(t, 'monthly_sign_in')}</p><div class="actions">${linkButton('/sign-in', say(words('common'), 'nav_sign_in'), { look: 'bark', small: true })}</div>`}</section>` : html`<p>${say(t, 'not_set_up')}</p>`}
+      ${ready ? html`${alert('info', t('test_title'), say(t, 'alpha_note'))}
+        <div class="vc-contrib-ways">
+        ${plateOf(t('once_title'), amountForm('once', t('once_button')), { attrs: html` id="once"` })}
+        ${plateOf(t('monthly_title'), html`${monthly.map(monthlyRow)}
+          ${ctx.person ? amountForm('monthly', t('monthly_button')) : html`<p class="vc-pnote">${say(t, 'monthly_sign_in')}</p><div class="actions">${linkButton('/sign-in', say(words('common'), 'nav_sign_in'), { look: 'bark', small: true })}</div>`}`, { attrs: html` id="monthly"` })}
+        </div>` : alert('warning', say(t, 'not_set_up'), '')}
       ${two ? html`<section id="two-percent"><h2>${t('two_percent_title')}</h2>
         ${two.received > 0 ? html`<div class="vc-plates one">${plate('two', null, [
           fig('two.received', t('fig_received'), m(two.received)),
@@ -170,7 +179,9 @@ async function done(ctx) {
   }
   const written = session ? await recordContribution(ctx.db, session) : false;
   return contributePage(ctx, {
-    notice: written ? say(t, 'thanks', { amount: formatMoney(session.amount_total, ctx.env) }) : say(t, 'waiting'),
+    notice: written
+      ? { kind: 'success', text: say(t, 'thanks', { amount: formatMoney(session.amount_total, ctx.env) }) }
+      : { kind: 'info', text: say(t, 'waiting') },
   });
 }
 

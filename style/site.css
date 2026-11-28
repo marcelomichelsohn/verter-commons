@@ -279,7 +279,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 @media (max-width:560px){.vc-lst li{grid-template-columns:36px minmax(0,1fr)}.vc-lst-act{grid-column:2;justify-content:flex-start}}
 .vc-bign{max-width:440px;margin:0 0 var(--s-24)}
 .vc-group{max-width:760px;margin:0 0 var(--s-24)}
-.vc-group>h2.caps{margin:0;font-family:var(--f-text);line-height:1.2;border-bottom:var(--w-rule) solid var(--ink);padding-bottom:6px}
+.vc-group>h2.caps{margin:0;padding:0 0 6px;border-top:0;border-bottom:var(--w-rule) solid var(--ink);font-family:var(--f-text);font-size:var(--fs-caps);font-weight:var(--w-label);line-height:1.2}
+.vc-group>h2.caps::before{content:none}
+/* The page's own list and paragraph rules would undo the pack's steps and list rows. */
+.vc-body ol.vc-steps{display:grid;padding:0;gap:0}
+.vc-body .vc-steps li,.vc-body .vc-lst li{max-width:none}
+.vc-body .vc-lst ul{display:block;padding:0 4px 0 0}
+.vc-body fieldset[hidden]{display:none}
 .vc-group .fld,.vc-group .picks{margin:0}
 .vc-broke{width:min(100%,640px);margin:0 0 var(--s-24)}
 .vc-broke .errbig{margin:0}

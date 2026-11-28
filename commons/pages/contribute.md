@@ -4,10 +4,12 @@ The page behind the line at the top of every page: what running the ledger costs
 
 - `title`: What it costs to run, and how to contribute
 - `intro`: Nobody owns Verter Commons, and using it costs nothing. Everyone who uses it is asked to help keep it running, and every contribution is voluntary. You don't need an account to contribute once.
+- `test_title`: Test payments
 - `alpha_note`: During the alpha, contributions are test payments: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any expiry date in the future and any three-digit security code.
 - `costs_title`: What running it costs each month
-- `cost_line`: {label}: {amount}
-- `costs_total`: In all: {total} a month.
+- `cost_col_what`: What
+- `cost_col_month`: A month
+- `cost_total_row`: In all
 - `where`: Until a foundation exists to hold them, contributions go to Marcelo's Stripe account. They are shown here, in the open.
 - `once_title`: Contribute once
 - `monthly_title`: Contribute every month
@@ -15,9 +17,9 @@ The page behind the line at the top of every page: what running the ledger costs
 - `once_button`: Contribute once
 - `monthly_button`: Contribute every month
 - `monthly_sign_in`: To contribute every month, sign in first, so you can stop it from this page whenever you want.
-- `monthly_yours`: You've been contributing {amount} a month since {date}.
+- `fig_since`: Since
+- `fig_stopped_on`: Stopped on
 - `monthly_stop`: Stop it
-- `monthly_stopped`: Your monthly contribution of {amount} was stopped on {date}.
 - `not_set_up`: Card payments aren't set up here yet, so nothing can be contributed for now.
 - `thanks`: Thank you. Your contribution of {amount} is recorded.
 - `waiting`: The payment isn't confirmed yet. It shows in the total once it is.
@@ -35,5 +37,4 @@ The page behind the line at the top of every page: what running the ledger costs
 - `fig_given`: You have contributed
 - `two_percent_what`: What you received includes money installments, revenue-share payments, and the goods and services you sold, used, or gave away.
 - `fig_contributions_title`: Contributions so far
-- `fig_by_everyone`: Total
 - `fig_from_you`: From you

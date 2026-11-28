@@ -9,7 +9,9 @@ import { field, form } from '../pages/form.js';
 import { formatMoney, formatDate, formatMonth } from '../pages/format.js';
 import { hasRevenueShare, sharesByMonth } from '../money/paid-and-owed.js';
 import { entriesOf, reportsOf, earlierReportsOf, liveEntries } from './read.js';
-import { pagesNav, plate, fig, drawer } from './page.js';
+import {
+  pagesNav, plate, fig, drawer, agreementCrumbs, formPlate, refusal,
+} from './page.js';
 
 const t = words('results');
 const ta = words('agreements');
@@ -77,7 +79,7 @@ export async function reportsPage(ctx, opened, { error = null, values = {}, stat
   const people = { [opened.provider.id]: opened.provider, [opened.client.id]: opened.client };
   if (!version || !hasRevenueShare(version)) {
     return page(ctx, {
-      title: t('reports_title'), status, body: html`${pagesNav(opened, 'reports')}<p>${say(t, 'report_needs_share')}</p>`,
+      title: t('reports_title'), status, above: agreementCrumbs(opened, say(t, 'reports_title')), body: html`${pagesNav(opened, 'reports')}<p>${say(t, 'report_needs_share')}</p>`,
     });
   }
   const reports = await reportsOf(ctx.db, opened);
@@ -96,23 +98,23 @@ export async function reportsPage(ctx, opened, { error = null, values = {}, stat
   return page(ctx, {
     title: t('reports_title'),
     status,
-    body: html`<p>${say(ta, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
-      ${pagesNav(opened, 'reports')}
-      ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
+    above: agreementCrumbs(opened, say(t, 'reports_title')),
+    body: html`${pagesNav(opened, 'reports')}
+      <p>${say(ta, 'page_between', { provider: name(opened.provider), client: name(opened.client) })}</p>
+      ${refusal(error)}
       ${intro ? html`<div class="vc-plates one">${intro}</div>` : ''}
       <section id="reports">${reportsList(ctx, opened, { reports, entries, earlier, people })}</section>
-      ${canSendReport(opened) ? html`<section id="send"><h2>${t('report_form_title')}</h2>
+      ${canSendReport(opened) ? html`<section id="send">${formPlate(t('report_form_title'), html`
         ${form({
           action: `/agreements/${opened.agreement.id}/reports`,
           button: t('report_button'),
-          fields: [
-            field({ name: 'period', type: 'month', label: t('report_period_label'), value: values.period, help: t('report_period_help') }),
-            field({
+          fields: [html`<div class="vc-pair">
+            ${field({ name: 'period', type: 'month', label: t('report_period_label'), value: values.period, help: t('report_period_help') })}
+            ${field({
               name: 'figure', label: t(`${figureColumn(version)}_label`), value: values.figure,
               help: `${t('report_figure_help', { counted_on: version.share_counted_on ?? 'revenue' })}${figureColumn(version) === 'net_profit' ? ` ${t('report_loss_help')}` : ''}`,
               inputmode: 'decimal',
-            }),
-          ],
-        })}<p class="help-under">${say(t, 'report_again_note')}</p></section>` : html`<p>${say(t, 'report_not_yours', { name: name(sender) })}</p>`}`,
+            })}</div>`],
+        })}<p class="help-under">${say(t, 'report_again_note')}</p>`)}</section>` : html`<p>${say(t, 'report_not_yours', { name: name(sender) })}</p>`}`,
   });
 }

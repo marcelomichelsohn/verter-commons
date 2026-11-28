@@ -98,7 +98,7 @@ describe('starting to pay', () => {
     expect(res.status).toBe(409);
     expect(await res.text()).toContain(shown(t, 'error_buy_available', { available: 1 }));
     expect(await count('hold')).toBe(1);
-    expect(await (await other.get(`/listings/${listingId}`)).text()).toContain(shown(t, 'listing_units', { units: 1 }));
+    expect(await (await other.get(`/listings/${listingId}`)).text()).toMatch(/data-fig="listing.available"><span class="caps">[^<]*<\/span><span class="fig">1<\/span>/);
   });
 
   it('the seller can\'t close the listing while someone is paying', async () => {
@@ -159,7 +159,7 @@ describe('a confirmed payment', () => {
   it('shows the buyer the voucher, and nobody else', async () => {
     const html = await (await buyer.get('/purchases/1')).text();
     const { code } = await env.DB.prepare('SELECT code FROM voucher').first();
-    expect(html).toContain(shown(t, 'purchase_code', { code }));
+    expect(html).toContain(`data-code="${code}">${code}</span>`);
     expect(html).toContain(shown(t, 'purchase_not_delivered'));
     expect((await other.get('/purchases/1')).status).toBe(404);
     expect(await (await buyer.get('/purchases')).text()).toContain('A jar of moonberry jam');

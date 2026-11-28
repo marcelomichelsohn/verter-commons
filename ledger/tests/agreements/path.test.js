@@ -29,10 +29,10 @@ describe('an agreement from writing to a change in force', () => {
     for (const f of asked) expect(html, f.key).toContain(f.label.replace(/'/g, '&#39;'));
     expect(html).not.toContain('name="share_cap"');
     expect(html).not.toContain('name="monthly_fee"');
-    // Grouped under the file's headings, in the file's order (the last heading, for an
+    // Grouped under the file's headings (each the caps title of its plate), in the file's order (the last heading, for an
     // agreement signed before, is asked first, with the original).
     const headings = [...new Set(asked.filter((f) => f.key !== 'signed_outside_on').map((f) => f.section))];
-    const positions = headings.map((h) => html.indexOf(`<legend>${h.replace(/'/g, '&#39;')}</legend>`));
+    const positions = headings.map((h) => html.indexOf(`<legend class="caps">${h.replace(/'/g, '&#39;')}</legend>`));
     expect(positions.every((x) => x > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     // Prefilled from the defaults.

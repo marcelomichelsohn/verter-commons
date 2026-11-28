@@ -1,10 +1,10 @@
-// The list "Your agreements": each agreement in force shows its own pages one click
-// away (payments and units, monthly reports, listings), with what waits there: money
-// installments whose date has come, and, for whoever sends the report, the finished
-// months with no report yet.
+// The list "Your agreements": each agreement is a row that opens it, and its own pages
+// (payments and units, monthly reports, listings) are the tabs inside it (Marcelo's
+// design, 27/11). The row shows what waits there: money installments whose date has
+// come, and, for whoever sends the report, the finished months with no report yet.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, captureLog, shown } from '../helpers/worker.js';
-import { providerAndClient, agreementInForce } from '../helpers/agreements.js';
+import { providerAndClient, agreementInForce, writeAgreement, sign } from '../helpers/agreements.js';
 import { words } from '../../src/commons.js';
 import { today } from '../../src/pages/format.js';
 
@@ -21,10 +21,13 @@ afterAll(async () => { log.stop(); await dispose(); });
 const listOf = async (b) => (await b.get('/agreements')).text();
 
 describe('your agreements', () => {
-  it('shows each agreement\'s pages one click away, to both people, with nothing waiting at first', async () => {
+  it('opens each agreement from its row, with its pages as tabs inside, to both people, with nothing waiting at first', async () => {
     for (const b of [p.provider, p.client]) {
       const html = await listOf(b);
-      for (const page of ['payments', 'reports', 'listings']) expect(html).toContain(`href="/agreements/${id}/${page}"`);
+      expect(html).toMatch(new RegExp(`<li data-agreement="${id}"[^>]*>[^]*?href="/agreements/${id}"`));
+      const inside = await (await b.get(`/agreements/${id}`)).text();
+      for (const page of ['payments', 'reports', 'listings']) expect(inside).toContain(`class="k tab" href="/agreements/${id}/${page}"`);
+      expect(html).not.toContain('data-waits=');
       expect(html).not.toContain(shown(t, 'list_payments_due', { count: 1 }));
       expect(html).not.toContain('to send');
     }
@@ -59,5 +62,16 @@ describe('your agreements', () => {
     expect(res.status).toBe(303);
     if (count > 1) expect(await listOf(p.client)).toContain(shown(t, 'list_reports_to_send', { count: count - 1 }));
     else expect(await listOf(p.client)).not.toContain('to send');
+  });
+
+  it('tags a version waiting for the signature of the person looking, and only theirs', async () => {
+    const fresh = await writeAgreement(p.provider, p.clientId);
+    const row = (html) => html.match(new RegExp(`<li data-agreement="${fresh}"[^>]*>[^]*?</li>`))[0];
+    // The provider signs first; the client waits for that.
+    expect(row(await listOf(p.provider))).toContain('data-waits="sign"');
+    expect(row(await listOf(p.client))).not.toContain('data-waits="sign"');
+    await sign(p.provider, fresh);
+    expect(row(await listOf(p.provider))).not.toContain('data-waits="sign"');
+    expect(row(await listOf(p.client))).toContain('data-waits="sign"');
   });
 });

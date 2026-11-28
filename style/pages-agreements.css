@@ -1,1 +1,84 @@
 /* The agreements pages: placement only, on top of the pack's parts (B5, the second pass). */
+
+/* a part of a form on a plate (the pack's settings block), its heading the plate's caps title.
+   The legend floats so it sits inside the plate, as the first row, not on its border. */
+.vc-body fieldset.vc-set{padding:var(--s-16) var(--s-24) var(--s-24);border:var(--w-out) solid var(--ink);border-radius:var(--r);gap:var(--s-16);width:100%;max-width:760px}
+.vc-body fieldset.vc-set > legend.caps{float:left;width:100%;margin:0;padding:0 0 6px;border-bottom:var(--w-rule) solid var(--ink);font-family:var(--f-text);font-size:var(--fs-caps);font-weight:var(--w-label);letter-spacing:var(--ls-caps);line-height:1.2}
+.vc-body fieldset.vc-set .fld{width:min(100%,520px)}
+.vc-body fieldset.vc-set p{margin:0}
+.vc-body .vc-set fieldset.picks > legend.caps{font-family:var(--f-text);font-size:var(--fs-body);font-weight:var(--w-label);letter-spacing:0;text-transform:none}
+/* a radio group whose legend is its caps heading */
+.vc-body fieldset.picks > legend.caps{font-size:var(--fs-caps);letter-spacing:var(--ls-caps);text-transform:uppercase;margin-bottom:var(--s-4)}
+.vc-body form > .vc-set{align-self:stretch}
+
+/* the money's installments: amount and date side by side, their names once, over the first line */
+.vc-body .vc-installments > legend{font-family:var(--f-text);font-size:var(--fs-body);font-weight:var(--w-label);margin:0}
+.vc-body .vc-installments ol{gap:var(--s-8);width:min(100%,560px)}
+.vc-body .vc-installments li.installment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-16)}
+.vc-body .vc-installments li.installment .fld{width:100%}
+.vc-body .vc-installments li.installment + li.installment .fld > label{position:absolute;left:-9999px}
+
+/* two fields side by side on a computer, one under the other on a phone */
+.vc-body .vc-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--s-16) var(--s-24);width:100%;max-width:720px}
+.vc-body .vc-pair .fld{width:100%}
+
+/* recording a payment: what happened on the left, the amount and the day on the right */
+.vc-body .vc-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-16) var(--s-40);width:100%}
+.vc-body .vc-entry-boxes{display:flex;flex-direction:column;gap:var(--s-16)}
+.vc-body .vc-entry-boxes .fld{width:100%}
+@media (max-width:700px){.vc-body .vc-entry{grid-template-columns:minmax(0,1fr)}}
+.vc-body .vc-group form{width:100%}
+.vc-body .vc-group > p,.vc-body .vc-group .help-under{margin:0}
+.vc-body .vc-remove{display:flex;flex-direction:column;gap:var(--s-8);padding-top:var(--s-12);border-top:var(--w-rule) solid var(--ink)}
+.vc-body .vc-remove form.only-button{margin:0}
+
+/* the refusal on top of the terms form: the pack's error state, its list of links under it */
+.vc-body .vc-errors{width:100%;outline:0}
+.vc-body .vc-errors .vc-broke{width:min(100%,760px)}
+.vc-body .vc-errors ul{margin-top:var(--s-8)}
+
+/* the next step: its button and the lesser block beside it */
+.vc-body .vc-alert-act form.only-button{padding-left:0;margin:0}
+.vc-body .vc-alert-act .copyline{width:100%}
+
+/* the signatures, one tag each */
+.vc-body .vc-sigs{display:flex;flex-wrap:wrap;gap:var(--s-8)}
+.vc-body .vc-sigs .vc-tag{white-space:normal}
+
+/* a line with its block beside it (the original to download), a block after a drawer's content */
+.vc-body .vc-outside{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8) var(--s-24)}
+.vc-body .vc-outside p{margin:0}
+.vc-body .vc-outside .b,.vc-body .vc-after{margin-left:24px}
+
+/* the list of agreements: what waits on the person sits beside the block that opens it */
+.vc-body .vc-lst-act{align-items:center}
+.vc-body .vc-lst-act .vc-tag{white-space:normal}
+.vc-body .vc-lst-act form.only-button{margin:0;padding-left:0}
+
+/* the admin's table: its last cell holds the block that opens the agreement */
+.vc-body .vc-admin-table td[data-cell="open"]{white-space:normal}
+.vc-body .vc-admin-table td[data-cell="open"] form.only-button{margin:var(--s-4) 0}
+.vc-body .vc-admin-table td[data-cell="open"] small{display:block;max-width:34ch;white-space:normal}
+.vc-body .vc-lst li{max-width:none}
+/* the pack's steps: a row of knots, not the page's plain list */
+.vc-body ol.vc-steps{display:grid;padding:0;gap:0;width:min(100%,560px)}
+.vc-body .vc-steps li.step{max-width:none;font-size:var(--fs-body);line-height:1.3}
+.vc-body .vc-steps .lab{padding:0 6px}
+/* a part of the terms the person didn't choose stays hidden (the plate's own display would show it) */
+.vc-body fieldset.vc-set[hidden]{display:none}
+.vc-body .vc-installments > legend,.vc-body .vc-installments > small,.vc-body .vc-installments > p,.vc-body .vc-installments > strong{padding-left:24px}
+/* a plate's caps heading is the pack's label, not the page's display heading with its double rule */
+.vc-body .vc-aplate > h2.caps{font-size:var(--fs-caps);font-weight:var(--w-label);letter-spacing:var(--ls-caps);border-top:0;padding-top:0}
+.vc-body .vc-aplate > h2.caps::before{display:none}
+.vc-body .vc-admin-table td[data-cell="open"] .b .w{white-space:nowrap}
+.vc-body .vc-lst ul{padding-left:0}
+/* on a phone the plates come closer to their edge, and the date takes the wider column */
+@media (max-width:560px){
+  .vc-body fieldset.vc-set,.vc-body .vc-aplate{padding:var(--s-12) 14px var(--s-16)}
+}
+/* too narrow for a date beside an amount: each line's amount over its date, both named */
+@media (max-width:460px){
+  .vc-body .vc-installments ol{gap:var(--s-24)}
+  .vc-body .vc-installments li.installment{grid-template-columns:minmax(0,1fr);gap:var(--s-8)}
+  .vc-body .vc-installments li.installment + li.installment .fld > label{position:static}
+}

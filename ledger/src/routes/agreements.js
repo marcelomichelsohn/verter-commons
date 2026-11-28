@@ -4,8 +4,10 @@
 // the two people get past it; anyone else sees the page an unknown agreement gives.
 import { words, fields } from '../commons.js';
 import { assertBothSigned } from '../guards/index.js';
-import { html, say, name } from '../pages/html.js';
-import { button, box, linkButton } from '../pages/parts.js';
+import { html, raw, say, name } from '../pages/html.js';
+import {
+  button, box, linkButton, ledgerList, empty, steps, broke, crumbs, pick,
+} from '../pages/parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm, readFormWithFiles } from '../pages/form.js';
 import { parseMoney, parseDate, today, formatDate, formatMoney } from '../pages/format.js';
@@ -15,10 +17,10 @@ import {
   openForParty, forParty, versionsOf, waitingVersion, entriesOf, reportsOf, stateOf, liveEntries, listedUnitsOf,
 } from '../agreements/read.js';
 import {
-  termsInputs, termsScript, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan, anchorOf,
+  termsInputs, termsScript, readTerms, rowForStorage, defaultFormValues, formValuesFromVersion, laterThan, anchorOf, setPlate,
 } from '../agreements/terms-form.js';
 import {
-  agreementPage, paymentsPage, kindsFor, UNIT_KINDS, mustWaitForProvider,
+  agreementPage, paymentsPage, kindsFor, UNIT_KINDS, mustWaitForProvider, agreementCrumbs,
 } from '../agreements/page.js';
 import { paidAndOwed, hasRevenueShare, hasGoods } from '../money/paid-and-owed.js';
 import { canSendReport } from '../agreements/reports.js';
@@ -35,10 +37,15 @@ const ORIGINAL_MAX_MB = 10;
 const SAFE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg']);
 
 // The terms form: the fieldsets of commons/rules/each-agreement-decides.md, with every
-// refusal listed on top, each a link to its field (errors: [{ key, message }]).
+// refusal listed on top (the pack's error state: how many things to fix, each a link to
+// its field, the field itself marked) (errors: [{ key, message }]).
 function termsForm({ action, button: words, errors, body, files = false }) {
+  const count = errors.length;
   return html`<form method="post" action="${action}" data-terms${files ? html` enctype="multipart/form-data"` : ''}>
-    ${errors.length ? html`<div class="error" role="alert" tabindex="-1" data-errors>${t('errors_intro')}<ul>${errors.map((e) => html`<li><a href="#${anchorOf(e.key)}">${e.message}</a></li>`)}</ul></div>` : ''}
+    ${count ? html`<div class="vc-errors" tabindex="-1" data-errors data-error-count="${count}">${broke(
+      t('broke_caps'), count === 1 ? t('broke_title_one') : t('broke_title', { count }), t('errors_intro'),
+      html`<ul>${errors.map((e) => html`<li><a href="#${anchorOf(e.key)}">${e.message}</a></li>`)}</ul>`,
+    )}</div>` : ''}
     ${body}
     <div class="actions">${button(words)}</div>
     ${termsScript()}
@@ -82,6 +89,25 @@ async function waitingOn(ctx, opened) {
   return { due, toSend };
 }
 
+// What waits on the person on one agreement, as tags on its row: a version waiting for
+// their signature, installments come due, months with no report.
+async function tagsFor(ctx, opened, versions) {
+  const tags = [];
+  const waiting = waitingVersion(opened, versions);
+  if (waiting && !waiting.signatures.some((s) => s.person_id === ctx.person.id) && !mustWaitForProvider(opened, waiting)) {
+    tags.push(html`<span class="vc-tag" data-waits="sign">${say(t, 'list_tag_sign')}</span>`);
+  }
+  if (opened.inForce) {
+    const { due, toSend } = await waitingOn(ctx, opened);
+    if (due > 0) tags.push(html`<span class="vc-tag" data-waits="payments">${say(t, 'list_payments_due', { count: due })}</span>`);
+    if (toSend > 0) tags.push(html`<span class="vc-tag" data-waits="reports">${say(t, 'list_reports_to_send', { count: toSend })}</span>`);
+  }
+  return tags;
+}
+
+// One row per agreement, under the role the person has in it: its number, the other
+// person, where it stands, what waits on them, and the block that opens it. The tabs
+// inside lead to its other pages.
 async function list(ctx) {
   const { results } = await ctx.db.prepare(
     'SELECT id FROM agreement WHERE provider_id = ?1 OR client_id = ?1 ORDER BY created_at DESC, id DESC',
@@ -89,25 +115,29 @@ async function list(ctx) {
   const rows = { provider: [], client: [] };
   for (const { id } of results) {
     const opened = await openForParty(ctx, id);
-    const state = stateOf(opened, await versionsOf(ctx.db, opened), ctx.env);
-    // Each agreement's own pages, one click from the list, with what waits there.
-    let pages = '';
-    if (opened.inForce) {
-      const { due, toSend } = await waitingOn(ctx, opened);
-      const note = (count, key) => (count > 0 ? html` (${say(t, key, { count })})` : '');
-      const links = [html`<a href="/agreements/${id}/payments">${say(t, 'payments_link')}</a>${note(due, 'list_payments_due')}`];
-      if (hasRevenueShare(opened.inForce)) links.push(html`<a href="/agreements/${id}/reports">${say(t, 'reports_link')}</a>${note(toSend, 'list_reports_to_send')}`);
-      if (hasGoods(opened.inForce)) links.push(html`<a href="/agreements/${id}/listings">${say(t, 'listings_link')}</a>`);
-      pages = html`<br>${links.map((l, i) => html`${i ? ' · ' : ''}${l}`)}`;
-    }
-    rows[opened.role].push(html`<li>${say(t, 'list_line', { name: name(opened.other), state: t(`state_${state}`) })}
-      <a href="/agreements/${id}">${say(t, 'list_open')}</a>${pages}</li>`);
+    const versions = await versionsOf(ctx.db, opened);
+    const state = stateOf(opened, versions, ctx.env);
+    const tags = await tagsFor(ctx, opened, versions);
+    rows[opened.role].push({
+      n: String(id),
+      title: name(opened.other),
+      sub: t(`state_${state}`),
+      action: html`${tags}${linkButton(`/agreements/${id}`, say(t, 'list_open'), { look: 'bark', small: true })}`,
+      attrs: html` data-agreement="${id}" data-state="${state}"`,
+    });
   }
-  const group = (role) => html`<h2>${t(`list_as_${role}`)}</h2>
-    ${rows[role].length ? html`<ul>${rows[role]}</ul>` : html`<p>${say(t, 'list_none')}</p>`}`;
+  const count = (n) => (n === 1 ? t('list_count_one') : t('list_count', { count: n }));
+  const group = (role) => (rows[role].length ? ledgerList({
+    head: t(`list_as_${role}`), count: count(rows[role].length), label: t(`list_as_${role}`), rows: rows[role],
+  }) : '');
+  const provider = ctx.person.is_provider === 1;
+  const write = linkButton('/agreements/new', say(t, 'list_write_link'));
   return page(ctx, {
     title: t('list_title'),
-    body: html`${ctx.person.is_provider === 1 ? html`<div class="actions">${linkButton('/agreements/new', say(t, 'list_write_link'))}</div>` : ''}
+    body: results.length === 0
+      ? html`${empty(t('list_empty_title'), provider ? html`${say(t, 'write_intro')} ${say(t, 'write_in_force_note')}` : '', provider ? write : '')}
+        ${downloadLink()}`
+      : html`${provider ? html`<div class="actions">${write}</div>` : ''}
       ${group('provider')}${group('client')}
       ${downloadLink()}`,
   });
@@ -158,28 +188,30 @@ async function writePage(ctx, { values = defaultFormValues(), errors = [], statu
   return page(ctx, {
     title: t('write_title'),
     status,
-    body: html`<p>${say(t, 'write_intro')}</p>
+    above: crumbs([['/agreements', say(t, 'list_title')], [null, say(t, 'write_title')]], t('crumbs_label')),
+    body: html`${steps([
+      { words: t('step_write'), state: 'cur' }, { words: t('step_client_reads') }, { words: t('step_both_sign') },
+    ], t('write_steps_label'))}
+      <p>${say(t, 'write_in_force_note')}</p>
       ${termsForm({
         action: '/agreements',
         button: t('write_button'),
         files: true,
         errors,
-        body: html`<fieldset><legend>${t('outside_question')}</legend>
-            <p>${field({
+        body: html`${setPlate(t('outside_question'), html`<div class="vc-pair">${field({
               name: outside.key, id: anchorOf(outside.key), type: 'date', label: t('optional_label', { label: outside.label }),
               value: values[outside.key], help: `${t('outside_help')} ${outside.help}`, required: false,
               error: errorOf(errors, outside.key),
-            })}</p>
+            })}
             ${box({
               id: anchorOf('original'), label: t('original_label'), control: html`<input id="${anchorOf('original')}" type="file" name="original">`,
               help: t('original_help', { size: ORIGINAL_MAX_MB }), error: errorOf(errors, 'original'),
-            })}
-          </fieldset>
-          ${field({
-            name: 'client_id', id: anchorOf('client_id'), type: 'radio', label: t('client_label'), value: values.client_id,
-            options: clients.map((c) => ({ value: String(c.id), label: say(t, 'client_option', { name: name(c), email: c.email }) })),
-            error: errorOf(errors, 'client_id'),
-          })}
+            })}</div>`)}
+          ${setPlate(t('client_label'), html`<div class="picks">${clients.map((c) => pick(
+            html`<input type="radio" class="k rd" name="client_id" value="${c.id}"${String(c.id) === values.client_id ? raw(' checked') : ''} required>`,
+            say(t, 'client_option', { name: name(c), email: c.email }),
+          ))}</div>${errorOf(errors, 'client_id') ? html`<strong class="error">${errorOf(errors, 'client_id')}</strong>` : ''}`,
+          html` id="${anchorOf('client_id')}" tabindex="-1"${errorOf(errors, 'client_id') ? raw(' aria-invalid="true"') : ''}`)}
           ${termsInputs(values, {
             exempt: laterThan(outsideDay(values, ctx.env)).required, signedOutsideOn: outsideDay(values, ctx.env), errors,
           })}`,
@@ -297,7 +329,11 @@ async function changePage(ctx, opened, { values = null, errors = [], status = 20
   return page(ctx, {
     title: t('change_title'),
     status,
-    body: html`<p>${base.replaces ? say(t, 'change_intro_waiting') : say(t, 'change_intro', { number: base.from.version })}</p>
+    above: agreementCrumbs(opened, say(t, 'change_title')),
+    body: html`${steps([
+      { words: t('step_propose'), state: 'cur' }, { words: t('step_other_reads') }, { words: t('step_both_sign') },
+    ], t('write_steps_label'))}
+      <p>${base.replaces ? say(t, 'change_intro_waiting') : say(t, 'change_intro', { number: base.from.version })}</p>
       ${termsForm({
         action: `/agreements/${opened.agreement.id}/change`,
         button: t('change_button'),

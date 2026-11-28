@@ -1,1 +1,82 @@
 /* The market pages: placement only, on top of the pack's parts (B5, the second pass). */
+
+/* a market plate's heading stays the pack's small caps line (site.css draws a page's h2 large) */
+.vc-body .vc-group[data-m] > h2.caps{border-top:0;padding-top:0;font-size:var(--fs-caps);letter-spacing:var(--ls-caps)}
+.vc-body .vc-group[data-m] > h2.caps::before{display:none}
+.vc-body .vc-group[data-m] form{width:100%}
+.vc-body .vc-group[data-m] > p{margin:0}
+
+/* the listings as a grid of the pack's cards: as many to a row as fit, one on a phone */
+.vc-market-cards{width:100%;max-width:1180px}
+.vc-market-cards .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:var(--s-40) var(--s-24)}
+.vc-market-cards .card{width:auto}
+.vc-market-cards.one{max-width:360px}
+.vc-market-cards.one .cards{grid-template-columns:minmax(0,1fr)}
+.vc-market-cards .card .who b{overflow-wrap:anywhere}
+.vc-market-cards .card .sh p a{display:block;margin-top:var(--s-8)}
+.vc-market-cards .card .sh > .k.b{margin-top:auto}
+
+/* a listing's picture, or the offer cap, in one frame of one shape */
+.vc-art{aspect-ratio:4/3;padding:0;overflow:hidden;align-items:center;justify-content:flex-end}
+.vc-body .vc-art img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.vc-art .vc-cap{width:92%;margin:0 auto var(--s-8)}
+
+/* the listing: the picture on the left, the rest on the right; one column on a phone */
+.vc-listing{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s-24) var(--s-40);align-items:start;width:100%;max-width:1080px}
+.vc-listing-art,.vc-listing-side{display:flex;flex-direction:column;gap:var(--s-16);min-width:0}
+.vc-listing-side .vc-group{margin:0}
+.vc-listing-side .vc-alert{margin:0}
+@media (max-width:860px){.vc-listing{grid-template-columns:minmax(0,1fr)}.vc-listing-art{max-width:520px}}
+
+/* figures on the pack's stat tiles, sized to sit two to a row beside a picture */
+.vc-tiles{width:100%;max-width:520px}
+.vc-tiles .fig{font-size:clamp(30px,3.4vw,42px);white-space:nowrap}
+
+/* a table of the market: its step in the last cell, the header of that cell for screen readers only */
+.vc-body .vc-market-table{max-width:1080px}
+.vc-body .vc-market-table td.vc-step{white-space:normal}
+.vc-body .vc-market-table td.vc-step .k.b,.vc-body .vc-market-table td.vc-step .k.b .w{white-space:nowrap;width:max-content}
+.vc-body .vc-market-table td:first-child{min-width:16ch}
+.vc-body .vc-group[data-m]{max-width:760px}
+.vc-body .vc-market-table td.vc-step small{display:block;margin-top:var(--s-4);max-width:28ch;white-space:normal}
+.vc-body .vc-market-table form.only-button{margin:0;padding-left:24px}
+.vc-body .vc-msg{display:block;margin-top:2px;font-size:var(--fs-small)}
+.vc-body td.vc-step .vc-msg{margin-top:0}
+.vc-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:560px){
+  .vc-body .vc-market-table td.n{text-align:left}
+  .vc-body .vc-market-table td.vc-step{padding:var(--s-8) 0 var(--s-4) 24px}
+  .vc-body .vc-market-table td.vc-step:empty{display:none}
+  .vc-body .vc-market-table form.only-button{padding-left:0}
+  .vc-body .vc-market-table td:first-child{min-width:0}
+}
+
+/* the voucher: the line under the steps, the code large, what was bought beside who sold it */
+.vc-body .vc-under-steps{margin-top:calc(-1 * var(--s-16));font-style:italic}
+.vc-code{display:block;margin-top:var(--s-8);font-size:clamp(30px,4vw,44px);letter-spacing:.12em;line-height:1.1;overflow-wrap:anywhere}
+.vc-code-cell{font-size:var(--fs-read);letter-spacing:.08em;font-weight:var(--w-label)}
+.vc-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--s-24);align-items:start;max-width:760px}
+.vc-pair .vc-market-cards.one{max-width:none}
+
+/* a conversation or what people wrote: dated notes, newest last; your own set in */
+.vc-body .vc-notes{list-style:none;padding:0;margin:0;gap:var(--s-12);max-width:680px}
+.vc-body .vc-note{display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-4) 0 var(--s-4) var(--s-16);border-left:var(--w-out) solid var(--ink);max-width:none}
+.vc-body .vc-note.mine{margin-left:var(--s-40)}
+.vc-body .vc-note > .caps{font-size:11.5px;line-height:1.4}
+.vc-body .vc-note-t{display:flex;flex-direction:column;gap:var(--s-8);font-size:var(--fs-read);line-height:1.5;overflow-wrap:anywhere}
+.vc-body .vc-note-t p{margin:0}
+.vc-body .vc-note-t form.only-button{margin:0}
+.vc-body .vc-replies{margin:var(--s-8) 0 0 var(--s-24)}
+.vc-body .vc-impressions{gap:var(--s-24)}
+.vc-body .vc-impressions .vc-note > .caps{text-transform:none;letter-spacing:0;font-style:italic;font-size:var(--fs-small);font-weight:var(--w-read)}
+.vc-body .vc-note .vc-group{margin:var(--s-8) 0 0}
+.vc-body .vc-thread .vc-group{margin:var(--s-8) 0 0}
+@media (max-width:560px){.vc-body .vc-note.mine{margin-left:var(--s-16)}}
+
+/* each buyer's impression, under the sales */
+.vc-body .vc-impression-of{display:flex;flex-direction:column;gap:var(--s-8)}
+.vc-body .vc-impression-of + .vc-impression-of{padding-top:var(--s-16);border-top:var(--w-rule) solid var(--ink)}
+.vc-body .vc-impression-of h3{margin:0}
+
+/* an empty state with nothing more to say */
+.vc-body .emp p:empty{display:none}

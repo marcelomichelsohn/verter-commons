@@ -8,6 +8,7 @@ import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { form } from '../pages/form.js';
+import { alert, crumbs, linkButton } from '../pages/parts.js';
 import { formatDate, formatMoment, today } from '../pages/format.js';
 import { openForAdmin } from '../agreements/read.js';
 import { agreementPage } from '../agreements/page.js';
@@ -42,32 +43,39 @@ const LIST_SQL = `
     LEFT JOIN latest l ON l.agreement_id = a.id
    ORDER BY a.id DESC`;
 
-function listLine(ctx, row) {
-  const provider = { first_name: row.provider_first_name, made_up: row.provider_made_up };
-  const client = { first_name: row.client_first_name, made_up: row.client_made_up };
-  const line = say(t, 'list_line', {
-    provider: name(provider),
-    client: name(client),
-    in_force: t(row.in_force ? 'in_force_yes' : 'in_force_no'),
-    signed: row.signed_on ? t('signed_on', { date: formatDate(row.signed_on) }) : t('not_signed'),
-  });
+const person = (first, madeUp) => name({ first_name: first, made_up: madeUp });
+
+// One row per agreement: who it is between, whether it is in force, the day it was signed,
+// and the block that opens it. On a phone each row stacks, each cell under its column's name.
+function agreementRow(ctx, row) {
+  const own = row.provider_id === ctx.person.id || row.client_id === ctx.person.id;
   // The admin's own agreement: their normal page, where nothing is recorded.
-  if (row.provider_id === ctx.person.id || row.client_id === ctx.person.id) {
-    return html`<li>${line}<br>${say(t, 'your_own')} <a href="/agreements/${row.id}">${say(t, 'your_own_link')}</a></li>`;
-  }
-  return html`<li>${line}${form({ action: `/admin/agreements/${row.id}/open`, button: t('open_button'), look: 'bark' })}</li>`;
+  const act = own
+    ? html`${linkButton(`/agreements/${row.id}`, say(t, 'your_own_link'), { look: 'bark', small: true })}<small>${say(t, 'your_own')}</small>`
+    : form({ action: `/admin/agreements/${row.id}/open`, button: t('open_button'), look: 'bark' });
+  return html`<tr data-agreement="${row.id}"><td data-label="${t('col_provider')}" data-cell="provider">${person(row.provider_first_name, row.provider_made_up)}</td>
+    <td data-label="${t('col_client')}" data-cell="client">${person(row.client_first_name, row.client_made_up)}</td>
+    <td data-label="${t('col_state')}" data-cell="state"><span class="vc-tag${row.in_force ? ' done' : ''}">${say(t, row.in_force ? 'in_force_yes' : 'in_force_no')}</span></td>
+    <td data-label="${t('col_signed')}" data-cell="signed">${row.signed_on ? formatDate(row.signed_on) : say(t, 'not_signed')}</td>
+    <td data-cell="open">${act}</td></tr>`;
+}
+
+function agreementsTable(ctx, rows) {
+  return html`<div class="vc-scroll"><table class="tbl vc-table wide stack vc-admin-table" data-table="agreements">
+    <thead><tr><th scope="col">${t('col_provider')}</th><th scope="col">${t('col_client')}</th><th scope="col">${t('col_state')}</th>
+    <th scope="col">${t('col_signed')}</th><th scope="col"><span class="unread-words">${t('open_button')}</span></th></tr></thead>
+    <tbody>${rows.map((r) => agreementRow(ctx, r))}</tbody></table></div>`;
 }
 
 // The openings recorded, newest first: whose agreement, who opened it and when.
 function openingsSection(ctx, openings) {
-  const person = (first, madeUp) => name({ first_name: first, made_up: madeUp });
-  return html`<h2>${t('openings_title')}</h2>
-    ${openings.length === 0 ? html`<p>${say(t, 'openings_none')}</p>` : html`<ul>${openings.map((o) => html`<li>${say(t, 'opening_line', {
-      provider: person(o.provider_first_name, o.provider_made_up),
-      client: person(o.client_first_name, o.client_made_up),
-      who: o.who_first_name == null ? t('opening_by_visitor') : person(o.who_first_name, o.who_made_up),
-      ...formatMoment(o.opened_at, ctx.env),
-    })}</li>`)}</ul>`}`;
+  return html`<section id="openings"><h2>${t('openings_title')}</h2>
+    ${openings.length === 0 ? html`<p>${say(t, 'openings_none')}</p>` : html`<div class="vc-scroll"><table class="tbl vc-table wide stack" data-table="openings">
+      <thead><tr><th scope="col">${t('openings_col_agreement')}</th><th scope="col">${t('openings_col_who')}</th><th scope="col">${t('openings_col_when')}</th></tr></thead>
+      <tbody>${openings.map((o) => html`<tr data-opening><td data-label="${t('openings_col_agreement')}" data-cell="agreement">${say(t, 'between', {
+        provider: person(o.provider_first_name, o.provider_made_up), client: person(o.client_first_name, o.client_made_up),
+      })}</td><td data-label="${t('openings_col_who')}" data-cell="who">${o.who_first_name == null ? say(t, 'opening_by_visitor') : person(o.who_first_name, o.who_made_up)}</td>
+      <td data-label="${t('openings_col_when')}" data-cell="when">${say(t, 'opening_when', formatMoment(o.opened_at, ctx.env))}</td></tr>`)}</tbody></table></div>`}</section>`;
 }
 
 async function list(ctx) {
@@ -76,8 +84,8 @@ async function list(ctx) {
   return page(ctx, {
     title: t('title'),
     body: html`<p>${say(t, 'intro')}</p>
-      <p><strong>${say(t, 'opening_note')}</strong></p>
-      ${results.length === 0 ? html`<p>${say(t, 'list_none')}</p>` : html`<ul>${results.map((r) => listLine(ctx, r))}</ul>`}
+      ${alert('warning', '', say(t, 'opening_note'))}
+      <section id="agreements">${results.length === 0 ? html`<p>${say(t, 'list_none')}</p>` : agreementsTable(ctx, results)}</section>
       ${openingsSection(ctx, openings)}`,
   });
 }
@@ -93,11 +101,12 @@ async function open(ctx) {
   const opened = await openForAdmin(ctx, id);
   if (!opened) return notFound(ctx);
   const opening = await ctx.db.prepare('SELECT opened_at FROM opening WHERE id = ?').bind(opened.openingId).first();
+  const pair = say(t, 'between', { provider: name(opened.provider), client: name(opened.client) });
   return agreementPage(ctx, opened, {
     readOnly: true,
     title: t('opened_title'),
-    notice: html`${say(t, 'opened_notice', formatMoment(opening.opened_at, ctx.env))}
-      <a href="/admin">${say(t, 'back_to_list')}</a>`,
+    above: crumbs([['/admin', say(t, 'title')], [null, pair]], t('crumbs_label')),
+    notice: say(t, 'opened_notice', formatMoment(opening.opened_at, ctx.env)),
   });
 }
 

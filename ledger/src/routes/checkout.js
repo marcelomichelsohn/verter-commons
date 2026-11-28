@@ -5,7 +5,11 @@
 import { words } from '../commons.js';
 import { paymentPlan, assertStraightToSeller, fivePercentOf, personNameText } from '../guards/index.js';
 import { html, say, name } from '../pages/html.js';
-import { button, pick } from '../pages/parts.js';
+import {
+  button, toggle, alert, steps, crumbs, card, cards, initialsOf, empty,
+} from '../pages/parts.js';
+import { plate, fig } from '../agreements/page.js';
+import { marketTabs, group } from '../marketplace/page-parts.js';
 import { page, redirect, notFound } from '../pages/layout.js';
 import { field, readForm } from '../pages/form.js';
 import { formatMoney, formatDate, today } from '../pages/format.js';
@@ -23,6 +27,7 @@ import {
 } from '../stripe.js';
 
 const t = words('marketplace');
+const common = words('common');
 
 // Stripe keeps a payment page open for at least 30 minutes; the hold lasts as long.
 const HOLD_MINUTES = 31;
@@ -36,16 +41,17 @@ const money = (ctx, cents) => formatMoney(cents, ctx.env);
 
 export function buyBox(ctx, found, { available, values = {}, error = null }) {
   const { listing: l } = found;
-  if (ctx.person.id === l.seller_id) return html`<p>${say(t, 'buy_own')}</p>`;
-  if (!cardsAreSetUp(ctx.env)) return html`<p>${say(t, 'buy_not_set_up')}</p>`;
-  if (available < 1) return html`<p>${say(t, 'buy_none_now')}</p>`;
-  return html`<form method="post" action="/listings/${l.id}/buy" id="buy">
+  const box = (body) => group(t('buy_caps'), body, { attrs: html` id="buy-box"` });
+  if (ctx.person.id === l.seller_id) return box(html`<p>${say(t, 'buy_own')}</p>`);
+  if (!cardsAreSetUp(ctx.env)) return box(html`<p>${say(t, 'buy_not_set_up')}</p>`);
+  if (available < 1) return box(html`<p>${say(t, 'buy_none_now')}</p>`);
+  return box(html`<form method="post" action="/listings/${l.id}/buy" id="buy">
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
     <p>${field({ name: 'units', label: t('buy_units_label'), value: values.units ?? '1', inputmode: 'numeric' })}</p>
-    <div class="picks">${pick(html`<input type="checkbox" class="k ck" name="five"${values.five ? html` checked` : ''}>`, say(t, 'buy_five_label'))}</div>
-    <p><small>${say(t, 'buy_test_card')}</small></p>
+    ${toggle(html`<input type="checkbox" class="k sw" role="switch" name="five"${values.five ? html` checked` : ''}>`, say(t, 'buy_five_label'))}
+    ${alert('info', say(t, 'buy_test_caps'), say(t, 'buy_test_card'))}
     <div class="actions">${button(t('buy_button'))}</div>
-  </form>`;
+  </form>`);
 }
 
 // ---------- starting to pay ----------
@@ -266,32 +272,65 @@ async function purchase(ctx) {
   if (!sale) return notFound(ctx);
   const seller = await findById(ctx.db, sale.seller_id);
   const five = await fivePaid(ctx.db, sale.id);
+  const delivered = Boolean(sale.redeemed_at);
+  const sellerCard = card({
+    initials: initialsOf(seller.first_name),
+    name: name(seller),
+    sub: t('seller_caps'),
+    text: html`<a href="/people/${seller.id}/impressions">${say(t, 'impressions_link', { name: name(seller) })}</a>`,
+    attrs: html` data-seller="${seller.id}"`,
+  });
+  const fiveBox = five || (sale.add_five_percent === 1 && cardsAreSetUp(ctx.env)) ? group(t('five_line_name'), five
+    ? html`<p>${say(t, 'five_paid', { amount: money(ctx, five.amount) })}</p>`
+    : html`<p>${say(t, 'five_offer', { amount: money(ctx, fivePercentOf(sale.price)) })}</p>
+      <form method="post" class="only-button" action="/purchases/${sale.id}/five">${button(t('five_button'), { look: 'bark', small: true })}</form>`) : '';
   return page(ctx, {
     title: t('purchase_title'),
-    body: html`<p>${say(t, 'purchase_what', { units: sale.units, description: sale.description, total: money(ctx, sale.price), date: formatDate(sale.sold_at, ctx.env) })}</p>
-      <p class="notice"><strong>${say(t, 'purchase_code', { code: sale.code })}</strong> <small>${say(t, 'purchase_code_help')}</small></p>
-      <p>${sale.redeemed_at ? say(t, 'purchase_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : say(t, 'purchase_not_delivered')}</p>
-      <p>${say(t, 'listing_seller', { name: name(seller) })} <a href="/people/${seller.id}/impressions">${say(t, 'impressions_link', { name: name(seller) })}</a></p>
-      ${ctx.person.id === seller.id ? '' : messageForm(sale.id, seller, { label: say(t, 'purchase_write_seller', { name: name(seller) }) })}
+    above: crumbs([['/purchases', say(t, 'purchases_title')], [null, sale.description]], common('not_found_crumbs')),
+    body: html`${steps([
+      { words: say(t, 'step_paid'), state: 'done' },
+      { words: say(t, 'step_delivered'), state: delivered ? 'done' : 'cur' },
+    ], t('steps_label'))}
+      <p class="vc-under-steps">${delivered ? say(t, 'purchase_delivered', { date: formatDate(sale.redeemed_at, ctx.env) }) : say(t, 'purchase_not_delivered')}</p>
+      ${alert('success', say(t, 'purchase_code', { code: html`<span class="vc-code" data-code="${sale.code}">${sale.code}</span>` }), say(t, 'purchase_code_help'))}
+      <div class="vc-pair">
+        <div class="vc-plates one">${plate('purchase', sale.description, [
+          fig('purchase.units', t('buy_units_label'), String(sale.units)),
+          fig('purchase.date', t('fig_paid_on'), formatDate(sale.sold_at, ctx.env)),
+          fig('purchase.total', t('fig_total'), money(ctx, sale.price), { lead: true }),
+        ])}</div>
+        <div class="vc-market-cards one">${cards([sellerCard])}</div>
+      </div>
+      ${ctx.person.id === seller.id ? '' : group(t('messages_title'), messageForm(sale.id, seller, { label: say(t, 'purchase_write_seller', { name: name(seller) }) }))}
       ${await impressionForm(ctx, await findSale(ctx.db, sale.id))}
-      ${five ? html`<p>${say(t, 'five_paid', { amount: money(ctx, five.amount) })}</p>` : ''}
-      ${!five && sale.add_five_percent === 1 && cardsAreSetUp(ctx.env) ? html`
-        <p>${say(t, 'five_offer', { amount: money(ctx, fivePercentOf(sale.price)) })}</p>
-        <form method="post" class="only-button" action="/purchases/${sale.id}/five">${button(t('five_button'), { look: 'bark', small: true })}</form>` : ''}
-      <p><a href="/purchases">${say(t, 'purchases_link')}</a> · <a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
+      ${fiveBox}`,
   });
 }
 
+// One row per purchase: what, how many, who sold it, when, and whether it was delivered.
 async function purchases(ctx) {
   const { results } = await ctx.db.prepare(
-    `SELECT s.id, s.units, s.sold_at, l.description FROM sale s JOIN listing l ON l.id = s.listing_id
+    `SELECT s.id, s.units, s.sold_at, l.description, l.seller_id, v.redeemed_at FROM sale s
+       JOIN listing l ON l.id = s.listing_id JOIN voucher v ON v.sale_id = s.id
       WHERE s.buyer_id = ? ORDER BY s.id DESC`,
   ).bind(ctx.person.id).all();
+  const rows = [];
+  for (const s of results) {
+    const seller = await findById(ctx.db, s.seller_id);
+    rows.push(html`<tr data-sale="${s.id}"><td><a href="/purchases/${s.id}">${s.description}</a></td>
+      <td class="n" data-label="${t('buy_units_label')}">${String(s.units)}</td>
+      <td data-label="${t('seller_caps')}">${name(seller)}</td>
+      <td data-label="${t('col_when')}">${formatDate(s.sold_at, ctx.env)}</td>
+      <td data-label="${t('col_state')}"><span class="vc-tag${s.redeemed_at ? ' done' : ''}">${s.redeemed_at ? t('tag_delivered', { date: formatDate(s.redeemed_at, ctx.env) }) : t('tag_waiting')}</span></td>
+      <td class="vc-step"><a class="vc-msg" href="/messages#sale-${s.id}-${seller.id}">${say(t, 'messages_title')}</a></td></tr>`);
+  }
   return page(ctx, {
     title: t('purchases_title'),
-    body: html`${results.length === 0 ? html`<p>${say(t, 'purchases_none')}</p>` : html`<ul>${results.map((s) => html`<li>
-        <a href="/purchases/${s.id}">${say(t, 'purchase_line', { units: s.units, description: s.description, date: formatDate(s.sold_at, ctx.env) })}</a></li>`)}</ul>`}
-      <p><a href="/marketplace">${say(t, 'listing_back')}</a></p>`,
+    wide: true,
+    body: html`${marketTabs(ctx, 'purchases')}
+      ${rows.length === 0 ? empty(say(t, 'purchases_none'), '') : html`<div class="vc-scroll"><table class="tbl vc-table wide stack vc-market-table" data-table="purchases">
+        <thead><tr><th scope="col">${t('col_what')}</th><th scope="col" class="n">${t('buy_units_label')}</th><th scope="col">${t('seller_caps')}</th><th scope="col">${t('col_when')}</th><th scope="col">${t('col_state')}</th><th scope="col"><span class="vc-hide">${t('messages_title')}</span></th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`}`,
   });
 }
 

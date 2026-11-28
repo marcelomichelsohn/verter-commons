@@ -54,6 +54,15 @@ describe('the agreement form', () => {
     expect(res.status).toBe(400);
   });
 
+  it('says on top how many things to fix, one link each, and marks each field', async () => {
+    const html = await (await write({ what_provider_does: '', price: 'abc' })).text();
+    const top = html.match(/data-error-count="(\d+)">([^]*?)<\/ul>/);
+    expect(top[1]).toBe('2');
+    expect(top[2]).toContain(escapeHtml(t('broke_title', { count: 2 })));
+    expect([...top[2].matchAll(/<li><a href="#(f-[a-z-]+)">/g)].map((m) => m[1])).toEqual(['f-what-provider-does', 'f-price']);
+    expect(html).toMatch(/id="f-price" type="text" name="price" value="abc"[^>]* aria-invalid="true"/);
+  });
+
   it('refuses a line the file does not mark optional', async () => {
     await refused({ client_id: String(p.clientId), end_date: '' }, 'error_required', { label: 'The end date' });
   });

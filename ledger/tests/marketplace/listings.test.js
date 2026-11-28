@@ -27,12 +27,14 @@ const list = (b, form, agreement = id) => b.post(`/agreements/${agreement}/listi
 const listingCount = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM listing').first()).n;
 const lastListing = () => env.DB.prepare('SELECT * FROM listing ORDER BY id DESC').first();
 const good = { description: 'A jar of moonberry jam', price: '40.00', units: '4' };
+// The listing's figures, on the pack's stat tiles: { key: figure }.
+const tiles = (html) => Object.fromEntries([...html.matchAll(/data-fig="([a-z.]+)"><span class="caps">[^<]*<\/span><span class="fig">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]));
 
 describe('listing from an agreement', () => {
   it('the form starts at the client\'s own price and says how many can be listed', async () => {
     const html = await (await p.provider.get(`/agreements/${id}/listings`)).text();
     expect(html).toContain('value="47.00"');
-    expect(html).toContain(shown(t, 'listings_left', { left: 10, agreed: 10 }));
+    expect(figures(html)).toMatchObject({ 'units.left': '10', 'units.agreed': '10' });
   });
 
   it('refuses a listing with no description, a price of zero, or no whole number of units', async () => {
@@ -86,7 +88,7 @@ describe('the marketplace', () => {
     expect(market).toContain('A jar of moonberry jam');
     const l = await lastListing();
     const html = await (await p.client.get(`/listings/${l.id}`)).text();
-    expect(html).toContain(shown(t, 'listing_units', { units: 4 }));
+    expect(tiles(html)['listing.available']).toBe('4');
     expect(html).toContain('signed up without an invitation');
     expect((await (await p.client.get(`/listings/${l.id}/picture`)).headers.get('content-type'))).toBe('image/svg+xml');
   });
@@ -188,7 +190,7 @@ describe('closing a listing', () => {
     expect((await p.provider.post(`/listings/${l.id}/close`)).status).toBe(303);
     expect((await env.DB.prepare('SELECT closed_at FROM listing WHERE id = ?').bind(l.id).first()).closed_at).not.toBeNull();
     const html = await (await p.provider.get(`/agreements/${id}/listings`)).text();
-    expect(html).toContain(shown(t, 'listings_left', { left: 10, agreed: 10 }));
+    expect(figures(html)).toMatchObject({ 'units.left': '10', 'units.agreed': '10' });
     expect(await (await p.client.get('/marketplace')).text()).toContain(shown(t, 'market_none'));
   });
 });
@@ -279,7 +281,7 @@ describe('when the agreement ends', () => {
     expect((await env.DB.prepare('SELECT closed_at FROM listing WHERE id = ?').bind(l.id).first()).closed_at).not.toBeNull();
     const page = await (await q.provider.get(`/agreements/${agreement}/listings`)).text();
     expect(page).toContain(shown(t, 'listings_ended'));
-    expect(page).toContain(shown(t, 'listings_left', { left: 6, agreed: 6 }));
+    expect(figures(page)).toMatchObject({ 'units.left': '6', 'units.agreed': '6' });
     const res = await list(q.provider, { ...good, units: '1' }, agreement);
     expect(res.status).toBe(409);
     expect(await res.text()).toContain(shown(t, 'listings_ended'));
@@ -327,7 +329,7 @@ describe('the seller changes an open listing', () => {
   it('lowers the units, and they go back to the agreement', async () => {
     expect((await edit(q.provider, { units: '2', price: '40.00', description: good.description })).status).toBe(303);
     expect(await row()).toMatchObject({ units_left: 2, units_listed: 2 });
-    expect(await (await q.provider.get(`/agreements/${agreement}/listings`)).text()).toContain(shown(t, 'listings_left', { left: 4, agreed: 8 }));
+    expect(figures(await (await q.provider.get(`/agreements/${agreement}/listings`)).text())).toMatchObject({ 'units.left': '4', 'units.agreed': '8', 'units.listed': '4' });
   });
 
   it('refuses none at all, a price of zero and an empty description', async () => {

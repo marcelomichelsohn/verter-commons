@@ -27,7 +27,8 @@ describe('signing', () => {
     const html = await (await p.client.get(`/agreements/${id}`)).text();
     expect(html).toContain(t('none_in_force'));
     expect(section(html, 'paid')).toContain(t('paid_not_in_force'));
-    expect(section(html, 'waiting')).toContain("Vostra hasn&#39;t signed yet.");
+    // The signature still missing is a tag of its own.
+    expect(section(html, 'waiting')).toContain(`">${escapeHtml(t('not_signed_yet', { name: 'Vostra' }))}</span>`);
     const row = await env.DB.prepare('SELECT signed_on FROM agreement WHERE id = ?').bind(id).first();
     expect(row.signed_on).toBeNull();
   });

@@ -7,7 +7,7 @@ import { words } from '../commons.js';
 import { html, say, name } from '../pages/html.js';
 import { page, notFound } from '../pages/layout.js';
 import { form } from '../pages/form.js';
-import { empty } from '../pages/parts.js';
+import { empty, ledgerList, alert, crumbs } from '../pages/parts.js';
 import { formatDate, formatMoment } from '../pages/format.js';
 import { openAgreement, GuardError } from '../guards/index.js';
 import { findById } from '../accounts/people.js';
@@ -25,22 +25,35 @@ const LIST_SQL = `
    WHERE p.made_up = 1 AND c.made_up = 1
    ORDER BY a.signed_on IS NULL, a.signed_on, a.id`;
 
+// Each agreement is one row of the pack's list: the two made-up people, the day it was
+// signed, and the block that opens it (a form: opening is a POST).
 async function list(ctx) {
   const { results } = await ctx.db.prepare(LIST_SQL).all();
-  const line = (r) => {
-    const vars = {
-      provider: name({ first_name: r.provider_first_name, made_up: 1 }),
-      client: name({ first_name: r.client_first_name, made_up: 1 }),
-    };
-    return html`<li>${r.signed_on ? say(t, 'line_signed', { ...vars, date: formatDate(r.signed_on) }) : say(t, 'line_not_signed', vars)}
-      ${form({ action: `/look-inside/${r.id}`, button: t('open_button'), look: 'bark' })}</li>`;
-  };
+  const row = (r, i) => ({
+    n: String(i + 1),
+    title: pairOf(r),
+    sub: r.signed_on ? say(t, 'line_when_signed', { date: formatDate(r.signed_on) }) : say(t, 'line_when_not_signed'),
+    action: form({ action: `/look-inside/${r.id}`, button: t('open_button'), look: 'bark' }),
+    attrs: html` data-agreement="${r.id}"`,
+  });
   return page(ctx, {
     title: t('title'),
-    body: html`<p>${say(t, 'intro')}</p><p>${say(t, 'recorded_note')}</p>
-      ${results.length === 0 ? empty(t('none_title'), t('none_text')) : html`<ul class="vc-list">${results.map(line)}</ul>`}`,
+    body: html`<p>${say(t, 'intro')}</p>
+      ${alert('info', '', say(t, 'recorded_note'))}
+      ${results.length === 0 ? empty(t('none_title'), t('none_text')) : ledgerList({
+        head: t('list_head'),
+        count: results.length === 1 ? t('list_count_one') : t('list_count', { count: results.length }),
+        label: t('list_head'),
+        rows: results.map(row),
+      })}`,
   });
 }
+
+// "Ilka [made up] and Toma [made up]": the two people of a listed agreement.
+const pairOf = (r) => say(t, 'line_pair', {
+  provider: name({ first_name: r.provider_first_name, made_up: 1 }),
+  client: name({ first_name: r.client_first_name, made_up: 1 }),
+});
 
 async function open(ctx) {
   const id = /^[1-9]\d{0,15}$/.test(ctx.params.id) ? Number(ctx.params.id) : null;
@@ -64,11 +77,12 @@ async function open(ctx) {
     other: null,
     openingId: opened.openingId,
   };
+  const pair = say(t, 'line_pair', { provider: name(view.provider), client: name(view.client) });
   return agreementPage(ctx, view, {
     readOnly: true,
     title: t('opened_title'),
-    notice: html`${say(t, 'opened_notice', formatMoment(opening.opened_at, ctx.env))}
-      <a href="/look-inside">${say(t, 'back_link')}</a>`,
+    above: crumbs([['/look-inside', say(t, 'title')], [null, pair]], t('crumbs_label')),
+    notice: say(t, 'opened_notice', formatMoment(opening.opened_at, ctx.env)),
   });
 }
 

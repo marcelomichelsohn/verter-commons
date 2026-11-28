@@ -5,8 +5,12 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `market_title`: The marketplace
 - `market_intro`: The goods and services clients pay their providers with. Each one comes from an agreement, and the client is the one who delivers it.
 - `market_none`: Nothing is listed yet.
+- `market_slip`: Listed now
+- `see_it`: See it
 - `listing_price`: {price} each
 - `listing_units`: {units} available
+- `fig_available`: Available
+- `seller_caps`: Seller
 - `listing_seller`: Sold by {name}.
 - `listing_invited_by`: {seller} was invited by {name}.
 - `listing_signed_up_alone`: {seller} signed up without an invitation.
@@ -14,17 +18,21 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `listing_picture_alt`: Picture: {description}
 - `listing_closed`: This listing is closed.
 - `listing_buying_closed`: Buying opens when real money does.
-- `listing_back`: Back to the marketplace
 - `listings_title`: Listings from this agreement
 - `listings_intro_provider`: Put units of this agreement up for sale in the marketplace. Listed units can't be used or given away until you close the listing.
 - `listings_intro_client`: What {provider} put up for sale from this agreement. You are the one who delivers what is sold.
-- `listings_left`: {left} of {agreed} units can still be listed.
 - `listings_none`: Nothing from this agreement is listed.
+- `fig_can_list`: Can still be listed
+- `col_what`: What
+- `col_for_sale`: For sale now
+- `col_listed`: Listed
+- `col_state`: State
+- `col_step`: Next step
+- `tag_open`: Open
+- `tag_closed`: Closed on {date}
 - `listings_not_in_force`: Nothing can be listed until both of you have signed.
 - `listings_no_goods`: This agreement has no goods or services to list.
 - `listings_ended`: This agreement has ended, so its listings are closed and nothing new can be listed from it.
-- `listing_line`: {description}: {price} each, {left} of {listed} available.
-- `listing_line_closed`: {description}: closed on {date}.
 - `new_title`: List in the marketplace
 - `description_label`: What is for sale
 - `description_help`: A few words a buyer will understand, like "A tray of fresh pasta for two".
@@ -42,6 +50,7 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `list_button`: List them
 - `edit_link`: Change this listing
 - `edit_title`: Change a listing
+- `edit_caps`: For sale
 - `edit_units_label`: How many are for sale now
 - `edit_units_help`: At most {most}. To offer none, close the listing.
 - `edit_price_help`: A new price applies to buyers from now on. Someone who is already paying keeps the price they started with.
@@ -74,7 +83,9 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `error_details_empty`: Add a picture, a description, or both.
 - `error_closed`: This listing is closed.
 - `buy_units_label`: How many
+- `buy_caps`: Buy
 - `buy_five_label`: Also give 5% of what you pay to the commons. It is a separate payment, right after this one.
+- `buy_test_caps`: Test payment
 - `buy_test_card`: This is an alpha test: no real money moves. On the payment page, use the test card 4242 4242 4242 4242, any expiry date in the future and any three-digit security code.
 - `buy_button`: Pay by card
 - `buy_own`: This is your own listing, so you can't buy from it.
@@ -85,7 +96,11 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `error_buy_page`: The payment page could not be opened, so nothing was charged. Try again in a moment.
 - `error_close_paying`: Someone is paying for a unit of this listing right now. Try again in a few minutes.
 - `purchase_title`: Your voucher
-- `purchase_what`: {units} × {description}, {total}, paid on {date}.
+- `steps_label`: Where your purchase is
+- `step_paid`: Paid
+- `step_delivered`: Delivered
+- `fig_paid_on`: Paid on
+- `fig_total`: Total
 - `purchase_code`: Voucher code: {code}
 - `purchase_code_help`: Show this code to the person who delivers it.
 - `purchase_not_delivered`: Not delivered yet.
@@ -93,10 +108,11 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `purchase_waiting`: The payment isn't confirmed yet. Reload this page in a moment: it shows your voucher once the payment is confirmed.
 - `purchase_cancelled`: You left the payment page, so nothing was charged.
 - `purchase_late`: Your payment arrived after these units were gone, so there is no voucher. It was a test payment: no real money moved.
-- `purchases_link`: Your purchases
 - `purchases_title`: Your purchases
 - `purchases_none`: You haven't bought anything yet.
-- `purchase_line`: {units} × {description}, {date}
+- `col_when`: When
+- `tag_delivered`: Delivered on {date}
+- `tag_waiting`: Not delivered yet
 - `five_offer`: You chose to give 5% to the commons: {amount}. It is a separate payment.
 - `five_button`: Pay the 5%
 - `five_paid`: You gave {amount} to the commons.
@@ -122,14 +138,14 @@ Listings: what a provider puts up for sale from an agreement, the page each list
 - `purchase_write_seller`: Write to {name} to arrange the delivery
 - `sales_title`: Your sales
 - `sales_none`: Nothing of yours has been sold yet.
-- `sale_line`: {units} of "{description}" to {buyer} for {total}, on {date}.
+- `col_buyer`: Buyer
 - `deliveries_title`: To deliver
 - `deliveries_intro`: What was sold from your goods and services. Check the buyer's voucher code, deliver it, then mark it delivered.
 - `deliveries_none`: Nothing to deliver right now.
-- `delivery_line`: {units} of "{description}" for {buyer}, sold by {seller} on {date}. Voucher code: {code}.
+- `col_sold_on`: Sold on
+- `col_code`: Voucher code
 - `delivered_button`: Mark delivered
 - `delivered_title`: Already delivered
-- `delivered_line`: {units} of "{description}" for {buyer}, delivered on {date}.
 - `error_delivered_already`: This one was already marked delivered.
 - `impressions_heading`: Impressions
 - `impressions_title`: What people wrote about {name} after a sale. No scores, only words.

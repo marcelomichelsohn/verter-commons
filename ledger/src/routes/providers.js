@@ -4,9 +4,23 @@ import { words } from '../commons.js';
 import { personName } from '../guards/index.js';
 import { html, raw, say } from '../pages/html.js';
 import { page, redirect } from '../pages/layout.js';
+import { card, cards, initialsOf, empty, linkButton } from '../pages/parts.js';
+import { plateOf } from '../pages/people-parts.js';
 import { field, form, readForm } from '../pages/form.js';
 
 const t = words('providers');
+// One provider's entry as the pack's card: their initials, the shown name (with the label
+// when made up), what they offer, and how to reach them. The public page and the preview
+// on the provider's own form use the same card.
+const entryCard = (e, madeUp) => card({
+  initials: initialsOf(e.shown_name),
+  name: raw(personName({ first_name: e.shown_name, made_up: madeUp })),
+  text: say(t, 'offers', { text: e.offers }),
+  action: html`<p class="vc-prov-line">${say(t, 'contact', { text: e.contact })}</p>
+    ${e.links ? html`<p class="vc-prov-line">${say(t, 'links', { text: e.links })}</p>` : ''}`,
+  attrs: html` data-provider`,
+});
+
 const MAX = { shown_name: 80, offers: 600, contact: 200, links: 400 };
 
 async function providersPage(ctx) {
@@ -14,15 +28,15 @@ async function providersPage(ctx) {
     `SELECT e.*, p.made_up FROM provider_entry e JOIN person p ON p.id = e.person_id
       WHERE p.is_provider = 1 ORDER BY e.shown_name COLLATE NOCASE, e.person_id`,
   ).all();
+  const common = words('common');
+  const mine = ctx.person?.is_provider === 1 ? linkButton('/providers/mine', say(t, 'mine_link'), { look: 'bark', small: true }) : '';
   return page(ctx, {
     title: t('title'),
+    wide: true,
     body: html`<p>${say(t, 'intro')}</p>
-      ${ctx.person?.is_provider === 1 ? html`<p><a href="/providers/mine">${say(t, 'mine_link')}</a></p>` : ''}
-      ${results.length === 0 ? html`<p>${say(t, 'none')}</p>` : results.map((e) => html`<section>
-        <h2>${raw(personName({ first_name: e.shown_name, made_up: e.made_up }))}</h2>
-        <p>${say(t, 'offers', { text: e.offers })}</p>
-        <p>${say(t, 'contact', { text: e.contact })}</p>
-        ${e.links ? html`<p>${say(t, 'links', { text: e.links })}</p>` : ''}</section>`)}`,
+      ${results.length === 0
+    ? html`<div class="vc-prov-empty">${empty(say(t, 'none'), '', mine || (ctx.person ? '' : linkButton('/sign-up', say(common, 'nav_sign_up'), { look: 'bark', small: true })))}</div>`
+    : html`${mine ? html`<div class="actions">${mine}</div>` : ''}${cards(results.map((e) => entryCard(e, e.made_up)))}`}`,
   });
 }
 
@@ -35,8 +49,9 @@ async function minePage(ctx, { values = null, error = null, status = 200 } = {})
   return page(ctx, {
     title: t('mine_title'),
     status,
+    wide: true,
     body: html`<p>${say(t, 'mine_intro')}</p>
-      ${form({
+      <div class="vc-mine${entry ? '' : ' alone'}"><div class="vc-mine-form">${plateOf(null, form({
         action: '/providers/mine',
         button: t('save_button'),
         error,
@@ -46,8 +61,9 @@ async function minePage(ctx, { values = null, error = null, status = 200 } = {})
           field({ name: 'contact', label: t('contact_label'), value: v.contact ?? '', help: t('contact_help') }),
           field({ name: 'links', label: t('links_label'), value: v.links ?? '', required: false }),
         ],
-      })}
-      ${entry ? form({ action: '/providers/mine/remove', button: t('remove_button'), look: 'bark' }) : ''}
+      }))}
+        ${entry ? plateOf(null, form({ action: '/providers/mine/remove', button: t('remove_button'), look: 'verm' }), { tone: 'tan', attrs: html` data-plate="remove"` }) : ''}</div>
+        ${entry ? html`<div class="vc-mine-preview"><span class="caps">${t('preview_caps')}</span>${cards(entryCard(entry, ctx.person.made_up))}</div>` : ''}</div>
       <p><a href="/providers">${t('title')}</a></p>`,
   });
 }

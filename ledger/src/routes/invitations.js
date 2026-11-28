@@ -3,7 +3,8 @@
 // the only way an account becomes a client or a marketplace person.
 import { words } from '../commons.js';
 import { personNameText } from '../guards/index.js';
-import { html, say, name } from '../pages/html.js';
+import { html, raw, say, name } from '../pages/html.js';
+import { alert, pick } from '../pages/parts.js';
 import { page } from '../pages/layout.js';
 import { field, form, hidden, readForm } from '../pages/form.js';
 import {
@@ -12,6 +13,7 @@ import {
 import { howLinksGo, INVITATION_DAYS } from '../accounts/links.js';
 import { randomToken, sha256Hex, nowIso, inMinutes } from '../accounts/tokens.js';
 import { linkProblemPage, sendLinkOrProblem, signInAs } from './accounts.js';
+import { signBlock } from '../pages/people-parts.js';
 
 const t = words('accounts');
 
@@ -22,29 +24,30 @@ const INVITED_KEY = { client: 'invited_as_client', marketplace: 'invited_to_mark
 
 // ---------- invite ----------
 
+// The two kinds of invitation as the pack's radio, each with what it means under it.
+const kinds = (value) => html`<fieldset class="picks vc-kinds" id="kind" tabindex="-1"><legend class="caps">${t('invite_kind_label')}</legend>
+    ${['client', 'marketplace'].map((k) => pick(
+    html`<input type="radio" class="k rd" name="kind" value="${k}"${k === value ? raw(' checked') : ''} required>`,
+    html`${t(k === 'client' ? 'invite_kind_client' : 'invite_kind_marketplace')}<small>${t(INVITED_KEY[k])}</small>`,
+  ))}</fieldset>`;
+
 function invitePage(ctx, { values = {}, error = null, notice = null, status = 200 } = {}) {
   if (ctx.person.is_provider !== 1) {
-    return page(ctx, { title: t('invite_title'), status: 403, body: html`<p>${say(t, 'invite_only_providers')}</p>` });
+    return page(ctx, { title: t('invite_title'), status: 403, body: alert('warning', say(t, 'invite_only_providers'), '') });
   }
   return page(ctx, {
     title: t('invite_title'),
     status,
     body: html`${notice}
-      ${form({
+      ${signBlock(say(t, 'invite_intro', { days: INVITATION_DAYS }), form({
         action: '/invite',
         button: t('invite_button'),
         error,
         fields: [
           field({ name: 'email', type: 'email', label: t('email_label'), value: values.email }),
-          field({
-            name: 'kind', type: 'radio', label: t('invite_kind_label'), value: values.kind,
-            options: [
-              { value: 'client', label: t('invite_kind_client') },
-              { value: 'marketplace', label: t('invite_kind_marketplace') },
-            ],
-          }),
+          kinds(values.kind),
         ],
-      })}<p class="help-under">${say(t, 'invite_intro', { days: INVITATION_DAYS })}</p>`,
+      }))}`,
   });
 }
 
@@ -74,8 +77,7 @@ async function invite(ctx) {
     ].join('\n\n'),
   });
   if (problem) return problem;
-  const notice = html`<p role="status">${say(t, 'invite_sent', { email })}</p>
-    ${how === 'log' ? html`<p>${say(t, 'invite_sent_local')}</p>` : ''}`;
+  const notice = alert('success', say(t, 'invite_sent', { email }), how === 'log' ? say(t, 'invite_sent_local') : '');
   return invitePage(ctx, { notice });
 }
 
@@ -106,9 +108,11 @@ async function invitationPage(ctx, { token, values = {}, error = null, status = 
   return page(ctx, {
     title: t('invitation_title'),
     status,
-    body: html`<p>${say(t, existing ? 'invitation_text_existing' : 'invitation_text', vars)}</p>
-      <p>${say(t, 'invitation_limit', { days: INVITATION_DAYS })}</p>
-      ${form({ action: '/invitation', button: t('invitation_button'), error, fields })}`,
+    body: signBlock(
+      say(t, existing ? 'invitation_text_existing' : 'invitation_text', vars),
+      form({ action: '/invitation', button: t('invitation_button'), error, fields }),
+      html`<p class="help-under">${say(t, 'invitation_limit', { days: INVITATION_DAYS })}</p>`,
+    ),
   });
 }
 

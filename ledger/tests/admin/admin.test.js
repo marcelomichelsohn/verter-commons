@@ -35,6 +35,10 @@ afterAll(async () => { log.stop(); await dispose(); });
 const openings = async () => (await env.DB.prepare('SELECT * FROM opening WHERE agreement_id = ? ORDER BY id').bind(id).all()).results;
 const mainOf = (html) => html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
 const openPath = (agreementId) => `/admin/agreements/${agreementId}/open`;
+// The rows of a table whose <tr> carries `attr`, each as { cell: text } (data-cell marks each cell).
+const rowsOf = (html, attr) => [...html.matchAll(new RegExp(`<tr ${attr}[^>]*>([^]*?)</tr>`, 'g'))].map((m) => Object.fromEntries(
+  [...m[1].matchAll(/data-cell="([a-z]+)">([^]*?)<\/td>/g)].map(([, k, v]) => [k, v.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()]),
+));
 
 describe('the list', () => {
   it('shows the two first names, whether it is in force and the day it was signed', async () => {
@@ -42,9 +46,10 @@ describe('the list', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain(shown(t, 'opening_note'));
-    expect(html).toContain(shown(t, 'list_line', {
-      provider: 'Plimby', client: 'Vostra', in_force: t('in_force_yes'), signed: t('signed_on', { date: '14 Oct 2026' }),
-    }));
+    // One row of the table: the two first names, in force or not, the day it was signed.
+    expect(rowsOf(html, `data-agreement="${id}"`)[0]).toMatchObject({
+      provider: 'Plimby', client: 'Vostra', state: t('in_force_yes'), signed: '14 Oct 2026',
+    });
     expect(html).toContain(`action="${openPath(id)}"`);
   });
 
@@ -139,9 +144,10 @@ describe('opening an agreement', () => {
       expect(section(html, 'openings')).toBe('');
     }
     const list = await (await adminB.get('/admin')).text();
-    expect(list).toContain(shown(t, 'opening_line', {
-      provider: 'Plimby', client: 'Vostra', who: 'Teglin', ...formatMoment(row.opened_at, env),
-    }));
+    // A row of the openings table: whose agreement, who opened it, when.
+    expect(rowsOf(section(list, 'openings'), 'data-opening')).toContainEqual({
+      agreement: t('between', { provider: 'Plimby', client: 'Vostra' }), who: 'Teglin', when: t('opening_when', formatMoment(row.opened_at, env)),
+    });
   });
 
   it('the admin never gets the original', async () => {
