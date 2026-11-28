@@ -1,6 +1,6 @@
 # What running it costs
 
-The top of every page shows the sum of the lines below as the monthly cost, next to the total contributed. One line per cost: what it is, who is paid, the amount a month.
+The top of every page shows the sum of the lines below as the monthly cost, next to the total contributed. One of those lines, maintenance, is an estimate, and the cost at the top says so. One line per cost: what it is, who is paid, the amount a month.
 
 A company's line stays at R$ 0.00 until the company sends its first bill. When a bill comes, the admin checks it and updates the line.
 

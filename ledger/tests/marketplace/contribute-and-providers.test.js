@@ -68,6 +68,9 @@ describe('contributing', () => {
   it('the top of every page shows the cost and the total, signed in or not', async () => {
     for (const html of [await (await browser(env).get('/')).text(), await (await provider.get('/me')).text()]) {
       expect(html).toContain(`<b>${shown(common, 'bar_cost_value', { cost: formatMoney(costs().total, env) })}</b>`);
+      // The maintenance line is an estimate, not a bill, and the bar says so.
+      expect(costs().estimated).toBe(true);
+      expect(html).toContain(`<small>${shown(common, 'bar_cost_estimate')}</small>`);
       expect(html).toContain(`${shown(common, 'bar_given_label')} <b>R$ 0.00</b>`);
     }
     expect(costs().lines.length).toBeGreaterThan(0);

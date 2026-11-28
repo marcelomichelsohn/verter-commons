@@ -446,7 +446,7 @@ export const drawers = () => texts().drawers;
 // ---------- what running it costs ----------
 
 // commons/costs.md: one line per cost, "- what it is (who is paid): R$ 12.34". Returns
-// { lines: [{ label, amount }], total } in integer cents. A line it can't read throws.
+// { lines: [{ label, amount }], total, estimated } in integer cents. A line it can't read throws.
 let costsCache;
 export function costs() {
   if (!costsCache) {
@@ -456,7 +456,8 @@ export function costs() {
       return { label: m[1], amount: Number(m[2].replace(/,/g, '')) * 100 + Number(m[3]) };
     });
     if (list.length === 0) throw new PageWordsError('costs.md', 'no cost lines found');
-    costsCache = { lines: list, total: list.reduce((t, l) => t + l.amount, 0) };
+    // A line whose name says "estimated" is not a bill: the bar says the total includes it.
+    costsCache = { lines: list, total: list.reduce((t, l) => t + l.amount, 0), estimated: list.some((l) => /\bestimated\b/i.test(l.label)) };
   }
   return costsCache;
 }

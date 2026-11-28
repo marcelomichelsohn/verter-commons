@@ -79,7 +79,7 @@ ${head(title)}
 <div class="vc-corner">${corner(ctx)}</div>
 </header>
 <div class="vc">
-${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(common, 'bar_cost_label')} <b>${say(common, 'bar_cost_value', { cost: formatMoney(ctx.commons.cost, ctx.env) })}</b></span>
+${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(common, 'bar_cost_label')} <b>${say(common, 'bar_cost_value', { cost: formatMoney(ctx.commons.cost, ctx.env) })}</b>${ctx.commons.estimated ? html` <small>${say(common, 'bar_cost_estimate')}</small>` : ''}</span>
   <span class="cost">${say(common, 'bar_given_label')} <b>${formatMoney(ctx.commons.contributed, ctx.env)}</b> <small>${say(common, 'bar_test_money')}</small></span>
   <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
 <main>

@@ -68,7 +68,7 @@ async function handle(request, env) {
   try {
     // The top of every page: what running it costs and how much was contributed.
     const row = await env.DB.prepare('SELECT COALESCE(SUM(amount), 0) AS total FROM contribution').first();
-    ctx.commons = { cost: costs().total, contributed: row.total };
+    ctx.commons = { cost: costs().total, estimated: costs().estimated, contributed: row.total };
     ctx.person = await sessionPerson(env.DB, request);
     // Listings of an agreement that has ended close on their own, before any page of a
     // signed-in person reads a listing or the count of units.
