@@ -8,7 +8,7 @@ counts in full; the people are everyone joined by an agreement or a sale.
 
 The same script that wrote cast.json loaded it into the live ledger, so a match shows the
 load is complete and unchanged, not that anyone typed it in. Anything added on the site
-after the load (Paty's agreement, people who sign up) makes the totals differ, so it is
+after the load (a real agreement, people who sign up) makes the totals differ, so it is
 run once, right after the load.
 
 Run: python3 cast/tools/check.py [address]
