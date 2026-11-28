@@ -113,19 +113,25 @@ async function list(ctx) {
     'SELECT id FROM agreement WHERE provider_id = ?1 OR client_id = ?1 ORDER BY created_at DESC, id DESC',
   ).bind(ctx.person.id).all();
   const rows = { provider: [], client: [] };
-  for (const { id } of results) {
+  // Every row is read through the same checks as its own page, all rows at once (Marcelo,
+  // 28/11, "2a"); they go into the list in the order the query gave them.
+  const built = await Promise.all(results.map(async ({ id }) => {
     const opened = await openForParty(ctx, id);
     const versions = await versionsOf(ctx.db, opened);
     const state = stateOf(opened, versions, ctx.env);
     const tags = await tagsFor(ctx, opened, versions);
-    rows[opened.role].push({
-      n: String(id),
-      title: name(opened.other),
-      sub: t(`state_${state}`),
-      action: html`${tags}${linkButton(`/agreements/${id}`, say(t, 'list_open'), { look: 'bark', small: true })}`,
-      attrs: html` data-agreement="${id}" data-state="${state}"`,
-    });
-  }
+    return {
+      role: opened.role,
+      row: {
+        n: String(id),
+        title: name(opened.other),
+        sub: t(`state_${state}`),
+        action: html`${tags}${linkButton(`/agreements/${id}`, say(t, 'list_open'), { look: 'bark', small: true })}`,
+        attrs: html` data-agreement="${id}" data-state="${state}"`,
+      },
+    };
+  }));
+  for (const { role, row } of built) rows[role].push(row);
   const count = (n) => (n === 1 ? t('list_count_one') : t('list_count', { count: n }));
   const group = (role) => (rows[role].length ? ledgerList({
     head: t(`list_as_${role}`), count: count(rows[role].length), label: t(`list_as_${role}`), rows: rows[role],

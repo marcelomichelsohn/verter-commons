@@ -45,11 +45,11 @@ export async function networkPayload(db, now = new Date()) {
   const { results: signed } = await db.prepare(
     'SELECT id, provider_id, client_id, signed_on FROM agreement WHERE signed_on IS NOT NULL ORDER BY id',
   ).all();
-  const agreements = [];
-  for (const a of signed) {
-    const v = await versionInForce(db, a.id);
-    agreements.push({ ...a, goods_unit_price: v?.goods_unit_price ?? null });
-  }
+  // Each agreement's version in force through the same guard as always (must-never 4), all
+  // asked at once: one after another, from a site far from its database, took seconds
+  // (Marcelo, 28/11, "2a"). Promise.all keeps the agreements' order.
+  const inForce = await Promise.all(signed.map((a) => versionInForce(db, a.id)));
+  const agreements = signed.map((a, k) => ({ ...a, goods_unit_price: inForce[k]?.goods_unit_price ?? null }));
   const ids = new Set(signed.map((a) => a.id));
   const { results: allEntries } = await db.prepare('SELECT * FROM entry ORDER BY id').all();
   const entries = liveEntries(allEntries).filter((e) => ids.has(e.agreement_id));
