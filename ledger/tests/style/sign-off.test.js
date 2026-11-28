@@ -21,7 +21,7 @@ describe('the signed pack', () => {
     });
   }
 
-  for (const file of ['site.css', 'landing.css']) it(`${file} defines no colour, no token and no timing of its own`, () => {
+  for (const file of ['site.css', 'landing.css', 'pages-agreements.css', 'pages-market.css', 'pages-people.css']) it(`${file} defines no colour, no token and no timing of its own`, () => {
     const css = style(file).toString().replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch|color-mix)\(/);
@@ -38,7 +38,7 @@ describe('the signed pack', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('text/css');
       const css = await res.text();
-      for (const file of ['tokens.css', 'pack.css', 'site.css', 'landing.css']) expect(css).toContain(style(file).toString());
+      for (const file of ['tokens.css', 'pack.css', 'site.css', 'landing.css', 'pages-agreements.css', 'pages-market.css', 'pages-people.css']) expect(css).toContain(style(file).toString());
     } finally {
       await dispose();
     }

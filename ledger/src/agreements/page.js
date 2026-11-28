@@ -6,7 +6,7 @@ import { words, rules } from '../commons.js';
 import { html, raw, say, name } from '../pages/html.js';
 import { ruleText } from '../pages/rules.js';
 import { page } from '../pages/layout.js';
-import { box, button, drawer } from '../pages/parts.js';
+import { box, button, drawer, linkTabs } from '../pages/parts.js';
 import { field, form, hidden } from '../pages/form.js';
 import { formatMoney, formatDate } from '../pages/format.js';
 import { rulesInForce } from '../money/rules-in-force.js';
@@ -44,8 +44,8 @@ export function pagesNav(opened, here) {
   const links = [['agreement', `/agreements/${id}`, 'agreement_link'], ['payments', `/agreements/${id}/payments`, 'payments_link']];
   if (opened.inForce && hasRevenueShare(opened.inForce)) links.push(['reports', `/agreements/${id}/reports`, 'reports_link']);
   if (opened.inForce && hasGoods(opened.inForce)) links.push(['listings', `/agreements/${id}/listings`, 'listings_link']);
-  return html`<nav aria-label="${t('page_title')}"><p>${links.filter(([k]) => k !== here)
-    .map(([, href, key], i) => html`${i ? ' · ' : ''}<a href="${href}">${say(t, key)}</a>`)}</p></nav>`;
+  // The agreement's own pages as tabs; the one you are on is open (pack tabs).
+  return linkTabs(t('page_title'), links.map(([k, href, key]) => ({ href, words: say(t, key), current: k === here })));
 }
 
 // ---------- paid so far and still owed ----------

@@ -48,11 +48,13 @@ const head = (title) => html`<meta charset="utf-8">
 <link rel="stylesheet" href="${FONTS_HREF}">
 <link rel="stylesheet" href="${STYLESHEET_PATH}">`;
 
-//   page(ctx, { title, body, status = 200, headers = {}, wide = false, bare = false })
+//   page(ctx, { title, body, status = 200, headers = {}, wide = false, bare = false, slip, above })
 //   wide  the content runs the full width (the homepage's network, a list of listings)
 //   bare  the page draws its own head instead of the teal band with the title (the homepage)
+//   slip  the paper tag on the band's right, with the page's context: { caps, text } (pack blocks)
+//   above what sits over the band: the breadcrumb of a page under another
 export function page(ctx, {
-  title, body, status = 200, headers = {}, wide = false, bare = false,
+  title, body, status = 200, headers = {}, wide = false, bare = false, slip = null, above = '',
 }) {
   const doc = html`<!doctype html>
 <html lang="en">
@@ -70,7 +72,7 @@ ${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(co
   <span class="cost">${say(common, 'bar_given_label')} <b>${formatMoney(ctx.commons.contributed, ctx.env)}</b> <small>${say(common, 'bar_test_money')}</small></span>
   <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
 <main>
-${bare ? body : html`<header class="vc-head${String(title).length > LONG_TITLE ? ' long' : ''}"><div class="pk-band"><h1 class="pk-h1">${title}</h1></div></header>
+${bare ? body : html`<header class="vc-head${String(title).length > LONG_TITLE ? ' long' : ''}">${above}<div class="pk-band"><h1 class="pk-h1">${title}</h1>${slip ? html`<span class="slip vc-slip"><span class="caps">${slip.caps}</span>${slip.text ?? ''}</span>` : ''}</div></header>
 <div class="vc-body${wide ? ' wide' : ''}">
 ${body}
 </div>`}

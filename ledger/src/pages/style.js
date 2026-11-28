@@ -1,14 +1,17 @@
 // The look, served as one stylesheet: the signed pack (tokens.css, pack.css, byte for byte;
 // ../../../style/sign-off.md), the site's own frame (site.css) and the homepage's landing
-// page (landing.css), in that order.
+// page (landing.css) and each group of pages' own placement (pages-*.css), in that order.
 // Its address carries a fingerprint of the four files, so a browser can keep it for good
 // and still gets the new one the moment a file changes.
 import tokens from '../../../style/tokens.css';
 import pack from '../../../style/pack.css';
 import site from '../../../style/site.css';
 import landing from '../../../style/landing.css';
+import pagesAgreements from '../../../style/pages-agreements.css';
+import pagesMarket from '../../../style/pages-market.css';
+import pagesPeople from '../../../style/pages-people.css';
 
-export const STYLESHEET = `${tokens}\n${pack}\n${site}\n${landing}`;
+export const STYLESHEET = `${tokens}\n${pack}\n${site}\n${landing}\n${pagesAgreements}\n${pagesMarket}\n${pagesPeople}`;
 
 // FNV-1a over the text: a short, stable fingerprint, not a security check.
 function fingerprint(text) {

@@ -171,8 +171,8 @@ Your agreements, writing one, its page, signing, changing it, and the payments a
 - `link_copied`: Link copied
 - `payments_link`: Payments and units
 - `reports_link`: Monthly reports
-- `listings_link`: Listings in the marketplace
-- `agreement_link`: Back to the agreement
+- `listings_link`: Listings
+- `agreement_link`: The agreement
 
 ## Signing, changing and withdrawing
 - `sign_refused_not_waiting`: This version is not waiting for signatures anymore. Go back to the agreement to see where it stands.
