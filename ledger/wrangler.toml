@@ -9,6 +9,11 @@ send_metrics = false
 routes = [{ pattern = "vertercommons.org", custom_domain = true }]
 workers_dev = false
 
+# Run the site next to its database (eastern US), not next to each visitor: a page asks the
+# database many questions, and each one from Brazil cost ~0.12 s (Marcelo, 28/11, "1a").
+[placement]
+region = "aws:us-east-1"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "verter-commons-cast"
