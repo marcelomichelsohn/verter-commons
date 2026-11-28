@@ -313,3 +313,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain
 .vc-set-now{margin:0;overflow-wrap:anywhere}
 .vc-set [data-plate=picture] form.only-button{margin-top:var(--s-16)}
 .vc-set-now .caps{margin-right:var(--s-4)}
+/* Documentation reads as secondary to the menu: its words at the tabs' size (Marcelo, 28/11). */
+.vc-corner a[href="/docs"]{font-size:var(--fs-body)}
+/* On a phone (Marcelo, 28/11): the circle sits on the name's row and Documentation gets a row
+   of its own; when the tabs wrap, the top row stands on an ink line of its own too. */
+@media (max-width:767px){
+  .vc-corner a[href="/docs"]{font-size:var(--fs-small)}
+  .vc-top:has(.vc-me) .vc-corner{display:contents}
+  .vc-top:has(.vc-me) .vc-brand{order:0}
+  .vc-top:has(.vc-me) .vc-me{order:1;margin-left:auto;align-self:center}
+  .vc-top:has(.vc-me) .vc-corner > a[href="/docs"]{order:2;margin-left:auto;margin-bottom:var(--s-16)}
+  .vc-nav{row-gap:var(--s-16);background:linear-gradient(var(--ink),var(--ink)) 0 calc(6px + var(--tap) - var(--w-out)) / 100% var(--w-out) no-repeat}
+}
