@@ -12,7 +12,7 @@ import { person } from '../helpers/fixtures.js';
 import { words, costs } from '../../src/commons.js';
 import { STRIPE_API } from '../../src/stripe.js';
 import { receivedThroughLedger, twoPercentOf } from '../../src/money/received.js';
-import { today } from '../../src/pages/format.js';
+import { today, formatMoney } from '../../src/pages/format.js';
 
 const t = words('contribute');
 const pr = words('providers');
@@ -67,7 +67,7 @@ const bigs = (html) => Object.fromEntries([...html.matchAll(/data-big="([a-z.]+)
 describe('contributing', () => {
   it('the top of every page shows the cost and the total, signed in or not', async () => {
     for (const html of [await (await browser(env).get('/')).text(), await (await provider.get('/me')).text()]) {
-      expect(html).toContain(`<b>${shown(common, 'bar_cost_value', { cost: 'R$ 0.00' })}</b>`);
+      expect(html).toContain(`<b>${shown(common, 'bar_cost_value', { cost: formatMoney(costs().total, env) })}</b>`);
       expect(html).toContain(`${shown(common, 'bar_given_label')} <b>R$ 0.00</b>`);
     }
     expect(costs().lines.length).toBeGreaterThan(0);
