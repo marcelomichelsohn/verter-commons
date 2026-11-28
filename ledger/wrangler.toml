@@ -11,10 +11,10 @@ workers_dev = false
 
 [[d1_databases]]
 binding = "DB"
-database_name = "verter-commons"
+database_name = "verter-commons-cast"
 # The live database's id (created 2026-11-26). An id is not a key: it opens nothing without
 # the account's own sign-in. Local runs (wrangler dev, migrations with --local) never use it.
-database_id = "c953c538-a211-4a7b-8c14-a4f0b3380c6f"
+database_id = "d6f22a15-ecd1-4eef-bbf4-618523faa513"
 migrations_dir = "schema"
 
 # The originals of agreements signed outside the system. Local runs (wrangler dev,
