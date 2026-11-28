@@ -15,7 +15,7 @@ The words the page frame uses: the name in the browser tab, the links at the top
 - `nav_docs`: Documentation
 - `bar_cost_label`: Running this ledger costs
 - `bar_cost_value`: {cost} a month
-- `bar_cost_estimate`: (includes estimated maintenance)
+- `bar_cost_estimate`: ({amount} of that is estimated maintenance)
 - `bar_given_label`: Contributed by everyone so far
 - `bar_test_money`: (test money)
 - `bar_link`: See the costs and contribute

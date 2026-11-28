@@ -20,6 +20,7 @@ import {
 } from '../stripe.js';
 
 const t = words('contribute');
+const common = words('common');
 const KINDS = { once: 'one-off', monthly: 'monthly', two: 'suggested two percent' };
 const LINE = { once: 'line_once', monthly: 'line_monthly', two: 'line_two_percent' };
 const PAGE_MINUTES = 31;
@@ -78,7 +79,7 @@ async function contributePage(ctx, { error = null, notice = null, status = 200, 
     body: html`${notice ? alert(notice.kind, notice.text, '') : ''}
       <p>${say(t, 'intro')}</p>
       <div class="vc-contrib-figs">
-        ${bigNumber(t('fig_contributions_title'), m(total), '', html` data-big="contributed.everyone"`)}
+        ${bigNumber(t('fig_contributions_title'), m(total), say(common, 'bar_test_money'), html` data-big="contributed.everyone"`)}
         ${mine > 0 ? bigNumber(t('fig_from_you'), m(mine), '', html` data-big="contributed.yours"`) : ''}
       </div>
       <p>${say(t, 'where')}</p>

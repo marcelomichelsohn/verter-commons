@@ -79,9 +79,9 @@ ${head(title)}
 <div class="vc-corner">${corner(ctx)}</div>
 </header>
 <div class="vc">
-${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(common, 'bar_cost_label')} <b>${say(common, 'bar_cost_value', { cost: formatMoney(ctx.commons.cost, ctx.env) })}</b>${ctx.commons.estimated ? html` <small>${say(common, 'bar_cost_estimate')}</small>` : ''}</span>
+${ctx.commons ? html`<p class="vc-costs commons-bar"><span class="cost">${say(common, 'bar_cost_label')} <b>${say(common, 'bar_cost_value', { cost: formatMoney(ctx.commons.cost, ctx.env) })}</b>${ctx.commons.estimated ? html` <small>${say(common, 'bar_cost_estimate', { amount: formatMoney(ctx.commons.estimated, ctx.env) })}</small>` : ''}</span>
   <span class="cost">${say(common, 'bar_given_label')} <b>${formatMoney(ctx.commons.contributed, ctx.env)}</b> <small>${say(common, 'bar_test_money')}</small></span>
-  <a href="/contribute">${say(common, 'bar_link')}</a></p>` : ''}
+  ${ctx.url?.pathname === '/contribute' ? '' : html`<a href="/contribute">${say(common, 'bar_link')}</a>`}</p>` : ''}
 <main>
 ${bare ? body : html`<header class="vc-head${String(title).length > LONG_TITLE ? ' long' : ''}">${above}<div class="pk-band"><h1 class="pk-h1">${title}</h1>${slip ? html`<span class="slip vc-slip"><span class="caps">${slip.caps}</span>${slip.text ?? ''}</span>` : ''}</div></header>
 <div class="vc-body${wide ? ' wide' : ''}">
