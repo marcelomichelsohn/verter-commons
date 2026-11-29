@@ -11,15 +11,15 @@ An empty ledger shows a visitor nothing. The first ledger's builder filled its p
 - **Do NOT load:** `../../cast/people/` and `../../cast/agreements/` one by one (`cast/list.md` shows them all on one page); `../../style/`.
 
 ## Limits to know first
-- `cast/tools/generate.py` names the first ledger's admin as one of its providers, writes every amount in that ledger's currency, and fixes its dates in two places: the day it counts back from (`ANCHOR`) and the months that have reports (`REPORT_MONTHS`). These are in its code and have to change.
+- `cast/tools/generate.py` names the first ledger's admin as one of its providers, writes every amount in that ledger's currency, and hard-codes its dates in two places: the day it counts back from (`ANCHOR`) and the months that have reports (`REPORT_MONTHS`). These are in its code and have to change.
 - `cast/tools/load.js` stops unless the first ledger's admin is among the real accounts, and writes one amount in that ledger's currency. `ledger/tests/cast/load.test.js` has a fixed date (`NOW`) and stand-in accounts under that admin's first name. These have to change with the generator.
 - `cast/tools/load.js` writes SQL that only runs on a database with the tables and nothing else in them. The first ledger's builder made a new, empty database for this and left the one with the test records as it was.
-- The load keeps the real accounts that already exist. Their rows come from a file outside the repository, because their emails are never written in it (the comments in `load.js` and `load.test.js` say how).
+- The load keeps the real accounts that already exist. Their rows come from a file kept outside the repository, because real emails are never written into the repository (the comments in `load.js` and `load.test.js` say how).
 - How the SQL was run on the live database is not written in this repository. Cloudflare documents a command for it (`wrangler d1 execute` with `--remote`): read its current instructions, and run it first against a copy on the person's computer.
 
 ## Do
 1. Ask the person whether their ledger shows made-up people at all. If not, write their words in `../yours/approvals.md` and the step is done.
-2. Agree with them who the made-up people are: which trades fit their place or their shared interest, and whether the admin appears among the providers as a real person, as in the first ledger.
+2. Agree with them on who the made-up people are: which trades fit their city or their shared interest, and whether the admin appears among the providers as a real person, as in the first ledger.
 3. Change `generate.py`: its lists of people and trades, and what the first limit above names. Change `load.js` and its test as the second limit says. Never edit the files the generator writes. Run it from the repository's top folder: `python3 cast/tools/generate.py`.
 4. Run `npm test` in `ledger/`. `tests/cast/load.test.js` loads the made-up people into a fresh database on the person's computer and checks every agreement against the site's own form. It doesn't check that the dates make sense for today: read them in `cast/list.md` yourself.
 5. Stop here for the person's approval of `cast/list.md`.

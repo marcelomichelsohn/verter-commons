@@ -1,4 +1,4 @@
-# make-your-own/: a guide to making a commons of your own from this one
+# make-your-own/: a guide to helping a person make their own commons from this one
 
 ## What this is
 A person wants their own version of Verter Commons and has asked you, their assistant, to help. In these files "you" is the assistant and "the person" is whoever asked. "Their ledger" means their whole copy of the commons, not only the `ledger/` folder, which holds the code. You start from a copy of this repository and do the steps below in order, one at a time. Each step is a folder with one CONTEXT.md: what to read, what not to open, what to do, what comes out, and what the person approves.
@@ -8,9 +8,9 @@ A person wants their own version of Verter Commons and has asked you, their assi
 The product has words of its own: ledger, provider, client, admin, opening, impression. `../commons/voice.md` says what each one means.
 
 ## Where you are
-Open `yours/approvals.md`. The next step is the first one in the table below that has no line there. If the file doesn't exist, nothing has started: begin at 01. If `yours/` is there and the person says they haven't started, it came with the copy and is the record of the ledger this was copied from: remove it (that ledger's repository keeps it) and begin at 01.
+Open `yours/approvals.md`, in this folder. The next step is the first one in the table below that has no line there. If the file doesn't exist, nothing has started: begin at 01. If `yours/` is there but the person says they haven't started, it came with the copy: it is the record of the ledger this one was copied from. Remove it (that ledger's own repository keeps it) and begin at 01.
 
-`yours/` belongs to the person. It holds what they decided and approved while making their ledger. Once any copied `yours/` is removed, it doesn't exist until step 01 writes its first file. Nothing in it names a real client or gives an amount from a real agreement.
+`yours/` belongs to the person. It holds what they decided and approved while making their ledger. Nothing in it names a real client or gives an amount from a real agreement.
 
 ## The steps
 | Step | Folder | What comes out | What the person approves |
@@ -26,11 +26,11 @@ Open `yours/approvals.md`. The next step is the first one in the table below tha
 | The look | 09-look/ | yours/mockups/, then ../style/ changed | the mockup, then the rendered pages |
 | Made-up people | 10-made-up-people/ | ../cast/ rewritten and loaded | the list of made-up people, before it is loaded |
 | A walk: someone who didn't build it uses it | 11-walk/ | yours/walks/, yours/after.md | each change the walk calls for |
-| Opening | 12-open/ | the ledger open to people | the go-ahead that opens it |
+| Open to people | 12-open/ | the ledger open to people | the go-ahead that opens it |
 
 When the person approves a step, add one line to `yours/approvals.md`: the date (yyyy-mm-dd), the step's folder, and their words as they said them. Only then open the next step.
 
-An approval is the person saying yes to what a step produced, after seeing it. These are not approvals: "sounds good", said before they saw the page; "go on", said about something else; silence; a yes to the plan, taken as a yes to putting the site online. **NEVER write an approval the person didn't give, and NEVER start a step on the strength of an earlier one.** When in doubt, ask: "Do you approve this step?"
+An approval is the person saying yes to what a step produced, after seeing it. These are not approvals: "sounds good", said before they saw the page; "go on", said about something else; silence; a yes to the plan, taken as a yes to putting the site online. **NEVER write an approval the person didn't give, and NEVER start a step because an earlier step was approved.** When in doubt, ask: "Do you approve this step?"
 
 ## What holds in every step
 - **One question at a time.** Ask, wait for the answer, then ask the next. What the person already told you doesn't replace a question: turn it into one that confirms it or goes deeper.

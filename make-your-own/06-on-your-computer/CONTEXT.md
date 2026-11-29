@@ -19,13 +19,13 @@ On their own computer nothing costs anything and nobody else sees a mistake. The
          WRANGLER_SEND_METRICS=false npx wrangler dev --local-upstream localhost:8787
 
    Sign-in links are printed in the terminal instead of being emailed.
-4. The person goes through it in their own browser. You say what to try and you don't click for them:
+4. The person goes through it in their own browser, reading the words on each page as they go. You say what to try and you don't click for them:
    - sign up as a provider;
-   - invite a client, using a second address;
+   - invite a client, using a second email address;
    - write a made-up agreement and sign it from both sides;
    - change it, and see what the new version says changed;
-   - enter a payment, and send a monthly report, signed in as whoever the agreement makes responsible for it.
-5. Write down what they stumbled on. Fix what's broken. For anything they wish worked differently, let the person choose: now, later, or never.
+   - enter a payment, and send a monthly report, each signed in as whoever the agreement makes responsible for that task.
+5. Write down what they stumbled on, and every line of text they say reads wrong. Fix what's broken. For anything they wish worked differently, let the person choose: now, later, or never.
 
 ## What comes out
 The system running on the person's computer, with the tests passing.
