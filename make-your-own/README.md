@@ -17,6 +17,12 @@ Open the repository's folder with your assistant and say:
 
 To pick it up again on another day, say the same sentence. The assistant reads what you have already approved and goes on from there.
 
+To see it work before you answer anything, say this instead:
+
+    Read make-your-own/CONTEXT.md and run the trial alone.
+
+The assistant makes up a small ledger, changes a separate branch of your copy into it, gets it running on your computer and writes you a report. Nothing goes online, and nothing about your own ledger is decided.
+
 ## What happens, in order
 It starts with questions, before any file changes: what you want your ledger to be, and how you keep track of agreements today. Then comes a plan of what will change, for you to approve. Then the copy gets a repository of its own, and the work goes in this order: the rules and the wording of the pages, a trial on your own computer, the site online, card payments in test mode, the look, made-up people so a visitor can see how the ledger works, someone who didn't build it trying the site while you watch, and the day you open it to people.
 
