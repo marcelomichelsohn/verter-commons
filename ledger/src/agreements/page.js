@@ -207,8 +207,8 @@ function historyStatus(opened, version, waiting) {
 function rulesSection(opened) {
   const signedOn = opened.agreement.signed_on;
   if (!signedOn) return '';
-  // A made-up agreement's dates are invented, and it follows today's rules (Marcelo, 28/11,
-  // "1a"): its signing day says nothing about which rules apply, so no list comes from it.
+  // A made-up agreement's dates are invented, and it follows today's rules (Marcelo,
+  // 2026-11-28): its signing day says nothing about which rules apply, so no list comes from it.
   if (opened.provider.made_up === 1 || opened.client.made_up === 1) {
     return html`<section id="rules">${drawer(t('rules_after_title'), html`<p>${say(t, 'rules_after_made_up')}</p>`)}</section>`;
   }

@@ -114,7 +114,7 @@ async function list(ctx) {
   ).bind(ctx.person.id).all();
   const rows = { provider: [], client: [] };
   // Every row is read through the same checks as its own page, all rows at once (Marcelo,
-  // 28/11, "2a"); they go into the list in the order the query gave them.
+  // 2026-11-28); they go into the list in the order the query gave them.
   const built = await Promise.all(results.map(async ({ id }) => {
     const opened = await openForParty(ctx, id);
     const versions = await versionsOf(ctx.db, opened);

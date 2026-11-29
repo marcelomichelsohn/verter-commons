@@ -1,4 +1,4 @@
-// The look-inside view (D12): only agreements between two made-up people, read only, and
+// The look-inside view: only agreements between two made-up people, read only, and
 // every visit through the page writes an opening first.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';

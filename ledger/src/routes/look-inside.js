@@ -1,4 +1,4 @@
-// Look inside as a made-up person (D12): anyone, signed in or not, reads an agreement
+// Look inside as a made-up person: anyone, signed in or not, reads an agreement
 // between two made-up people, read only. The list shows only first names and the day it
 // was signed. Opening one is a POST, never a GET, so a link or a reload can't open it by
 // accident; it goes through openAgreement as a 'look-inside visitor', which refuses any
