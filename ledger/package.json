@@ -8,7 +8,7 @@
   "scripts": {
     "test": "vitest run",
     "test:wrong": "node tests/run-wrong.js",
-    "dev": "WRANGLER_SEND_METRICS=false wrangler dev",
+    "dev": "WRANGLER_SEND_METRICS=false wrangler dev --infer-origin-from-routes=false",
     "migrate:local": "WRANGLER_SEND_METRICS=false wrangler d1 migrations apply DB --local"
   },
   "devDependencies": {

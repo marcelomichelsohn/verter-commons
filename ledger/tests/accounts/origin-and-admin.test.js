@@ -3,6 +3,7 @@ import { setup, browser, captureLog, tokenOf, signUpAndIn, ADMIN_EMAIL } from '.
 import { person } from '../helpers/fixtures.js';
 import { words } from '../../src/commons.js';
 import { escapeHtml } from '../../src/guards/made-up-notice.js';
+import { readFileSync } from 'node:fs';
 
 let db, env, dispose, log;
 beforeEach(async () => { ({ db, env, dispose } = await setup()); log = captureLog(); });
@@ -31,6 +32,28 @@ describe('a POST from another site is refused', () => {
     const res = await b.post('/invite', { email: 'vostra@example.test', kind: 'client' }, { origin: 'https://other.example.test' });
     expect(res.status).toBe(403);
     expect((await db.prepare('SELECT COUNT(*) AS n FROM invitation').first()).n).toBe(0);
+  });
+});
+
+describe('plain http', () => {
+  it('goes to https on a host that is not this computer, keeping the path', async () => {
+    const res = await browser(env, { origin: 'http://ledger.example.test' }).get('/docs?x=1');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://ledger.example.test/docs?x=1');
+  });
+
+  it('stays on http on this computer', async () => {
+    const res = await browser(env).get('/docs');
+    expect(res.status).toBe(200);
+  });
+
+  // wrangler dev hands the Worker the first route's host (request.url and Host) unless told
+  // not to; the Worker would then send every page to https on that host, and wrangler maps
+  // that address back to the local one: a page that redirects to itself.
+  it('npm run dev keeps the local address the Worker sees while wrangler.toml names a route', () => {
+    const toml = readFileSync(new URL('../../wrangler.toml', import.meta.url), 'utf8');
+    const { scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    if (/^routes\s*=/m.test(toml)) expect(scripts.dev).toMatch(/wrangler dev .*--infer-origin-from-routes=false/);
   });
 });
 
