@@ -4,6 +4,8 @@ A commons where a provider records agreements with clients who pay part in money
 
 **Where it stands.** It is being built. Nothing is live yet, and this page changes as each part lands.
 
+**The made-up network.** The people and agreements in `cast/` were loaded into the live site by a script, with invented dates. On November 28, 2026, the homepage's totals matched the cast files (`cast/check-output-2026-11-28.txt`). Since then, the totals also count real records: the agreement of a real client of Marcelo's, and everyone who has signed up.
+
 **What is in the folder.**
 - `commons/`: the rules and every word the public reads, as files.
 - `ledger/`: the code, the shapes of the records, and the tests.
