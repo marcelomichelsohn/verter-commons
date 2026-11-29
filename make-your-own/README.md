@@ -4,6 +4,9 @@ Verter Commons is meant to be many ledgers, each small enough for the people in 
 
 The steps come in the order the first ledger was built. The last ones come from its plan, because that build wasn't finished when this guide was written.
 
+## The method behind this guide
+This folder is an ICM workspace (Interpretable Context Methodology). The folders set the order of the steps, each step's `CONTEXT.md` is its contract, and your progress is kept in the files in `yours/`. The first ledger was built the same way, in a factory that builds workspaces like this one: phase by phase, each phase approved before the next.
+
 ## What you need
 - A copy of this whole repository on your computer.
 - An AI assistant that can read and change files on your computer and run commands there. The first ledger was built with Claude Code. Any other assistant will work if it can do both.
