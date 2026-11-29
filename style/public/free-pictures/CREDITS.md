@@ -12,7 +12,7 @@ Pictures a seller can pick for a listing that has none of its own. All come from
 | bread basket | bread-basket.jpg | Adnergje | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:Bread_in_basket.jpg |
 | ceramics class | ceramics-class.jpg | Stephanie Pakrul | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:The_Wheel_(135616779).jpeg |
 | cut and color | cut-and-color.jpg | Mostafameraji | CC0 | https://commons.wikimedia.org/wiki/File:Hair_coloring,_Barbershop_From_Iran_13.jpg |
-| dance class | dance-class.jpg | KCBalletMedia | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:KC_Ballet_BDPX1320_(22152140839).jpg |
+| dance class | dance-class.jpg | KCBalletMedia (photography: Brett Pruitt & East Market Studios) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:KC_Ballet_BDPX1320_(22152140839).jpg |
 | day of painting | day-of-painting.jpg | Lukeroberts | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:Modern-Trade-Painter.jpg |
 | dinner for ten | dinner-for-ten.jpg | Joyful spherical creature | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Table_setting_at_a_party_store.jpg |
 | dinner for two | dinner-for-two.jpg | PattayaPatrol | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:DZ6_2628_Cozy_candlelit_dinner_for_two_elegant_Thai_restaurant_setting_with_twinkling_lights_and_a_delicate_orchid_centerpiece.jpg |
