@@ -192,7 +192,7 @@ function ask(ctx) {
 
 async function homepage(ctx) {
   const { title, rest } = splitHeading(homepageIntro());
-  const net = await networkPayload(ctx.db);
+  const net = await networkPayload(ctx.db, new Date(), ctx.env);
   return page(ctx, {
     title,
     bare: true,

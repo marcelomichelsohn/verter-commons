@@ -1,6 +1,6 @@
 // The homepage network and its totals: first names, threads and sums only, checked by
 // must-never 2 before they are drawn; names carry no tag (the notice at the top says it).
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { setup, browser } from '../helpers/worker.js';
 import { seedAgreement, insert, VERSION_ONE } from '../helpers/fixtures.js';
 import { words, homepageSteps } from '../../src/commons.js';
@@ -91,5 +91,35 @@ describe('the homepage with agreements in the ledger', () => {
 
   it('shows no good or service by name', () => {
     expect(html.toLowerCase()).not.toContain(VERSION_ONE.goods_unit);
+  });
+});
+
+// A ledger ahead of UTC reaches its today hours before UTC does: a payment dated the
+// ledger's today is in the last 30 days as soon as that day has begun where the ledger is.
+describe('the homepage of a ledger ahead of UTC, early on its day', () => {
+  // 01:30 on 26 Nov 2026 in Pacific/Auckland; still the 25th in UTC.
+  const EARLY = new Date('2026-11-25T12:30:00.000Z');
+  let env, dispose, html;
+  beforeAll(async () => {
+    ({ env, dispose } = await setup({ LEDGER_TIMEZONE: 'Pacific/Auckland' }));
+    const real = await seedAgreement(env.DB, { madeUp: false });
+    const installment = JSON.parse(VERSION_ONE.money_installments)[0].amount;
+    expect(today(env, EARLY)).toBe('2026-11-26');
+    await insert(env.DB, 'entry', {
+      agreement_id: real.agreementId, kind: 'money installment', amount: installment, on_date: today(env, EARLY), entered_by: real.providerId,
+    });
+    // Only the clock the Worker reads is moved; the database keeps its own.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(EARLY);
+    try {
+      html = await (await browser(env).get('/')).text();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  afterAll(() => dispose());
+
+  it('counts the payment dated the ledger\'s today', () => {
+    expect(html).toContain('R$ 560.00');
   });
 });

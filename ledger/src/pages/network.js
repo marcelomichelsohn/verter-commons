@@ -9,6 +9,7 @@ import { html, raw } from './html.js';
 import { assertPublicSafe, versionInForce } from '../guards/index.js';
 import { liveEntries } from '../agreements/read.js';
 import { totals } from '../money/totals.js';
+import { today } from './format.js';
 
 const pair = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
 
@@ -40,8 +41,9 @@ function walkOrder(pairList) {
 //   { people: [{ first_name, made_up, role }], links: [[i, j]], totals: { ... } }
 // People are numbered by their place in the list, never by their id in the ledger.
 // Totals sit under `totals`, apart from the rest, so the check reads them as totals and
-// never as one agreement's amount (public-page.js says why).
-export async function networkPayload(db, now = new Date()) {
+// never as one agreement's amount (public-page.js says why). With env, the entries' days are
+// counted on the ledger's own calendar (LEDGER_TIMEZONE).
+export async function networkPayload(db, now = new Date(), env = null) {
   const { results: signed } = await db.prepare(
     'SELECT id, provider_id, client_id, signed_on FROM agreement WHERE signed_on IS NOT NULL ORDER BY id',
   ).all();
@@ -82,7 +84,7 @@ export async function networkPayload(db, now = new Date()) {
 
   const payload = {
     people: people.map((p) => ({ first_name: p.first_name, made_up: p.made_up === 1, role: p.role })),
-    totals: totals({ agreements, entries, sales, now }),
+    totals: totals({ agreements, entries, sales, now, today: env ? today(env, now) : undefined }),
   };
   // The links are pairs of places in the people list: structure, not amounts, so they
   // join the payload after the check (a place number is not compared with money).

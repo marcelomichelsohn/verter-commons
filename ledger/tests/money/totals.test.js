@@ -49,3 +49,30 @@ describe('homepage totals', () => {
     expect(Object.keys(t).sort()).toEqual(['connections', 'directPaymentsLastMonth', 'goodsLastMonth', 'revenueSharePayments']);
   });
 });
+
+// A ledger ahead of UTC (Pacific/Auckland here) reaches a new day hours before UTC does. A
+// payment entered on the ledger's today still belongs to the last 30 days.
+describe('homepage totals on a ledger ahead of UTC', () => {
+  const earlyMorning = new Date('2026-11-25T12:30:00Z'); // 01:30 on 26 Nov in Auckland
+  const onDay = (on_date) => totals({
+    agreements, entries: [{ agreement_id: 1, kind: 'money installment', amount: 56000, on_date }], sales: [],
+    now: earlyMorning, today: '2026-11-26',
+  }).directPaymentsLastMonth;
+
+  it('counts a payment dated the ledger\'s today', () => {
+    expect(onDay('2026-11-26')).toBe(56000);
+  });
+
+  it('keeps the window at 30 days of the ledger\'s own calendar', () => {
+    expect(onDay('2026-10-28')).toBe(56000);
+    expect(onDay('2026-10-27')).toBe(0);
+  });
+
+  it('counts a unit used on the ledger\'s today too', () => {
+    const t = totals({
+      agreements, entries: [{ agreement_id: 1, kind: 'unit used', units: 1, on_date: '2026-11-26' }], sales: [],
+      now: earlyMorning, today: '2026-11-26',
+    });
+    expect(t.goodsLastMonth).toBe(4700);
+  });
+});
