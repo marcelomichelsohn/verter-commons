@@ -196,10 +196,13 @@ export function readTerms(form, { signedOutsideOn = null, today = null } = {}) {
   const refuse = (key, message) => errors.push({ key, message });
   const unreadable = new Set();
   for (const f of versionFields()) {
+    // A line this agreement doesn't have (one marked "before" a later day) is ignored,
+    // whatever was typed in it: the new-agreement form carries it hidden until a day is typed.
+    if (!existsFor(f, signedOutsideOn)) { row[f.key] = null; continue; }
     const r = f.kind === 'installments' ? readInstallments(f, form) : readOne(f, form[f.key]);
     if (r.error) { refuse(f.key, r.error); unreadable.add(f.key); }
     row[f.key] = r.error ? null : r.value;
-    if (!existsFor(f, signedOutsideOn) || f.workedOut) row[f.key] = null;
+    if (f.workedOut) row[f.key] = null;
   }
   const missing = (key) => applies(key) && row[key] == null && !unreadable.has(key);
   const need = (key, message = t('error_required', { label: labelOf(key) })) => {
@@ -399,14 +402,30 @@ export const setPlate = (title, body, attrs = '') => html`<fieldset class="blk-p
 //   exempt           the keys an older agreement doesn't need (laterThan().required)
 //   signedOutsideOn  which "before" fields exist
 //   errors           [{ key, message }] from readTerms, shown next to each field
-export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null, errors = [] } = {}) {
+//   outsideAllowed   the form asks for the day it was signed outside (a new agreement): every
+//                    "before" field is drawn, in an element the script shows only while the day
+//                    typed is earlier than the field's day (data-before, data-older); without
+//                    the script it shows until a later day comes back from the server,
+//                    and readTerms keeps nothing from it for an agreement that isn't older
+export function termsInputs(values, {
+  exempt = new Set(), signedOutsideOn = null, errors = [], outsideAllowed = false,
+} = {}) {
   const errorOf = (key) => {
     const list = errors.filter((e) => e.key === key).map((e) => e.message);
     return list.length ? list.join(' ') : null;
   };
   const opts = { exempt, errorOf };
+  const older = (day) => signedOutsideOn != null && signedOutsideOn < day;
+  // Shown only for an agreement older than `day` (data-older="yes") or not ("no"). In the
+  // page as sent they follow the day the server knows. A field also shows while no day is
+  // known, so the form works without the script; the sentence saying the agreement is older
+  // waits for the day. Each field in its own element, so the plate spaces them as the others.
+  const marks = (day, yes, hidden) => html` data-before="${day}" data-older="${yes ? 'yes' : 'no'}"${hidden ? raw(' hidden') : ''}`;
+  const sentence = (day, yes, key) => html`<p${marks(day, yes, yes ? !older(day) : older(day))}>${say(t, key)}</p>`;
+  const datedField = (f) => html`<div${marks(f.before, true, signedOutsideOn != null && !older(f.before))}>${input(f, values, opts)}</div>`;
   return sections().map((s) => {
-    const shown = s.fields.filter((f) => !f.workedOut && existsFor(f, signedOutsideOn));
+    const shown = s.fields.filter((f) => !f.workedOut && (outsideAllowed ? !f.before : existsFor(f, signedOutsideOn)));
+    const blocks = outsideAllowed ? s.fields.filter((f) => !f.workedOut && f.before).map(datedField) : [];
     const part = s.fields.find((f) => f.when)?.when ?? null;
     const first = s.fields[0].key;
     let before = '';
@@ -427,11 +446,19 @@ export function termsInputs(values, { exempt = new Set(), signedOutsideOn = null
         <div data-part="goods">`;
       after = html`</div><p class="worked-out" data-out="split"></p>`;
     }
-    if (first === 'monthly_fee') before = html`<p>${say(t, shown.length ? 'form_running_costs_fee' : 'form_running_costs')}</p>`;
-    if (shown.length === 0 && !before) return '';
+    if (first === 'monthly_fee') {
+      if (outsideAllowed) {
+        const day = s.fields[0].before;
+        before = html`${sentence(day, false, 'form_running_costs')}${sentence(day, true, 'form_running_costs_fee')}`;
+      } else {
+        before = html`<p>${say(t, shown.length ? 'form_running_costs_fee' : 'form_running_costs')}</p>`;
+      }
+    }
+    if (shown.length === 0 && blocks.length === 0 && !before) return '';
     const wrap = first === 'goods_unit' || first === 'not_in_money_total' ? 'rest' : part;
     return setPlate(s.title, html`${before}
       ${shown.map((f) => input(f, values, opts))}
+      ${blocks}
       ${after}`, wrap ? html` data-part="${wrap}"` : '');
   });
 }
@@ -504,6 +531,12 @@ export function termsScript() {
       else if (s) split = fill(W.splitShare, { share: money(total) });
     }
     out('split', split);
+    // The lines only an agreement signed outside before a day has, as that day is typed.
+    const outside = /^\\d{4}-\\d{2}-\\d{2}$/.test(v('signed_outside_on')) ? v('signed_outside_on') : null;
+    f.querySelectorAll('[data-before]').forEach((e) => {
+      const older = outside !== null && outside < e.dataset.before;
+      e.hidden = older !== (e.dataset.older === 'yes');
+    });
   }
   f.addEventListener('input', run);
   f.addEventListener('change', run);

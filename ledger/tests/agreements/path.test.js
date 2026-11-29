@@ -28,7 +28,8 @@ describe('an agreement from writing to a change in force', () => {
     const asked = fields().filter((f) => !f.workedOut && !f.before);
     for (const f of asked) expect(html, f.key).toContain(f.label.replace(/'/g, '&#39;'));
     expect(html).not.toContain('name="share_cap"');
-    expect(html).not.toContain('name="monthly_fee"');
+    // The lines only older agreements have are there too, in their own block
+    // (tests/agreements/older-agreement.test.js).
     // Grouped under the file's headings (each the caps title of its plate), in the file's order (the last heading, for an
     // agreement signed before, is asked first, with the original).
     const headings = [...new Set(asked.filter((f) => f.key !== 'signed_outside_on').map((f) => f.section))];

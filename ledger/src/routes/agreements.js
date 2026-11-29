@@ -219,7 +219,7 @@ async function writePage(ctx, { values = defaultFormValues(), errors = [], statu
           ))}</div>${errorOf(errors, 'client_id') ? html`<strong class="error">${errorOf(errors, 'client_id')}</strong>` : ''}`,
           html` id="${anchorOf('client_id')}" tabindex="-1"${errorOf(errors, 'client_id') ? raw(' aria-invalid="true"') : ''}`)}
           ${termsInputs(values, {
-            exempt: laterThan(outsideDay(values, ctx.env)).required, signedOutsideOn: outsideDay(values, ctx.env), errors,
+            exempt: laterThan(outsideDay(values, ctx.env)).required, signedOutsideOn: outsideDay(values, ctx.env), errors, outsideAllowed: true,
           })}`,
       })}`,
   });

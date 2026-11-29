@@ -137,3 +137,60 @@ describe('the same agreement signed in the system, or outside after those rules'
     });
   }
 });
+
+// A line marked "before" a day (the monthly fee and its lines) exists only for an agreement
+// signed outside the system before that day. The new-agreement form doesn't know that day
+// until it is typed, so it carries those lines from the start, in a block the form's script
+// shows only while the day typed is earlier; the server still decides what is kept.
+describe('the lines only an agreement signed before a day has', () => {
+  const dated = () => fields().filter((f) => f.before);
+  const blockOpen = (day, hidden) => `<div data-before="${day}" data-older="yes"${hidden ? ' hidden' : ''}>`;
+  const version = async (id) => env.DB.prepare('SELECT * FROM agreement_version WHERE agreement_id = ?').bind(id).first();
+  const FEE = { monthly_fee: '69.00', fee_covers: 'Hosting.', fee_from: '2026-12-01', fee_until: '2027-06-01' };
+
+  it('a fresh form for a new agreement carries every one of them, in its block', async () => {
+    const html = await (await p.provider.get('/agreements/new')).text();
+    expect(dated().length).toBeGreaterThan(0);
+    for (const f of dated()) {
+      expect(html, f.key).toContain(`name="${f.key}"`);
+      // Visible without the script: nothing is typed yet, and the server keeps a fee only
+      // for an agreement signed before that day.
+      const open = html.indexOf(blockOpen(f.before, false));
+      expect(open, f.key).toBeGreaterThan(0);
+      expect(html.indexOf(`name="${f.key}"`)).toBeGreaterThan(open);
+    }
+    // The sentence that says the agreement was signed before that day waits for the day.
+    expect(html).toContain(`data-older="yes" hidden>${shown(t, 'form_running_costs_fee')}`);
+    expect(html).toContain(`data-older="no">${shown(t, 'form_running_costs')}`);
+  });
+
+  it('a form sent back with an earlier day shows them, and with a later day hides them', async () => {
+    const day = dated()[0].before;
+    const back = async (outside) => (await p.provider.post('/agreements', formWithOriginal(p.clientId, { signed_outside_on: outside, end_date: '' }))).text();
+    const earlier = await back(OUTSIDE_ON);
+    expect(OUTSIDE_ON < day).toBe(true);
+    expect(earlier).toContain(blockOpen(day, false));
+    expect(earlier).toContain(`data-older="yes">${shown(t, 'form_running_costs_fee')}`);
+    expect(earlier).toContain(`data-older="no" hidden>${shown(t, 'form_running_costs')}`);
+    const later = await back(day);
+    expect(later).toContain(blockOpen(day, true));
+  });
+
+  it('an agreement signed outside before that day keeps its fee', async () => {
+    const res = await p.provider.post('/agreements', formWithOriginal(p.clientId, { signed_outside_on: '2026-10-14', ...FEE }));
+    expect(res.status).toBe(303);
+    const v = await version(idFrom(res));
+    expect([v.monthly_fee, v.fee_covers, v.fee_from, v.fee_until]).toEqual([6900, 'Hosting.', '2026-12-01', '2027-06-01']);
+  });
+
+  it('one signed outside on that day, or in the system, keeps no fee, and an unreadable fee is not asked about', async () => {
+    const onTheDay = await p.provider.post('/agreements', formWithOriginal(p.clientId, { signed_outside_on: dated()[0].before, ...FEE }));
+    expect(onTheDay.status).toBe(303);
+    const inSystem = await p.provider.post('/agreements', { client_id: String(p.clientId), ...termsForm({ ...FEE, monthly_fee: 'sixty-nine' }) });
+    expect(inSystem.status).toBe(303);
+    for (const res of [onTheDay, inSystem]) {
+      const v = await version(idFrom(res));
+      expect([v.monthly_fee, v.fee_covers, v.fee_from, v.fee_until]).toEqual([null, null, null, null]);
+    }
+  });
+});
