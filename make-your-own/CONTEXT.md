@@ -1,14 +1,16 @@
 # make-your-own/: a guide to making a commons of your own from this one
 
 ## What this is
-A person wants their own version of Verter Commons and has asked you, their assistant, to help. In these files "you" is the assistant and "the person" is whoever asked. You start from a copy of this repository and do the steps below in order, one at a time. Each step is a folder with one CONTEXT.md: what to read, what to leave closed, what to do, what comes out, and what the person approves.
+A person wants their own version of Verter Commons and has asked you, their assistant, to help. In these files "you" is the assistant and "the person" is whoever asked. "Their ledger" means their whole copy of the commons, not only the `ledger/` folder, which holds the code. You start from a copy of this repository and do the steps below in order, one at a time. Each step is a folder with one CONTEXT.md: what to read, what not to open, what to do, what comes out, and what the person approves.
 
 `README.md` in this folder is written for the person. If they haven't read it, show it to them first.
+
+The product has words of its own: ledger, provider, client, admin, opening, impression. `../commons/voice.md` says what each one means.
 
 ## Where you are
 Open `yours/approvals.md`. The next step is the first one in the table below that has no line there. If the file doesn't exist, nothing has started: begin at 01. If `yours/` is there and the person says they haven't started, it came with the copy and is the record of the ledger this was copied from: remove it (that ledger's repository keeps it) and begin at 01.
 
-`yours/` belongs to the person. It holds what they decided and approved while making their ledger, and it doesn't exist until step 01 writes its first file. Nothing in it names a real client or gives an amount from a real agreement.
+`yours/` belongs to the person. It holds what they decided and approved while making their ledger. Once any copied `yours/` is removed, it doesn't exist until step 01 writes its first file. Nothing in it names a real client or gives an amount from a real agreement.
 
 ## The steps
 | Step | Folder | What comes out | What the person approves |
@@ -17,14 +19,14 @@ Open `yours/approvals.md`. The next step is the first one in the table below tha
 | How they keep track today | 02-before/ | yours/before.md | that it says what they said |
 | The plan | 03-plan/ | yours/plan.md | the plan, with each of their choices in it |
 | A copy of their own | 04-your-own-copy/ | their own repository, first commit | making the repository, and the first push |
-| The rules and the words | 05-rules-and-words/ | ../commons/ changed, the tests passing | what never happens and the terms of service, read whole |
-| On their computer | 06-on-your-computer/ | the system running on their computer | their own walk through an agreement |
+| The rules and the words | 05-rules-and-words/ | ../commons/ changed, the tests passing | `never-happens.md` and the terms of service, each read in full |
+| On their computer | 06-on-your-computer/ | the system running on their computer | going through an agreement themselves |
 | Online | 07-online/ | the site at their address | signing up and signing an agreement on the live site |
 | The marketplace | 08-marketplace/ | card payments in test mode | one sale, from the listing to the impressions |
 | The look | 09-look/ | yours/mockups/, then ../style/ changed | the mockup, then the rendered pages |
 | Made-up people | 10-made-up-people/ | ../cast/ rewritten and loaded | the list of made-up people, before it is loaded |
-| A walk | 11-walk/ | yours/walks/, yours/after.md | each change the walk asks for |
-| Opening | 12-open/ | the ledger open to people | the word that opens it |
+| A walk: someone who didn't build it uses it | 11-walk/ | yours/walks/, yours/after.md | each change the walk calls for |
+| Opening | 12-open/ | the ledger open to people | the go-ahead that opens it |
 
 When the person approves a step, add one line to `yours/approvals.md`: the date (yyyy-mm-dd), the step's folder, and their words as they said them. Only then open the next step.
 
@@ -38,12 +40,12 @@ An approval is the person saying yes to what a step produced, after seeing it. T
 - **A rule and its check change together.** When a rule changes, change its test first, with a deliberately wrong case that must fail, and only then the code.
 - **Words the public will read get a fresh reader first.** Before the person reads a changed page, give the file alone to an assistant with no memory of this work and ask what nobody would say aloud and what promises more than the system does. Follow `../commons/voice.md`.
 - **Say only what you checked.** If you didn't run it or open it, say that.
-- **Nothing goes online or becomes public without the person's word,** each time: a deploy, a push, a change to a live database, a repository made public. **NEVER run one of these because an earlier one was approved.**
+- **Nothing goes online or becomes public without the person's go-ahead,** each time: a deploy, a push, a change to a live database, a repository made public. **NEVER run one of these because an earlier one was approved.**
 
 ## When you get stuck
 Stop. Tell the person which step and which line, what you tried and what you saw. Don't skip the line and don't work around it: a step that can't be followed is a fault in this guide, and it is worth writing down in `yours/` for whoever maintains it.
 
 ## Do NOT
 - Load `../hand-in/`: it belongs to the first ledger and is no part of making another one.
-- Load a later step's folder before the step before it is approved.
-- Change a file outside the step you are in.
+- Load a step's folder before the previous step is approved.
+- Change a file the current step doesn't ask you to change.

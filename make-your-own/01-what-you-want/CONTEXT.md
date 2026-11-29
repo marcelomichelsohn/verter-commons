@@ -1,11 +1,11 @@
 # 01-what-you-want/: what the person wants their ledger to be
 
 ## Why this step is here
-Every later step is cut from this page. The first ledger started the same way: its builder was asked one question at a time, for days, before a single folder was drawn. The questions are the work here. They make the person think, and each answer changes what you ask next.
+Every later step builds on this page. The first ledger started the same way: its builder was asked one question at a time, for days, before any folder was planned. The questions are the work here. They make the person think, and each answer changes what you ask next.
 
 ## Read
-- **This time:** what the person tells you.
-- **Every time:** `questions.md` in this folder; `../../README.md`; in `../../commons/rules/`: `principles.md`, `hard-lines.md`, `never-happens.md`, `not-decided.md`; `../../commons/alpha-warning.md`.
+- **The person's:** what the person tells you.
+- **The repository's:** `questions.md` in this folder; `../../README.md`; in `../../commons/rules/`: `principles.md`, `hard-lines.md`, `defaults.md`, `never-happens.md`, `not-decided.md`; `../../commons/alpha-warning.md`.
 - **Do NOT load:** `../../ledger/`, `../../style/`, `../../cast/`. You are not planning or building yet.
 
 ## Do
@@ -26,13 +26,13 @@ Every later step is cut from this page. The first ledger started the same way: i
    - **What they are afraid goes wrong**
    - **What "ready" looks like** (the day people can start, and the first real agreement that goes in)
    - **What stays out, on purpose**
-   - **Who else touches it** (and who will be the first person who didn't build it to try it)
+   - **Who else touches it** (and who will be the first person to try it who didn't help build it)
    - **What they work with** (which assistant, which computer, how at ease they are with a terminal)
    - **Still open**
 7. Where a line rests on the person's own words, quote them. Where a line is your reading and not something they said, mark it "my reading".
 8. Read the page back to them. Fix it until they say it is right.
 
-## Comes out
+## What comes out
 `../yours/what-you-want.md`
 
 ## The person approves
