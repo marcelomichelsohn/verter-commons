@@ -24,7 +24,8 @@ On their own computer nothing costs anything and nobody else sees a mistake. The
    - invite a client, using a second email address;
    - write a made-up agreement and sign it from both sides;
    - change it, and see what the new version says changed;
-   - enter a payment, and send a monthly report, each signed in as whoever the agreement makes responsible for that task.
+   - enter a payment, signed in as whoever the agreement makes responsible for it;
+   - send a monthly report. The site accepts one only for a month that has ended and in which the revenue share already counts, so it refuses any report on the day the agreement is signed. To see a report go through, enter a second made-up agreement as signed outside the system two or more calendar months back (signed in September, for a report sent in November): the share counts from the first full month after the signing, and that month has to be over.
 5. Write down what they stumbled on, and every line of text they say reads wrong. Fix what's broken. For anything they wish worked differently, let the person choose: now, later, or never.
 
 ## What comes out
