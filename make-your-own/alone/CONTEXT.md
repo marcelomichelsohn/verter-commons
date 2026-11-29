@@ -24,8 +24,6 @@ The trial doesn't run in the person's copy. It runs in a second copy that can't 
    Check: the file has no line starting with `routes`, and no web address that was in the file before these changes appears in it. The comments above those lines, and `database_name`, stay as they are: a name alone reaches nothing.
 5. Commit these changes with the message "Trial: locked. No remote, and no live site named in wrangler.toml." Then mark the starting point: `git tag trial-start`.
 
-With no address under `routes`, the local site starts with plain `npm run dev`, and the third note in step 06's point 3 doesn't apply.
-
 ## What changes from the guide
 | In the guide | In the trial |
 |---|---|

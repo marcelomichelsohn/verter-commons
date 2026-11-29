@@ -14,7 +14,7 @@ Run every command below in `ledger/`.
 1. **The accounts, opened by the person in their browser:** Cloudflare (the site, the database, the file storage), Resend (the emails), and a domain name. The first ledger's builder made an email address just for these accounts, so none of them depends on one person's private address; suggest the person do the same.
 2. **Sign the computer in to Cloudflare:** `WRANGLER_SEND_METRICS=false npx wrangler login`. The person signs in in the browser window it opens.
 3. **Create a database (D1) and a file storage bucket (R2)** in the person's Cloudflare account. The commands used for the first ledger were not kept: read Cloudflare's current instructions for both, and don't guess.
-4. **Write the names in `wrangler.toml`:** `name` (the site's name at Cloudflare), the address under `routes`, `database_name` and `database_id`, `bucket_name`, and the region under `[placement]` (set it near the database, or remove the block). The first ledger's domain is registered at Cloudflare; for a domain kept somewhere else, read Cloudflare's current instructions for custom domains. In `package.json`, the script `migrate:local` names the database too: change it to match. An id in `wrangler.toml` is not a key. **NEVER put a key in either file.**
+4. **Write the names in `wrangler.toml`:** `name` (the site's name at Cloudflare), the address under `routes`, `database_name` and `database_id`, `bucket_name`, and the region under `[placement]` (set it near the database, or remove the block). The first ledger's domain is registered at Cloudflare; for a domain kept somewhere else, read Cloudflare's current instructions for custom domains. An id in `wrangler.toml` is not a key. **NEVER put a key in that file.**
 5. **The settings the site needs** are listed by name under "Secrets" in `ledger/CONTEXT.md`: the Resend key, the address emails come from, the admin's email. The person sets each one as a secret of the site, typing the value in their own terminal. The command takes the setting's name at the end:
 
        WRANGLER_SEND_METRICS=false npx wrangler secret put <NAME>
@@ -29,9 +29,9 @@ Run every command below in `ledger/`.
        WRANGLER_SEND_METRICS=false npx wrangler deploy
 
 8. Open the address and check that every page shows the alpha warning's first line at the top. The setting that prints sign-in links in the terminal (`LOCAL_PRINT_SIGNIN_LINK`, in `.dev.vars`) belongs to the person's computer only; the system refuses it on any other host.
-9. Commit `wrangler.toml` and `package.json`.
+9. Commit `wrangler.toml`.
 
-From this step on, the admin's jobs are in `../../admin/CONTEXT.md`. Some of them are marked there as not written yet.
+From this step on, the admin's jobs are in `../../admin/CONTEXT.md`.
 
 ## What comes out
 The site at the person's address, on an empty database.

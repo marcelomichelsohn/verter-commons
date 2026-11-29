@@ -13,7 +13,7 @@ When a repository becomes public, every commit it ever had becomes public with i
 ## Do
 1. **The README.** Its first lines say what this ledger is, its address, where it stands today and what is in the folder, with nothing that isn't true yet. Give it to a fresh reader first, as in step 05.
 2. **The costs.** The person checks each line of `commons/costs.md` against the bills they have. A line with no bill yet stays at zero.
-3. **The admin's jobs.** Read `../../admin/CONTEXT.md` with the person, job by job, so they know what only they decide. The jobs marked there as not written yet are written when the work first needs them.
+3. **The admin's jobs.** Read `../../admin/CONTEXT.md` with the person, job by job, so they know what only they decide.
 4. **If the repository is going public, read its whole history first.** Give an assistant with no memory of this work every commit (`git log -p`), not only today's files, and ask it to look for: a real person's name, agreement, amount or email, other than what that person agreed to show; a key, token or password; anything the person told you stays out. The person reads what it finds. A finding in an old commit means the history has to be fixed before anything becomes public.
 5. **Clone it fresh.** In a new folder, clone the repository, run `npm install` and `npm test` in `ledger/`, and open the README there. What fails there fails for everyone who copies it.
 6. **Open it.** The person gives the go-ahead, and it can come in two parts on different days: the repository becomes public; the first people are invited.
