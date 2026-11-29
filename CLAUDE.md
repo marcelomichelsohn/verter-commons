@@ -13,6 +13,6 @@ This folder holds a commons with three parts: a ledger where providers record ag
 | Start a ledger of your own from this one | make-your-own/CONTEXT.md | hand-in/ |
 | Check what this build claims, and the evidence | hand-in/CLAIMS.md, then hand-in/walks/ | everything else in hand-in/ |
 | See how people's data is protected in this build | hand-in/data-protection.md | — |
-| See how it was built (spec, design, build tasks) | hand-in/how-it-was-built/ | — |
+| See how it was built (spec, design, build tasks, what went wrong) | hand-in/how-it-was-built/ | — |
 
 Nothing in hand-in/ is loaded to run or change a ledger. Every rule the system follows is a file in commons/rules/. If the code and a rules file disagree, the file is right and the code has a bug.

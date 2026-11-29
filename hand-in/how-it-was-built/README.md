@@ -1,8 +1,8 @@
 # How it was built
 
-These three files show how Verter Commons was specified, designed and built, in that order, with Marcelo approving each step before the next one started.
+These files show how Verter Commons was specified, designed and built, in that order, with Marcelo approving each step before the next one started. A fourth one tells what went wrong along the way.
 
-They are a public rewrite of private planning documents. They were written in a single pass, on November 29, 2026, from the final versions of those documents, including the notes added to them after they were approved. Each file gives the dates of its original.
+The first three are a public rewrite of private planning documents. They were written in a single pass, on November 29, 2026, from the final versions of those documents, including the notes added to them after they were approved. Each file gives the dates of its original.
 
 What was left out, and why:
 - **People's names.** No real person appears except Marcelo. The real client who uses the system is called "a real client of Marcelo's", or "the receiver", the word the walks use for her.
@@ -14,5 +14,6 @@ Read them in this order:
 1. `spec.md`: what was asked for.
 2. `design.md`: how the folder and the system were designed, and why.
 3. `build-tasks.md`: the tasks in order, the check Marcelo made at each one, and what happened.
+4. `what-went-wrong.md`: what went wrong during the build, in the order it happened, and what was done about each thing. It was written from the records kept during the build.
 
 The product's git history shows the order of the work, commit by commit, from the first one on November 25, 2026.
