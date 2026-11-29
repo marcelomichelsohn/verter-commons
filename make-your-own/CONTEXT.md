@@ -33,7 +33,7 @@ When the person approves a step, add one line to `yours/approvals.md`: the date 
 An approval is the person saying yes to what a step produced, after seeing it. These are not approvals: "sounds good", said before they saw the page; "go on", said about something else; silence; a yes to the plan, taken as a yes to putting the site online. **NEVER write an approval the person didn't give, and NEVER start a step because an earlier step was approved.** When in doubt, ask: "Do you approve this step?"
 
 ## A trial with nobody answering
-If the person asks you to run the trial alone, open `alone/CONTEXT.md` and follow it instead of the steps above. It covers steps 01 to 06 on one computer, with decisions you make up, in a second copy that can't push anywhere and names no live site. It is never the default: without that request, every step waits for the person.
+If the person asks you to run the trial alone, open `alone/CONTEXT.md` and follow it instead of the steps above. It covers steps 01 to 06 on one computer, with decisions you make up, in a second copy that can't push anywhere and can't reach a live site. It is never the default: without that request, every step waits for the person.
 
 ## What holds in every step
 - **One question at a time.** Ask, wait for the answer, then ask the next. What the person already told you doesn't replace a question: turn it into one that confirms it or goes deeper.

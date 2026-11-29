@@ -21,7 +21,7 @@ To see it work before you answer anything, say this instead:
 
     Read make-your-own/CONTEXT.md and run the trial alone.
 
-The assistant makes up a small ledger, builds it in a second copy next to yours, gets it running on your computer and writes you a report. Before it starts, it takes away that copy's way to push and every name of a live site. Nothing goes online, your own copy isn't changed, and nothing about your own ledger is decided. A run takes a while: the first one took about an hour.
+The assistant makes up a small ledger, builds it in a second copy next to yours, gets it running on your computer and writes you a report. Before it starts, it makes sure that copy can't send changes anywhere and doesn't point at any live site. Nothing goes online, your own copy isn't changed, and nothing about your own ledger is decided. A run takes a while: the first one took about an hour.
 
 ## What happens, in order
 It starts with questions, before any file changes: what you want your ledger to be, and how you keep track of agreements today. Then comes a plan of what will change, for you to approve. Then the copy gets a repository of its own, and the work goes in this order: the rules and the wording of the pages, a trial on your own computer, the site online, card payments in test mode, the look, made-up people so a visitor can see how the ledger works, someone who didn't build it trying the site while you watch, and the day you open it to people.
