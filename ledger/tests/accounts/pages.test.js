@@ -3,8 +3,9 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ROUTES } from '../../src/routes/index.js';
 import {
-  PAGE_FILES, DRAWER_FILES, parsePageWords, words, alphaWarning, drawers,
+  PAGE_FILES, DRAWER_FILES, parsePageWords, words, alphaWarning, drawers, homepageIntro,
 } from '../../src/commons.js';
+import { escapeHtml } from '../../src/guards/made-up-notice.js';
 import {
   setup, browser, captureLog, sessionFor, alphaShortHtml, signUpAndIn,
 } from '../helpers/worker.js';
@@ -50,7 +51,10 @@ describe('the homepage and the Docs page', () => {
 
   it('the homepage shows the name, one main button to sign up, and leads to the Docs page', async () => {
     const html = await (await browser(env).get('/')).text();
-    expect(html).toContain('<h1 class="name" aria-label="Verter Commons">');
+    // The name is read where the page reads it: the # heading of commons/homepage/intro.md,
+    // or the site's name in commons/pages/common.md when that file has no heading.
+    const name = homepageIntro().match(/^# (.*)\n/)?.[1].trim() ?? words('common')('site_name');
+    expect(html).toContain(`<h1 class="name" aria-label="${escapeHtml(name)}">`);
     expect(html).toContain('href="/sign-up"');
     expect(html).toContain('href="/docs"');
     expect(html).not.toContain('<summary class="k acc-b">'); // no drawers: they live on /docs
