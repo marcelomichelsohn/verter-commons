@@ -14,7 +14,7 @@ Everything people do (accounts, agreements and their versions, signatures, entri
 | The `.wrong` cases (deliberately broken; each must fail) | npm run test:wrong |
 | One test | npx vitest run <file> |
 | Migrate the local database | npm run migrate:local |
-| Migrate the database | WRANGLER_SEND_METRICS=false npx wrangler d1 migrations apply <db> |
+| Migrate the live database | WRANGLER_SEND_METRICS=false npx wrangler d1 migrations apply DB --remote (without `--remote`, wrangler applies them to the local copy) |
 | Deploy | WRANGLER_SEND_METRICS=false npx wrangler deploy |
 
 The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a computer's own wrangler setting overrides `send_metrics = false` in `wrangler.toml`. Run wrangler by hand the same way.
@@ -46,7 +46,7 @@ The npm scripts run wrangler with `WRANGLER_SEND_METRICS=false`, because a compu
 - Someone who is not one of the two people gets the not-found page on every route with an agreement id: one walk over those routes, taken from every module registered in `src/routes/index.js` (tests/agreements/outsiders.test.js), with a .wrong case.
 - The terms: a person who has not accepted them, or accepted an older version, is sent to /terms on every route (tests/accounts/terms-walk.test.js, tests/never/07-*).
 - Invitations expire (tests/accounts/invitations.test.js); the print switch for sign-in links prints nothing on a host that is not this computer (tests/never/11-*).
-- The homepage shows each rule with its date by month name and without a field key (tests/pages/home-rules.test.js).
+- The Docs page shows each rule with its date by month name and without a field key (tests/pages/home-rules.test.js).
 - The admin's page (tests/admin/): only the admin reaches it; the list shows nothing from inside an agreement; a GET opens nothing; each POST writes one opening before the details, the admin's page lists it, the two people aren't shown it, and the original is never offered; a .wrong case for a read path that skips the opening.
 - The download (tests/download/): only your own agreements, no last name, no email, and no opening written.
 - The signing day is the ledger's local day (tests/agreements/signing-day.test.js).
