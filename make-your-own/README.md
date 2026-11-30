@@ -38,7 +38,7 @@ The table in `CONTEXT.md` lists each step with what comes out of it and what you
 - Nothing goes online and nothing becomes public until you say so, each time.
 
 ## What isn't done yet
-- When this guide was written, on November 29, 2026, nobody had followed it from start to finish. The first ledger had been tried once by someone who didn't build it, with its builder guiding her, and it had not been opened to people. Expect to get stuck. When you do, the assistant stops and tells you where.
+- When this guide was written, on November 29, 2026, nobody had followed it from start to finish. The first ledger had been tried only by people close to its builder, one of them guided by him, and it had not been opened to people. Expect to get stuck. When you do, the assistant stops and tells you where.
 - No real money moves. Card payments run in Stripe's test mode only. With real money, each seller would be paid directly, and that part isn't built.
 - The tools that generate and load the made-up people still have the first ledger's currency, dates and admin's name built into them. The step on made-up people says what has to change.
 - The commands that create the database and the file storage aren't written here. The assistant reads Cloudflare's current instructions for them.

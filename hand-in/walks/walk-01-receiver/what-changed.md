@@ -50,4 +50,4 @@ The protocol says Marcelo approves each change before it lands. These two were m
 - **Her own words.** Nobody asked her afterwards what she sees and what she owes.
 - **A walk on her own.** This one doesn't count as one.
 - **The transcript checked by ear against the recording.** The protocol asks for it. This one was put together from two automatic transcripts and checked against the recording at four points only.
-- **The second walk, by a provider.** Not held yet.
+- **The second walk, by a provider.** It took place later the same day: `../walk-02-provider/`.

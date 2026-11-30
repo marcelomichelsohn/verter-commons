@@ -62,7 +62,7 @@ The design was approved on November 25, 2026, and the private workspace set up t
 
 - **Produced:** the walk protocol (`hand-in/walks/README.md`) and, before each walk, a committed file saying what should happen; then a transcript, an English version when the walk is in another language, and a list of what the walk changed.
 - **Check:** Marcelo reads what the walk changed and approves each change before it lands.
-- **What happened:** the protocol and the receiver's `expected.md` were committed on November 28, 2026, before any walk. The receiver's call, on November 29, 2026, was a conversation in which the two filled in the agreement together, with Marcelo guiding, not a walk on her own. Two steps of `expected.md` were not done: saying in her own words what the page shows, and the refusal, which is trying to open an agreement she isn't part of. `hand-in/walks/walk-01-receiver/what-changed.md`, next to the transcript, says how the call counts: as a real client's first, guided use of the live site, not as a walk on her own.
+- **What happened:** the protocol and the receiver's `expected.md` were committed on November 28, 2026, before any walk. The receiver's call, on November 29, 2026, was a conversation in which the two filled in the agreement together, with Marcelo guiding, not a walk on her own. Two steps of `expected.md` were not done: saying in her own words what the page shows, and the refusal, which is trying to open an agreement she isn't part of. `hand-in/walks/walk-01-receiver/what-changed.md`, next to the transcript, says how the call counts: as a real client's first, guided use of the live site, not as a walk on her own. The second walk took place the same afternoon. A provider close to Marcelo signed up and wrote an agreement on his own, while Marcelo, as the client, answered by message. It started without its `expected.md`, and the provider didn't buy from a listing: `hand-in/walks/walk-02-provider/what-changed.md`.
 
 ## B8: the folder made ready, and made public
 
@@ -74,7 +74,6 @@ On November 29, 2026, `make-your-own/` was also added: a guide an AI assistant f
 
 ## Not done when these files were written, on November 29, 2026
 
-- **The second walk**, by a provider at the front door, has not been held.
 - **Making the repo public.** It waits for Marcelo's go-ahead.
 - **The video.** A first script exists, written alongside the build since November 27, 2026. The video is not finished.
 - **The hand-in form**, due on Sunday, November 29, 2026, at 11:59 PM Eastern, has not been sent.
