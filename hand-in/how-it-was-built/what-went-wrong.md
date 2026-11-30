@@ -72,7 +72,7 @@ A new agent, with no earlier context, tested the guide on its own by setting up 
 
 - The homepage still won't load if one person's last name is another's first name.
 - The fixes made on November 29, 2026 are in the repository and not on the live site.
-- No one who doesn't know Marcelo has used the site while being recorded. The second walk took place later that day: a provider close to Marcelo worked on his own, with Marcelo answering by message as the client (`hand-in/walks/walk-02-provider/what-changed.md`).
+- No one who doesn't know Marcelo has used the site while being recorded. The second walk took place later that day: Leo, Marcelo's son, worked on his own as a provider, with Marcelo as his client (`hand-in/walks/walk-02-provider/what-changed.md`).
 - Every page says "Don't use it with real clients or buyers yet", and a real client's agreement is on the site.
 - The guide's trial hasn't been run in full in its second, locked copy, a copy that names no remote repository and no live site.
 - Two requests at the same instant can take the number of units left below zero.

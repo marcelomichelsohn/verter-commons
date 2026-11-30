@@ -8,7 +8,7 @@ A commons where a provider records agreements with clients who pay part in money
 
 **Built for a course's judges, not yet for real clients.** This build was made for the Lyceum's Demo Day. It holds made-up people and some real records, and it doesn't yet protect people's data the way a ledger open to everyone has to (see `hand-in/data-protection.md`). Every page still tells people not to use the site with real clients. The real agreement described above is there because both people in it chose to test with it.
 
-**The evidence.** `hand-in/CLAIMS.md` lists what this page and the site claim, each with the command or the page that would prove it false. `hand-in/walks/` holds the transcripts and notes from what was recorded when people other than Marcelo used the live site: a client, guided by him, and a provider working on his own while Marcelo answered by message. `hand-in/how-it-was-built/` tells how it was specified, designed and built.
+**The evidence.** `hand-in/CLAIMS.md` lists what this page and the site claim, each with the command or the page that would prove it false. `hand-in/walks/` holds the transcripts and notes from what was recorded when people other than Marcelo used the live site: a client he guided, and Leo, his son, who signed up as a provider and wrote an agreement on his own, with Marcelo as his client. `hand-in/how-it-was-built/` tells how it was specified, designed and built.
 
 **Check it in two minutes.** With Node 26 or later: `cd ledger && npm install && npm test && npm run test:wrong`. On November 29, 2026, in a fresh clone, the last two commands ended with `Tests 584 passed (584)` and `Every wrong case failed because its guard caught it (20 cases).`
 

@@ -1,21 +1,21 @@
-# walk-02: excerpts of what the provider said
+# walk-02: excerpts of what Leo said
 
-The provider recorded his own screen for 64 minutes on November 29, 2026 and talked aloud while he used the live site. He spoke English. These are excerpts, not the whole recording: the moments where he said what he understood or didn't. How the walk compared with the protocol is in `what-changed.md`.
+Leo, Marcelo's son, recorded his own screen for 64 minutes on November 29, 2026 and talked aloud while he used the live site as a provider. He spoke English. These are excerpts, not the whole recording: the moments where he said what he understood or didn't. How the walk compared with the protocol is in `what-changed.md`.
 
-**How this was made.** From an automatic transcription of the recording's audio. Each line quoted here was checked against a second automatic transcription, made with another model, and the two agree on it. Nobody checked the words by ear. What the screen showed was checked against the recording at three points: his page after signing up, the list of things to fix, and the agreement in force. The recording stays outside this folder.
+**How this was made.** From an automatic transcription of the recording's audio. Each line quoted here was checked against a second automatic transcription, made with another model, and the two agree on it. A word in square brackets inside a quote is one the two heard differently. Nobody checked the words by ear. What the screen showed was checked against the recording at three points: his page after signing up, the list of things to fix, and the agreement in force. The recording stays outside this folder.
 
 **Times** count from the start of the recording, at 3:41 p.m. Brasília time.
 
-**What is left out:** the provider's name; every figure, date and service of the agreement, shown as `[amount]` or `[left out]`; the text messages between him and the client, described in brackets and never quoted; whatever isn't about the site.
+**What is left out:** every figure, date and service of the agreement, shown as `[amount]` or `[left out]`; the text messages between him and Marcelo, his client in this agreement, described in brackets and never quoted; whatever isn't about the site.
 
-**Marks.** `[help]`: a message from the client that gave the provider what to put in the form.
+**The messages.** Marcelo answered as the client, and only about their agreement. He said nothing about how to use the site.
 
 ## 00:00 Signing up
 01:05 "Sign up as a provider. Anyone can sign up as a provider. Clients and buyers join when a provider invites them."
 
 [02:02–03:20: the sign-in link arrives by email; he reads the alpha warning aloud, line by line]
 
-03:27 "Terms of service. That's way too much. [left out] I trust him. Accept the terms."
+03:27 "Terms of service. That's way too much. This is literally my dad [who] sent me this. I trust him. Accept the terms."
 
 ## 04:06 Inviting the client
 04:06 "Invitations you sent. Okay. I think I'm inviting someone as client, so that's what I'm going to click."
@@ -31,7 +31,7 @@ The provider recorded his own screen for 64 minutes on November 29, 2026 and tal
 10:03 "I think I need an agreement, right? Write an agreement."
 
 ## 10:39 Writing the agreement
-[10:39–17:04: "What the provider does". He reads the example, writes a first version, isn't sure of it, and asks the client by message what he needs. The answer comes at about 15:50. **[help]**]
+[10:39–17:04: "What the provider does". He reads the example, writes a first version, isn't sure of it, and asks the client by message what he needs. The answer comes at about 15:50.]
 
 13:12 "Okay, so I do have to talk to him about it. I was a little confused by that. But that makes sense. That honestly makes sense."
 
@@ -39,17 +39,17 @@ The provider recorded his own screen for 64 minutes on November 29, 2026 and tal
 
 [21:10–22:04: "What counts as the client's business". He writes one source of income.]
 
-[22:04–26:55: the client answers that he can't pay in money yet, then proposes how to pay: part in money, part as a share of revenue, part in his own services. **[help]**]
+[22:04–26:55: the client answers that he can't pay in money yet, then proposes how to pay: part in money, part as a share of revenue, part in his own services.]
 
 24:57 "So far, this is good. The website looks nice. I understood things as I went, and although I did have some misunderstandings with the website, just reading through it helped it make sense."
 
 26:17 "What is left with a percentage added? Okay. Left of the price after the part paid in money. [amount] because the price is [amount]? What? What? Sorry, I got lost here. That is my bad."
 
-[31:07: the client answers that both sources of income count. **[help]** He goes back and corrects the field.]
+[31:07: the client answers that both sources of income count. He goes back and corrects the field.]
 
 33:09 "Will you pay it all at once, or in installments. A word that I've never seen before."
 
-[33:09–38:36: the client answers how many installments and on which day. **[help]** He changes the price from one month to the whole period, and types the dates of the installments, getting the years wrong before getting them right.]
+[33:09–38:36: the client answers how many installments and on which day. He changes the price from one month to the whole period, and types the dates of the installments, getting the years wrong before getting them right.]
 
 [38:55–43:17: he asks the client what percentage to add for the part not paid in money, proposes one, and the client agrees.]
 
@@ -63,13 +63,13 @@ The provider recorded his own screen for 64 minutes on November 29, 2026 and tal
 
 51:35 "What is the report? I have no idea. No one ever told me. I understand it now."
 
-[51:53–54:15: he asks the client who sends the report and on which day. **[help]**]
+[51:53–54:15: he asks the client who sends the report and on which day.]
 
 53:19 "Running costs. The client pays directly for running what the provider builds. Website. I have no idea what this means. The client pays directly for running what the provider builds. Now it makes a little more sense."
 
 [54:36–55:36: the end date. He mistakes the month box for the day box.]
 
-[56:03–57:42: he asks the client whether anything ends the agreement early, and whether the page's own words for what happens if the business closes are fine. **[help]**]
+[56:03–57:42: he asks the client whether anything ends the agreement early, and whether the page's own words for what happens if the business closes are fine.]
 
 ## 58:14 Saving
 58:23 "I feel like it says I did something wrong. […] Not saved. Five things to fix. The agreement was not saved. Fix these, then save again."
