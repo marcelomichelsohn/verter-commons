@@ -1,5 +1,7 @@
 # Walks: someone uses the live site, and the session is recorded
 
+*This protocol was written on November 28, 2026, before the walks. Each walk's `what-changed.md` lists where the walk departed from it.*
+
 A walk is a person using the live site for something of their own while the session is recorded. Each walk has its own folder. Before it starts, `expected.md` says what should happen; it is committed on its own, so git shows it was written first. After the walk the folder gets `transcript.md`, an English version next to it when the walk was in another language, and `what-changed.md`.
 
 ## Who walks

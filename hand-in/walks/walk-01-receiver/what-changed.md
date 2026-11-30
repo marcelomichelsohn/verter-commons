@@ -42,7 +42,7 @@ Nothing was changed for findings 2 to 7. They are written here so the next perso
 
 The README had 264 words before this work and 1,157 when this file was written. Most of the growth is not from the walk: the same day it gained the table "How it works, on one page", the two-minute check and the pointers to `hand-in/`. The earlier README is at commit `2859d79`.
 
-The protocol says Marcelo approves each change before it lands. These two were made on November 29, 2026, while he was recording the video, without asking him about each one, for him to approve or reject as a whole before the repository goes public. Neither was on the live site that day.
+The protocol says Marcelo approves each change before it lands. These two were made on November 29, 2026 without asking him about each one. They are listed here for the judges. Neither was on the live site that day.
 
 ## What is still missing
 

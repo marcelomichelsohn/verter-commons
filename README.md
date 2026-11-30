@@ -8,11 +8,11 @@ A commons where a provider records agreements with clients who pay part in money
 
 **Built for a course's judges, not yet for real clients.** This build was made for the Lyceum's Demo Day. It holds made-up people and some real records, and it doesn't yet protect people's data the way a ledger open to everyone has to (see `hand-in/data-protection.md`). Every page still tells people not to use the site with real clients. The real agreement described above is there because both people in it chose to test with it.
 
-**The evidence.** `hand-in/CLAIMS.md` lists what this page and the site claim, each with the command or the page that would prove it false. `hand-in/walks/` holds the transcripts and notes from what was recorded when people other than Marcelo used the live site: a client he guided, and Leo, his son, who signed up as a provider and wrote an agreement on his own, with Marcelo as his client. `hand-in/how-it-was-built/` tells how it was specified, designed and built.
+**The evidence.** [`hand-in/CLAIMS.md`](hand-in/CLAIMS.md) lists what this page and the site claim, each with the command or the page that would prove it false. [`hand-in/walks/`](hand-in/walks/) holds the transcripts and notes from what was recorded when people other than Marcelo used the live site: a client he guided, and Leo, his son, who signed up as a provider and wrote an agreement on his own, with Marcelo as his client. Two clips of about a minute each show it: [the client signing the second version of her agreement](https://drive.google.com/file/d/1z-Fv42d2CmGzEyVtc6CS9DjSGTDPvRjX/view) and [Leo writing an agreement in the form](https://drive.google.com/file/d/1Qho1-NGG-PqRZlQUuX7022A2MqznEbrb/view). [`hand-in/how-it-was-built/`](hand-in/how-it-was-built/) tells how it was specified, designed and built.
 
 **Check it in two minutes.** With Node 26 or later: `cd ledger && npm install && npm test && npm run test:wrong`. On November 29, 2026, in a fresh clone, the last two commands ended with `Tests 584 passed (584)` and `Every wrong case failed because its guard caught it (20 cases).`
 
-**Make your own.** Verter Commons is meant to be many small ledgers. `make-your-own/` is a guide an AI assistant follows with you, one step at a time, and `admin/set-up/` is the quick way to run a copy on your own computer. On November 29, 2026, nobody outside the project had tried either one.
+**Make your own.** Verter Commons is meant to be many small ledgers. [`make-your-own/`](make-your-own/) is a guide an AI assistant follows with you, one step at a time, and [`admin/set-up/`](admin/set-up/) is the quick way to run a copy on your own computer. On November 29, 2026, nobody outside the project had tried either one.
 
 **What is in the folder.**
 - `commons/`: the rules and every word the public reads, as files.
@@ -22,6 +22,8 @@ A commons where a provider records agreements with clients who pay part in money
 - `cast/`: the made-up people and agreements that show how it works.
 - `make-your-own/`: the guide to starting a ledger of your own.
 - `hand-in/`: what this build shows the judges. Nothing in it is needed to run a ledger.
+
+`CLAUDE.md` only routes. Each folder above except `hand-in/` has its own `CONTEXT.md`, so an assistant can walk the folder step by step.
 
 **Working with an AI assistant?** Point it to `CLAUDE.md`.
 
