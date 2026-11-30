@@ -1,5 +1,7 @@
 # Verter Commons
 
+Demo video: https://youtu.be/MzWoiZ4rXf4
+
 A commons where a provider records agreements with clients who pay part in money and the rest with a share of their future revenue and with their own goods and services. A marketplace sells those goods and services for money, and a public page shows the network. Nobody owns the commons.
 
 **Where it stands.** It is live at https://vertercommons.org as an alpha test: card payments, contributions and the optional 5% a buyer can add run in Stripe's test mode, so no real money moves.
